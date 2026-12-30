@@ -95,6 +95,9 @@ test("compare_dual_wield: a one-hander has two places only if your off hand take
     row(got, 2, "attackPower", 20, 16)
     worn[17] = gear("shield", "INVTYPE_SHIELD", {}, { subClassID = SHIELD })
     assertEqual(shape(compare("forever", { class = "PALADIN" }, new, worn)), "single mainHand 1 ")
+    -- red under: the sword against the shield, "Best swap: your off hand" by a thousand percent
+    got = compare("forever", { class = "WARRIOR", dualWield = true }, new, worn)
+    assertEqual(shape(got), "single mainHand 1 ", "with a shield up you fight with one weapon")
     worn[17] = nil
     got = compare("forever", { class = "ROGUE", dualWield = true }, new, worn)
     assertEqual(shape(got), "empty offHand 1 ")
@@ -279,7 +282,10 @@ test("compare_best_needs_score: no figure, no recommendation", function()
     assertEqual(best({ kind = "same" }, { kind = "down", percent = 1 }), 1)
     assertEqual(best({ kind = "up", percent = 2 }, { kind = "up", percent = 2 }), nil)
     assertEqual(best({ kind = "up", percent = 2 }, nil), nil, "one figure is not a comparison")
-    assertEqual(best({ kind = "up", percent = 2 }, { kind = "up" }), nil)
+    -- No percentage: what comes off is worth nothing or less, so it is the one to replace.
+    assertEqual(best({ kind = "up", percent = 2 }, { kind = "up" }), 2)
+    assertEqual(best({ kind = "down" }, { kind = "down", percent = 150 }), 1)
+    assertEqual(best({ kind = "up" }, { kind = "up" }), nil)
 end)
 
 test("compare: a slot whose item could not be read is pending, never empty", function()

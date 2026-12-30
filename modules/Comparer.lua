@@ -22,7 +22,8 @@ local _, NS = ...
 --     notes     { "leavesOffhandEmpty" | "leavesMainhandEmpty" | "weaponAgainstMainHand", ... }
 --     columns   { { slot, off = { Item, ... }, rows = { [catalogKey] = { total, change, estimate } },
 --                   result, broken = { { text, sure }, ... }, upgrade = Upgrade|nil }, ... }
---     best      the better column's number; nil without a figure for both, or when they come out the same
+--     best      the better column's number; nil without a figure for both, or when they come out the same. A figure
+--               without a percentage is of an item worth nothing or less, which is the one to replace
 --   }
 -- A stat neither side has is in no row. `result` is the item's own Convert answer in that swap, for where each
 -- total comes from. `broken` is the set bonuses you have now and would lose; `sure` is false where the client's
@@ -135,10 +136,12 @@ local function twoHander(worn)
         main.classID == WEAPON and off.classID == WEAPON and "weaponAgainstMainHand" or nil)
 end
 
--- Whether a second weapon can go in your off hand. Holding one already says yes where the client does not.
+-- Whether a second weapon can go in your off hand. Holding one already says yes where the client does not. With a shield
+-- or anything else that is no weapon in it you fight with one, and a sword is not measured against that.
 local function dualWields(worn, ctx)
-    if ctx.dualWield ~= nil then return ctx.dualWield end
-    return worn[OFF] ~= nil and worn[OFF].classID == WEAPON
+    local off = worn[OFF]
+    if off then return off.classID == WEAPON and ctx.dualWield ~= false end
+    return ctx.dualWield == true
 end
 
 local function held(item, worn, ctx, hand)
@@ -257,11 +260,12 @@ local function wornColumn(item, swap, ctx)
     return { slot = swap.slot, off = {}, result = result, rows = rows, broken = {} }
 end
 
--- An Upgrade as one signed number, whichever way its percentage is signed; nil without a percentage.
+-- An Upgrade as one signed number, whichever way its percentage is signed. Without a percentage what comes off is worth
+-- nothing or less, so it is the better one to replace: above any gain, and above any loss that has one.
 local function signed(upgrade)
     if not upgrade then return nil end
     if upgrade.kind == "same" then return 0 end
-    if not upgrade.percent then return nil end
+    if not upgrade.percent then return upgrade.kind == "up" and math.huge or 0 end
     local size = math.abs(upgrade.percent)
     return upgrade.kind == "down" and -size or size
 end
