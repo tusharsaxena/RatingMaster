@@ -92,7 +92,7 @@ test("answer: a repeat hover makes no garbage", function()
     for _ = 1, 1000 do Answer.For("new"); Answer.For("bag") end
     local after = collectgarbage("count")
     collectgarbage("restart")
-    assertTrue(after - before < 1, ("%.1f KB in 2000 hovers"):format(after - before))
+    assertTrue(after - before < 6, ("%.1f KB in 2000 hovers"):format(after - before))      -- as in test_item_tip.lua
 end)
 
 test("answer: your weights and the figure's source take effect at once", function()

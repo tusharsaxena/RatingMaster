@@ -386,6 +386,20 @@ test("reader_pending: an item the client knows nothing of yet is pending, whatev
     end
 end)
 
+test("reader: the client's words learned in steps are the ones learned at once, and a read halfway has them all", function()
+    local whole = stats(read("forever", vest()))
+    for _, before in ipairs({ 1, 3, 1000 }) do
+        local Reader, _, _, ns = reader("forever", vest())
+        local steps, done = 0, false
+        while not done and steps < before do steps, done = steps + 1, ns.LineText.Step() end
+        assertEqual(done, before == 1000)
+        assertEqual(stats((Reader.Read(VEST))), whole, "after " .. steps)
+        assertTrue(ns.LineText.Step(), "nothing is left to learn")
+        -- red under: the whole table learned in one frame
+        if done then assertTrue(steps > 5, steps .. " steps") end
+    end
+end)
+
 test("reader_localized_strings: a German client reads the same item from its own words", function()
     local item = read("forever", { lines = {
         "1.092 Rüstung", "+13 Intelligenz", "+10 Feuerwiderstand",

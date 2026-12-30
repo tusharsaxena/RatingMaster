@@ -9,6 +9,7 @@ local _, NS = ...
 --              decimals   of a percentage
 --              estimates  whether a figure from a published formula has its ~
 --              color      fn(token) -> r, g, b; the skin's by default }
+--   TipLines.Left(tip, n), TipLines.Right(tip, n)   the font strings of a line, looked up once
 --   TipLines.Write(tip, texts) -> how many lines were written
 --
 -- WHICH LINE. The reader (modules/Reader.lua) kept what each line gives, by the text the client sent. A line of the
@@ -60,9 +61,9 @@ local function itemsOf(points, result, opts)
     local out = {}
     for _, entry in ipairs(opts.list) do
         local key, row = entry.key, result[entry.key]
-        local rating = points[key] and NS.Catalog.Get(key).rating ~= nil
-        local shown = entry.when == "always" or (entry.when == "shift" and opts.detail)
-        if row and shown and (rating or not points[key]) then
+        local shown = row and (entry.when == "always" or (entry.when == "shift" and opts.detail))
+        local rating = shown and points[key] and NS.Catalog.Get(key).rating ~= nil
+        if shown and (rating or not points[key]) then
             local text, way = Text.Change(key, shareOf(row, points), opts.decimals)
             if row.estimate and opts.estimates then text = "~" .. text end
             if way ~= 0 then out[#out + 1] = { text = text, key = key, rating = rating } end
@@ -135,25 +136,29 @@ end
 
 -- ── On the tooltip ────────────────────────────────────────────────────────────────────────────
 
--- [tooltip] = its left font strings by line. The client makes each once and keeps it.
-local strings = setmetatable({}, { __mode = "k" })
+-- [tooltip] = its font strings by line, for each side. The client makes each once and keeps it.
+local LEFT, RIGHT = setmetatable({}, { __mode = "k" }), setmetatable({}, { __mode = "k" })
 
-local function stringOf(tip, n)
-    local have = strings[tip]
+local function stringOf(kept, find, tip, n)
+    local have = kept[tip]
     if not have then
         have = {}
-        strings[tip] = have
+        kept[tip] = have
     end
-    if not have[n] then have[n] = TB.LeftLine(tip, n) end
+    if not have[n] then have[n] = find(tip, n) end
     return have[n]
 end
+
+--- The font string at the left, or the right, of a line; nil when the tooltip has none there.
+function TipLines.Left(tip, n) return stringOf(LEFT, TB.LeftLine, tip, n) end
+function TipLines.Right(tip, n) return stringOf(RIGHT, TB.RightLine, tip, n) end
 
 --- Only what is already on the tooltip is read and written: the client sizes it after every fill, by itself.
 --- @return number written
 function TipLines.Write(tip, texts)
     local written = 0
     for n = 2, TB.NumLines(tip) or 0 do                    -- the first line is the item's name
-        local fs = stringOf(tip, n)
+        local fs = TipLines.Left(tip, n)
         local text = fs and Compat.LineOf(fs)
         local with = text and texts[text]
         if with then

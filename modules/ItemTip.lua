@@ -201,11 +201,20 @@ end
 
 -- ── Up and down ───────────────────────────────────────────────────────────────────────────────
 
--- The table of the client's strings costs a few milliseconds once, so it is made before the first hover needs it. Some
--- of its words are fetched, and are asked for again a little later.
+-- The table of the client's strings costs a few milliseconds once, so it is made before the first hover needs it, a few
+-- rows a frame and out of combat. Some of its words are fetched, and are asked for again a little later.
 local function warm(times)
     if NS.LineText.Refresh() and times < WARM_TIMES then NS.addon:ScheduleTimer(warm, WARM_AGAIN, times + 1) end
 end
+
+local Stepper = LibStub and LibStub("LibKa0s-Stepper-1.0", true)
+local learning = Stepper and Stepper:New({
+    name = "client words", step = function() return NS.LineText.Step() end, lifecycle = NS.Lifecycle,
+    onDone = function() NS.addon:ScheduleTimer(warm, WARM_AGAIN, 2) end,
+    debug = function(tag, message) NS.Debug(tag, "%s", message) end,
+})
+
+local function learn() if learning then learning:Start() else warm(1) end end
 
 --- For the diagnostics report and the suites.
 function ItemTip.Counters() return hooked, counters.drawn, counters.written end
@@ -213,7 +222,7 @@ function ItemTip.Counters() return hooked, counters.drawn, counters.written end
 NS.STAND_UP[#NS.STAND_UP + 1] = function()
     if not block then return end
     hooked = TB.HookType("Item", onItem)
-    if hooked then NS.addon:ScheduleTimer(warm, WARM_AFTER, 1) end
+    if hooked then NS.addon:ScheduleTimer(learn, WARM_AFTER) end
     if watched then return end                                         -- these hooks stay, and do nothing while it is down
     watched = true
     Compat.HookFilled(GameTooltip, onFilled)
@@ -223,6 +232,7 @@ end
 NS.STAND_DOWN[#NS.STAND_DOWN + 1] = function()
     drop()
     waiting, filled, answered = setmetatable({}, weak), setmetatable({}, weak), setmetatable({}, weak)
+    if learning then learning:Cancel() end
     if not hooked then return end
     TB.UnhookType("Item", onItem)
     hooked = false

@@ -159,3 +159,35 @@ test("context: Retail keeps its specialization and reads no talent table", funct
     assertEqual(ctx.talents.raises.intellect, nil)
     assertTrue(ns.Context.Signature():find("63", 1, true) ~= nil)
 end)
+
+test("context: a change of gear does not walk the talents again, and any other change does", function()
+    local walks = 0
+    local ns, m, who = character("forever", { talents = { [11232] = 5 }, change = function(m)
+        local nodes = m.C_Traits.GetTreeNodes
+        m.C_Traits.GetTreeNodes = function(...) walks = walks + 1 return nodes(...) end
+    end })
+    local Context = ns.Context
+    local function settle() m.__fire("UNIT_STATS", "player") return Context.Get() end
+    Context.Get()
+    walks = 0
+    who.links[5] = "another"
+    m.__fire("PLAYER_EQUIPMENT_CHANGED", 5)
+    Context.Get()
+    assertEqual(settle().worn[5], "another")
+    assertEqual(walks, 0)
+    assertEqual(settle().talents.raises.intellect, 1.1)
+    who.talents[11232] = 4
+    m.__fire("PLAYER_TALENT_UPDATE")
+    Context.Get()
+    m.__fire("PLAYER_EQUIPMENT_CHANGED", 5)           -- on top of it, before the numbers came
+    who.talents[11232] = 3
+    -- red under: a first look taken for the last, while the game is still changing
+    assertEqual(settle().talents.raises.intellect, 1.06)
+    who.talents = {}
+    m.__fire("PLAYER_TALENT_UPDATE")
+    settle()
+    walks = 0
+    m.__fire("PLAYER_EQUIPMENT_CHANGED", 5)
+    Context.Get()
+    assertTrue(walks > 0, "no talents may be talents that had not loaded")
+end)

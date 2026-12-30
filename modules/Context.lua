@@ -58,6 +58,7 @@ for name in pairs(BY_STAT) do ctx.perPoint[name] = {} end
 
 local stale, changed = true, true        -- the values, and what the signature is made of
 local settling = false                   -- something changed, and the numbers since are not known to be right
+local told, retold = nil, true           -- your talents as last read, and whether they may be others since
 local signature
 local parts = {}                         -- the signature's, the last two being partial and settling
 
@@ -141,10 +142,19 @@ end
 -- What the player is told raised it: a talent counts before a trait of your race.
 local function whose(row, already) return (row.class or already == "talents") and "talents" or "race" end
 
+-- The walk over the whole tree is most of what reading your character costs, and new gear changes no talent. What is
+-- read while the game is still changing is read again, and so is an empty tree, which may not have loaded.
+local function talentRanks()
+    if not ctx.formulas then return {} end
+    if retold or not told or not next(told) then told = Compat.TalentRanks() end
+    if not settling then retold = false end
+    return told or {}
+end
+
 -- The talent and racial rows that are yours. Answers them as text for the signature.
 local function readTalents()
     local raises, by, turns, said = {}, {}, {}, {}
-    local ranks = ctx.formulas and Compat.TalentRanks() or {}
+    local ranks = talentRanks()
     for _, row in ipairs(ctx.formulas and NS.Talents_Forever.ROWS or {}) do
         local rank = rankOf(row, ranks)
         local percent = rank and row.ranks[math.min(rank, #row.ranks)]
@@ -244,14 +254,14 @@ function Context.Signature()
     return signature
 end
 
-function Context.Invalidate() stale, changed = true, true end
+function Context.Invalidate() stale, changed, retold = true, true, true end
 
 -- ── The game's events ─────────────────────────────────────────────────────────────────────────
 -- Both only mark: a mark costs nothing, and the next new item reads the numbers once.
 
-function NS.addon:OnCharacterChanged()
-    Context.Invalidate()
-    settling = true
+function NS.addon:OnCharacterChanged(event)
+    stale, changed, settling = true, true, true
+    if event ~= "PLAYER_EQUIPMENT_CHANGED" then retold = true end
 end
 
 -- UNIT_STATS comes for anyone near you. A unit the game hides may be you.

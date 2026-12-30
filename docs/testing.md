@@ -56,6 +56,11 @@ through `T.newAddon`, `T.bootAddon` or `T.enableAddon`, each over a fresh mock.
 | `test_disabled` | slash-commands-§7's ten steps |
 | `test_diagnostics` | this addon's report sections |
 
+## Offline performance
+
+`lua tests/perf.lua`, and again with `KA0S_KIT_CLIENT=forever`, outside the gate. It exits 1 on a breach. The scenarios and
+their figures: [performance.md](performance.md).
+
 ## Lint
 
 ```sh

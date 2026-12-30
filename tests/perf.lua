@@ -38,32 +38,64 @@ NS.addon:OnEnable()
 -- 100 bytes and 2 calls -> 628500 and 197 (the first time, which builds the window; a tenth of the bytes after it).
 -- A change of a setting while it is up is the new row, previewRedraw.
 -- 2026-12-30, RM-VFY-M4: the preview follows your numbers too, one drawing a frame: previewValues.
+-- 2026-12-30, RM-PERF: the stat lists and the block's colors are kept, so all four fell: redraw 67100 -> 60900 bytes and
+-- 45 -> 17 calls, values 68200 -> 60900 and 72 -> 46, test mode 628500 -> 627400 and 197 -> 181.
 NS.Context.Get()
 local api = PB.countCalls(mocks)
 local B = PB.new{ counters = { api = api.count } }
-B:transition("testModeToggle", function() NS.ToggleTestMode() end, { iters = 50, ceilings = { bytes = 628500, api = 197 } })
+B:transition("testModeToggle", function() NS.ToggleTestMode() end, { iters = 50, ceilings = { bytes = 627400, api = 181 } })
 if not NS.IsTestMode() then NS.ToggleTestMode() end
 B:frame("previewRedraw", function() NS.bus:SendMessage(NS.MSG.SETTINGS_CHANGED, "summary.layout") end,
-    { iters = 50, ceilings = { bytes = 67100, api = 45 } })
+    { iters = 50, ceilings = { bytes = 60900, api = 17 } })
 B:frame("previewValues", function()
     NS.addon:OnCharacterValues("UNIT_STATS", "player")
     NS.addon:OnPreviewCharacter()                        -- what the frame after it draws
-end, { iters = 50, ceilings = { bytes = 68200, api = 72 } })
+end, { iters = 50, ceilings = { bytes = 60900, api = 46 } })
 if NS.IsTestMode() then NS.ToggleTestMode() end
 B:frame("reportDiagnostics", function() NS.DebugLog:BuildDiagnostics() end, { iters = 20, ceilings = { bytes = 70600, api = 6 } })
 if NS.IsTestMode() then NS.ToggleTestMode() end
+
+-- THE HOVERS (tests/perf_hover.lua), each on a character, items and strings of its own.
+local function newAddon(change)
+    local m, ns = buildMocks(), {}
+    change(m)
+    _G.RatingMasterDB, _G.RatingMasterPerfDB = nil, nil      -- the kit's AceDB finds its table by name in the real _G
+    Loader.loadAll(Loader.libKa0sFiles(), ns, m)
+    Loader.loadAll(Loader.tocFiles("RatingMaster.toc"), ns, m)
+    ns.addon:OnInitialize()
+    ns.db.profile.skin.pickerSeen = true
+    ns.addon:OnEnable()
+    return ns, m
+end
+-- Measured 2026-12-30 (RM-PERF) plus about 2%, by client, since WoW Forever has twice Retail's stats and a talent walk. The
+-- first four are for all the hovers of an iteration: 8, 30 and 8. hover_repeat measured 694 bytes in 500 hovers.
+local HOVER_CEILINGS = os.getenv("KA0S_KIT_CLIENT") == "forever" and {
+    words_step      = { bytes = 528200, api = 13, steps = 12 },
+    hover_first     = { bytes = 810400, api = 220 },
+    hover_bag_sweep = { bytes = 2670300, api = 850 },
+    gear_change     = { bytes = 895000, api = 1004 },
+    hover_repeat    = { bytes = 6144, api = 0 },
+} or {
+    words_step      = { bytes = 156100, api = 0, steps = 4 },
+    hover_first     = { bytes = 663500, api = 114 },
+    hover_bag_sweep = { bytes = 2051600, api = 403 },
+    gear_change     = { bytes = 734600, api = 816 },
+    hover_repeat    = { bytes = 6144, api = 0 },
+}
+local hoverRows, hoverApi = dofile("tests/perf_hover.lua")(B, PB, newAddon, HOVER_CEILINGS)
 local budgetsOver = B:finish(true)
 print("")
 
 -- api/iter: calls of the client's global functions (and C_* members) per iteration, through the
 -- budget checks' own counter (PB.countCalls, still wrapping the mock). Frame methods are not counted.
-local function measure(name, iters, fn)
+local function measure(name, iters, fn, calls)
+    calls = calls or api
     collectgarbage("collect")
-    local kb0, t0, c0 = collectgarbage("count"), os.clock(), api.count()
+    local kb0, t0, c0 = collectgarbage("count"), os.clock(), calls.count()
     for _ = 1, iters do fn() end
     local ms = (os.clock() - t0) * 1000 / iters
     local bytes = math.max(0, (collectgarbage("count") - kb0) * 1024 / iters)
-    return { name = name, iters = iters, ms = ms, api = (api.count() - c0) / iters, bytes = bytes }
+    return { name = name, iters = iters, ms = ms, api = (calls.count() - c0) / iters, bytes = bytes }
 end
 
 local rows = {
@@ -72,6 +104,7 @@ local rows = {
     -- The question every tooltip pass asks first.
     measure("mayShow", 10000, function() return NS.MayShow() end),
 }
+for _, row in ipairs(hoverRows) do rows[#rows + 1] = measure(row[1], row[2], row[3], hoverApi) end
 
 print(("Ka0s Rating Master — offline perf  (v%s, label '%s')"):format(NS.Version(), opts.label))
 print("")

@@ -16,7 +16,24 @@ NS.TipBlock = {}
 local TipBlock = NS.TipBlock
 
 local TB = LibStub and LibStub("LibKa0s-TooltipBlock-1.0", true)
-local block = TB and TB.NewBlock({ name = addonName, owner = addonName, perf = NS.Perf, perfKey = "itemTip" })
+local Skin = LibStub and LibStub("LibKa0s-Skin-1.0", true)
+
+-- One hover asks for the same few colors some forty times, so the skin is asked for each once and says when they change.
+local colors = {}
+if NS.Skin.OnLooksChanged then NS.Skin.OnLooksChanged(function() colors = {} end) end
+
+local function colorOf(token)
+    if token == nil then return nil end
+    local c = colors[token]
+    if not c then
+        c = { Skin:Color(addonName, token) }
+        colors[token] = c
+    end
+    return c[1], c[2], c[3], c[4]
+end
+
+local block = TB and TB.NewBlock({ name = addonName, owner = addonName, colorOf = Skin and colorOf or nil,
+    perf = NS.Perf, perfKey = "itemTip" })
 TipBlock.Block = block
 
 local WHITE = "Interface\\Buttons\\WHITE8X8"
@@ -81,7 +98,7 @@ local LABEL = { point = "LEFT" }
 
 local function drawMid(tip, pool, at, words, geometry)
     local fs = nextString(tip, pool)
-    sameFont(fs, TB.RightLine(tip, at))
+    sameFont(fs, NS.TipLines.Right(tip, at))
     setWords(fs, words, geometry.mid, "RIGHT")
     MID.x = -geometry.change
     block:Hang(tip, at, fs, MID)
@@ -89,7 +106,7 @@ end
 
 local function drawLabel(tip, pool, at, words, geometry)
     local fs = nextString(tip, pool)
-    sameFont(fs, TB.LeftLine(tip, at))
+    sameFont(fs, NS.TipLines.Left(tip, at))
     setWords(fs, words, geometry.label, "LEFT")
     block:Hang(tip, at, fs, LABEL)
 end

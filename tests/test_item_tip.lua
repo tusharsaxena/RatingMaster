@@ -529,10 +529,49 @@ end)
 
 test("tip: the client's words are made ready before the first hover", function()
     local g = open()
-    local calls = 0
+    local calls, steps = 0, 0
+    g.ns.LineText.Step = function() steps = steps + 1 return steps == 3 end
     g.ns.LineText.Refresh = function() calls = calls + 1 return calls < 2 end
-    for _ = 1, 6 do g.m.__fireTimers() end
+    for _ = 1, 9 do g.m.__fireTimers() end
+    assertEqual(steps, 3, "a few words a frame")
     assertEqual(calls, 2, "again while a word is awaited, and then no more")
+end)
+
+test("tip: a hover does not ask the skin for the same colors again, and a change of looks shows on the next one", function()
+    local g = open()
+    local Skin = g.m.LibStub("LibKa0s-Skin-1.0")
+    local color, asked, red = Skin.Color, {}, nil
+    Skin.Color = function(self, owner, token)
+        asked[token] = (asked[token] or 0) + 1
+        if red and token == "gtip.title" then return 1, 0, 0, 1 end
+        return color(self, owner, token)
+    end
+    g.tips.show(g.tip, "new")
+    asked = {}
+    g.tips.show(g.tip, "new")
+    local again = next(asked)
+    red = true
+    Skin:__NotifyLooks("RatingMaster")
+    g.tips.show(g.tip, "new")
+    local heading = g.tip.lines[row(g, "Rating Master").at].color
+    assertEqual(heading[1], 1)
+    assertEqual(heading[2], 0)
+    assertEqual(again, nil)
+end)
+
+test("tip: standing down stops the learning of the client's words, and standing up goes on with it", function()
+    local g = open()
+    local steps = 0
+    g.ns.LineText.Step = function() steps = steps + 1 return false end
+    for _ = 1, 3 do g.m.__fireTimers() end
+    assertTrue(steps > 0, "it had begun")
+    g.ns.SetByPath("enabled", false)
+    local before = steps
+    for _ = 1, 3 do g.m.__fireTimers() end
+    assertEqual(steps, before)
+    g.ns.SetByPath("enabled", true)
+    for _ = 1, 3 do g.m.__fireTimers() end
+    assertTrue(steps > before, "it goes on")
 end)
 
 test("tip: on Retail the block shows Retail's stats", function()

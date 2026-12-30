@@ -238,16 +238,22 @@ function Catalog.Has(key)
     return r ~= nil and NS.Compat.ForClient(r.clients)
 end
 
+local lists = { [rows] = {}, [inputs] = {} }                -- [rows or inputs] = { [client] = the ones it has }
+
 local function onThisClient(list)
-    local out = {}
+    local client = NS.Compat.ClientKey() or "none"
+    local out = lists[list][client]
+    if out then return out end
+    out = {}
+    lists[list][client] = out
     for _, r in ipairs(list) do
         if NS.Compat.ForClient(r.clients) then out[#out + 1] = r end
     end
     return out
 end
 
---- The results this client has, in catalog order. A new list each call.
+--- The results this client has, in catalog order. One list, kept: read it, never write to it.
 function Catalog.List() return onThisClient(rows) end
 
---- The inputs this client has. A new list each call.
+--- The inputs this client has, likewise.
 function Catalog.Inputs() return onThisClient(inputs) end

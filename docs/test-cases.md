@@ -109,7 +109,7 @@ Total.
 - catalog_clients: a stat is listed on the clients that have it and on no other
 - catalog: Has answers for this client, and no for a key it does not know
 
-### test_reader.lua (30)
+### test_reader.lua (31)
 
 - reader_vest: the design's vest reads as printed, with its set bonus not counted
 - reader_no_double_count: a stat both sources give is counted once
@@ -133,6 +133,7 @@ Total.
 - reader: armor printed on two lines and given as one number is that number
 - reader: a rating the item prints as a percentage does not answer for another line's number
 - reader_pending: an item the client knows nothing of yet is pending, whatever it says of its stats
+- reader: the client's words learned in steps are the ones learned at once, and a read halfway has them all
 - reader_localized_strings: a German client reads the same item from its own words
 - reader: words one language uses for two stats are not guessed between
 - reader: a weapon's damage per second and speed, and none of its extra damage twice
@@ -142,7 +143,7 @@ Total.
 - reader: an item made for other classes is barred, and one for yours is not
 - reader: what is not gear, and a client without the reads, answer nothing
 
-### test_context.lua (11)
+### test_context.lua (12)
 
 - context: the signature follows gear, level and talents, and nothing else
 - context: asking twice reads the client once
@@ -155,6 +156,7 @@ Total.
 - context: standing up again reads the character afresh
 - context: what your own weights are kept under: class and tree, class and specialization, or class alone
 - context: Retail keeps its specialization and reads no talent table
+- context: a change of gear does not walk the talents again, and any other change does
 
 ### test_converter.lua (22)
 
@@ -242,7 +244,7 @@ Total.
 - lists: Retail follows the main attribute, and the class before a specialization is chosen
 - lists: your own order and choice are used, with what it does not name added after it
 
-### test_item_tip.lua (30)
+### test_item_tip.lua (32)
 
 - tip_table_rows: each stat has its total and its change, in your list's order
 - tip: the figures shown, the heading, the badge and unchanged stats follow the settings
@@ -273,6 +275,8 @@ Total.
 - tip: the key leaves a tooltip alone when its owner wrote on it after the game, or we have nothing to say
 - tip: the key works under another addon's lines, and on a block that came late
 - tip: the client's words are made ready before the first hover
+- tip: a hover does not ask the skin for the same colors again, and a change of looks shows on the next one
+- tip: standing down stops the learning of the client's words, and standing up goes on with it
 - tip: on Retail the block shows Retail's stats
 
 ### test_tip_lines.lua (18)
@@ -531,14 +535,14 @@ Total.
 | test_slash.lua | 8 |
 | test_compat.lua | 5 |
 | test_catalog.lua | 3 |
-| test_reader.lua | 30 |
-| test_context.lua | 11 |
+| test_reader.lua | 31 |
+| test_context.lua | 12 |
 | test_converter.lua | 22 |
 | test_comparer.lua | 18 |
 | test_score.lua | 14 |
 | test_answer.lua | 12 |
 | test_stat_lists.lua | 5 |
-| test_item_tip.lua | 30 |
+| test_item_tip.lua | 32 |
 | test_tip_lines.lua | 18 |
 | test_tip_compare.lua | 9 |
 | test_preview.lua | 19 |
@@ -562,4 +566,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **384** |
+| **Total** | **388** |

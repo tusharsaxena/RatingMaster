@@ -69,7 +69,8 @@ The comparer calls it.
   also changes when a character first seen in a fight can be read properly.
 - The game reports new gear before your new totals, and in a fight the old totals are kept until it ends. Until the
   numbers have caught up outside combat the signature says `settling`, and what was worked out meanwhile is dropped after.
-- `UNIT_STATS` and its like read the numbers alone. The talents and worn links are read again only when they may have changed.
+- `UNIT_STATS` and its like read the numbers alone. The talents and worn links are read again only when they may have changed: new
+  gear reads the links and not the talents.
 - Points in several weapon skills count as the best one of the weapons you hold, never as their sum.
 - A conversion need not be a straight line, so each is what you have with the item less what you have without it.
   `opts.without` takes the worn item's stats off first. For a swap, convert both items `without` the worn one: the two
@@ -160,7 +161,8 @@ An item tooltip is filled → `ItemTip` → `Answer.For(link)` → `TipView.Buil
   then added.
 - The key refills a tooltip the client does not refill itself, unless its owner wrote on it by hand (Taint Notes in
   [ARCHITECTURE.md](ARCHITECTURE.md)).
-- Three seconds after the start the table of the client's strings is built, so the first hover does not pay for it.
+- From three seconds after the start the table of the client's strings is built, a few rows a frame and out of combat, so
+  the first hover does not pay for it. A hover that comes sooner finishes it at once.
 
 ## The game's own changes
 

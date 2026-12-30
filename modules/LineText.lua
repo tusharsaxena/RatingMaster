@@ -5,6 +5,7 @@ local _, NS = ...
 --                          that is known and gives no stat; nil for a line no client string writes
 --   LineText.Refresh()     ask again for the words the client had not fetched; true while some are missing. Once
 --                          before each item, since they come late
+--   LineText.Step()        learn a few more of the client's strings; true when there are none left to learn
 --   LineText.Numbers(text) the numbers in a line, in order
 --   LineText.Plain(text)   the line without color codes and pictures
 --   LineText.Trigger(text) "equip" | "use" | "proc" by the line's first words, else nil
@@ -14,7 +15,8 @@ local _, NS = ...
 --
 -- A string the client writes a line with ("%c%s Intellect") and the line itself ("+13 Intellect") are both
 -- brought to one shape, "+# intellect", so a line is found by one table lookup in any language and no
--- English is typed here. The table is built once, on the first read: strings do not change in a session.
+-- English is typed here. The table is built once: strings do not change in a session. It takes a few milliseconds, so
+-- modules/ItemTip.lua has it built a few rows a frame after the start, and a read that comes before finishes it at once.
 -- An equip effect prints its spell's description instead, so those words are asked for by the spell's id
 -- (Catalog.INPUTS' `spells`). The client fetches them, and they are added when they arrive.
 --
@@ -30,15 +32,22 @@ local Compat = NS.Compat
 
 local NBSP, THIN = "\194\160", "\226\128\175"      -- the two unbreakable spaces, also thousands marks
 
---- @return string text without color codes, pictures and line breaks
-function LineText.Plain(text)
-    -- Most lines are plain already, and every question below asks this first.
+local function plain(text)
+    -- Most lines are plain already.
     if not (text:find("|", 1, true) or text:find("%s%s") or text:find("[\n\t]") or text:find("^%s") or text:find("%s$")) then
         return text
     end
     text = text:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|cn.-:", ""):gsub("|r", "")
     text = text:gsub("|T.-|t", ""):gsub("|A.-|a", ""):gsub("|n", " ")
     return (text:gsub("%s+", " "):gsub("^ ", ""):gsub(" $", ""))
+end
+
+local lastText, lastPlain      -- every question below asks this first, several of them about one line
+
+--- @return string text without color codes, pictures and line breaks
+function LineText.Plain(text)
+    if text ~= lastText then lastText, lastPlain = text, plain(text) end
+    return lastPlain
 end
 
 -- "1,689" and "1.689" are 1689, "2.60" and "2,60" are 2.6: thousands come in threes, and no line prints
@@ -52,8 +61,12 @@ end
 -- A number ends at its last digit: "16." is 16 and the sentence's own stop.
 local function shape(text)
     local numbers = {}
-    text = LineText.Plain(text):gsub(NBSP .. "(%d%d%d)", "%1"):gsub(THIN .. "(%d%d%d)", "%1")
-    text = text:gsub(NBSP, " "):gsub(THIN, " ")
+    text = LineText.Plain(text)
+    -- Few texts hold one, and the client's strings are some hundreds of texts at once.
+    if text:find(NBSP, 1, true) or text:find(THIN, 1, true) then
+        text = text:gsub(NBSP .. "(%d%d%d)", "%1"):gsub(THIN .. "(%d%d%d)", "%1")
+        text = text:gsub(NBSP, " "):gsub(THIN, " ")
+    end
     text = text:gsub("%d[%d.,]*", function(run)
         local digits, tail = run:match("^(.-)([.,]*)$")
         numbers[#numbers + 1] = toNumber(digits)
@@ -71,11 +84,14 @@ local function global(name)
     return text
 end
 
+local prefixes = {}            -- [a trigger's string] = the same, plain
+
 -- The words after a trigger ("Equip: "), or nil when the line does not start with it.
 local function after(text, name)
     local prefix = global(name)
     if not prefix then return nil end
-    prefix = LineText.Plain(prefix)
+    if not prefixes[prefix] then prefixes[prefix] = plain(prefix) end
+    prefix = prefixes[prefix]
     if text:sub(1, #prefix) ~= prefix then return nil end
     return (text:sub(#prefix + 1):gsub("^%s+", ""))
 end
@@ -223,17 +239,33 @@ local function judge()
     for _, entry in pairs(known) do entry.unclear = unclear(entry) end
 end
 
-local function build()
-    known, waiting = {}, {}
-    for _, row in ipairs(NS.Catalog.List()) do learnRow(row) end
-    for _, row in ipairs(NS.Catalog.Inputs()) do learnRow(row) end
-    learnExtraDamage()
-    judge()
+local ROWS_A_STEP = 6
+local toLearn                  -- the catalog's rows still to learn, the last first; nil before the start, false when done
+
+local function begin()
+    known, waiting, toLearn = {}, {}, {}
+    for _, list in ipairs({ NS.Catalog.List(), NS.Catalog.Inputs() }) do
+        for _, row in ipairs(list) do table.insert(toLearn, 1, row) end
+    end
 end
 
+local function learnSome(most)
+    if toLearn == nil then begin() end
+    for _ = 1, math.min(most, #toLearn) do learnRow(table.remove(toLearn)) end
+    if toLearn[1] then return false end
+    learnExtraDamage()
+    judge()
+    toLearn = false
+    return true
+end
+
+local function ready() if toLearn ~= false then learnSome(math.huge) end end
+
+function LineText.Step() return toLearn == false or learnSome(ROWS_A_STEP) end
+
 function LineText.Refresh()
-    if not known then
-        build()
+    if toLearn ~= false then
+        ready()
     elseif waiting[1] then
         local asked = waiting
         waiting = {}
@@ -338,7 +370,7 @@ end
 
 --- @return table|nil gives
 function LineText.Match(text)
-    if not known then build() end
+    ready()
     local found = lookup(text)
     if found then return found end
     -- The ITEM_MOD_* sentences are written without the trigger, and an enchant's words can be wrapped.

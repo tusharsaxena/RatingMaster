@@ -22,16 +22,58 @@ if t0 then Perf.Note("bucketName", debugprofilestop() - t0) end
 
 ## The budgets this addon is built to
 
-First-time work on an item under 2 ms; a repeat hover under 0.1 ms with no garbage. `tests/test_item_tip.lua`
-and `tests/test_tip_lines.lua` hold the block and the text on item lines to no garbage of its own on a repeat; the times are not measured yet. LibKa0s's separator makes 144 bytes
-each time it is drawn.
+First-time work on an item under 2 ms; a repeat hover under 0.1 ms with no garbage of its own. LibKa0s's separator makes
+144 bytes each time it is drawn, which is the library's.
+
+What keeps them:
+
+| What | How | Where |
+|---|---|---|
+| A hover of an item seen before | Its answer, its lines and its colors are kept; the font strings of a line are looked up once | `Answer`, `ItemTip`, `TipBlock`, `TipLines.Left` and `Right` |
+| The first answer | What you wear is read once for every item compared with it; the catalog's lists for this client are made once | `Answer`, `Catalog.List` |
+| New gear | Your talents, most of the cost of reading a character on WoW Forever, are walked again only when they may have changed | `Context` |
+| The client's strings | Learned six rows of the catalog a frame, from three seconds after the start and out of combat (LibKa0s-Stepper-1.0). A hover that comes first finishes them at once | `LineText.Step`, `ItemTip` |
 
 ## Offline scenarios and frame budgets
 
-`tests/perf.lua` (outside the gate, performance-§9) runs the frame-budget checks through
-`tests/_kit/perf_budget.lua` first (performance-§13): test mode's start and end, a change of a setting and of your numbers while the live preview is up, and the diagnostics report.
-Each prints one `budget:` line, held to the owner's 16 ms times the kit's machine factor and to the ceilings
-in the file. Then the orientation table: `settingsRead` and `mayShow`.
+`tests/perf.lua` (outside the gate, performance-§9) runs once per client profile. **Every figure here is offline**: the
+headless mocks on a developer machine, not the game. No in-game capture has been taken yet.
+
+It runs the frame-budget checks through `tests/_kit/perf_budget.lua` first (performance-§13). Each prints one `budget:`
+line, held to its budget times the kit's machine factor (2) and to ceilings on bytes and client calls, which are in the
+file with the date they were measured. Test mode's start and end, a change of a setting and of your numbers while the live
+preview is up, and the diagnostics report are held to the owner's 16 ms. The hovers are in `tests/perf_hover.lua`, on a
+made-up mage with something in every slot and own weights:
+
+| Scenario | One iteration | Budget |
+|---|---|---|
+| `words_step` | The client's strings learned from nothing, by its largest step; every string the catalog asks for is there | 5 ms a step |
+| `hover_first` | 8 hovers, nothing kept: the item and the worn one read, converted, compared, scored and drawn | 2 ms each |
+| `hover_bag_sweep` | 30 different items hovered once, over ten kinds of slot | 2 ms each |
+| `gear_change` | 8 times a chest put on, the new numbers, and a hover | 2 ms each |
+| `hover_repeat` | 500 hovers over those 30 items again | 0.1 ms each |
+
+Measured 2026-12-30, the slowest iteration divided by its hovers:
+
+| | Retail | WoW Forever |
+|---|---|---|
+| `words_step`, largest step | 0.3 to 0.4 ms, 4 steps | 0.3 ms, 12 steps |
+| `hover_first` | 1.0 ms, 81 KB, 14 client calls | 0.9 to 1.3 ms, 99 KB, 27 client calls |
+| `hover_bag_sweep` | 0.7 to 0.8 ms, 67 KB | 0.8 to 1.0 ms, 87 KB |
+| `gear_change` | 1.1 to 1.2 ms, 90 KB | 1.2 to 1.3 ms, 110 KB |
+| `hover_repeat` | 0.09 to 0.1 ms, nothing | 0.09 to 0.12 ms, nothing |
+
+- **A little over 0.1 ms in a slow run passes**, since the factor is 2. About a fifth of a repeat hover is the mock's own.
+- **Garbage.** `hover_repeat` allocates 694 bytes in 500 hovers, and its ceiling is 6 KB: one table may be resized once, by
+  where its keys landed in memory (1.2 KB). The least a hover could leave, 24 bytes, is 12 KB over the 500, so a
+  real leak fails. `test_answer`, `test_item_tip` and `test_tip_lines` hold the same line in the gate.
+- **Capture off is free** (performance-§2): `hover_repeat` runs through the `itemTip` and `itemAnswer` brackets with capture
+  off and makes no garbage. `hoverRepeatOn` in the table under it is the same hover with capture on.
+- **With every string of the WoW Forever client**, learning them all at once takes 3.3 ms in English and 4.9 ms in
+  German, the slowest of four languages. In steps the longest frame is about 1 ms. Measured by hand, 2026-12-30; the client's files are not in this repo.
+
+The orientation table after the checks has no limits: `settingsRead`, `mayShow`, the repeat hover with capture off and on,
+the tooltip double alone (`tooltipFillOnly`), and the parts of a first hover (`itemFirstAnswer`, `characterRead`).
 
 ## Large data
 
