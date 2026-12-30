@@ -117,7 +117,7 @@ end
 --- @return boolean
 function NS.MayShow()
     if NS.IsStoodDown() then return false end
-    local when = NS.GetSetting("visibility")
+    local when = NS.Live.visibility
     if when == "never" then return false end
     if when == "inCombat" then return NS.Compat.InCombatLockdown() end
     if when == "outOfCombat" then return not NS.Compat.InCombatLockdown() end
@@ -166,6 +166,7 @@ end
 local function reloadProfile()
     NS.HideSkinPicker()
     NS:RunMigrations()
+    NS.ReadLive()
     NS.SyncEnabledHold()
     NS.ApplySkinChoice()
     -- under a view switch (LibKa0s#160): a shown page re-shows its kept body and runs its refreshers
@@ -180,6 +181,7 @@ end
 function addon:OnInitialize()
     NS:InitDB()
     NS:RunMigrations()          -- before anything reads NS.db.profile (savedvariables-§1)
+    NS.ReadLive()
     NS.RegisterFadeConfig()     -- the General > Window tab drives every fade (core/WidgetsSetup.lua)
     local db = NS.db
     db.RegisterCallback(addon, "OnProfileChanged", function(_, _, key)
@@ -207,6 +209,6 @@ function addon:OnEnable()
         NS.RegisterRuntime()
         stepError = runAll(NS.STAND_UP)
     end
-    NS.MaybeShowSkinPicker()
+    NS.OfferSkinPicker()
     if stepError ~= nil then error(stepError, 0) end
 end

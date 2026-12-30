@@ -69,10 +69,15 @@ function Compat.LineOf(fontString)
     return ok and plainString(text) or nil
 end
 
+local function ownerRefills(tip)
+    local owner = tip:GetOwner()
+    return type(owner) == "table" and type(owner.UpdateTooltip) == "function"
+end
+
 -- GameTooltip_OnUpdate asks the owner's UpdateTooltip, and a bag's or the character sheet's button has one.
 function Compat.RefillsItself(tip)
-    local ok, owner = pcall(tip.GetOwner, tip)
-    return ok and type(owner) == "table" and type(owner.UpdateTooltip) == "function"
+    local ok, refills = pcall(ownerRefills, tip)
+    return not ok or refills
 end
 
 -- Every SetHyperlink, SetBagItem and the like ends in ProcessInfo (TooltipDataHandler.lua, the same on both clients).

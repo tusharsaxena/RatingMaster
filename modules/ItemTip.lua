@@ -33,7 +33,7 @@ local TB = LibStub and LibStub("LibKa0s-TooltipBlock-1.0", true)
 local block = NS.TipBlock.Block
 
 local WAIT, TRIES = 0.3, 10                              -- seconds between two asks for an item still loading, and how many
-local WARM_AFTER, WARM_AGAIN, WARM_TIMES = 3, 2, 3       -- seconds after the start, between two tries, and how many
+local WARM_AFTER, WARM_AGAIN, WARM_TIMES = 3, 2, 3       -- seconds after a later start, between two tries, and how many
 
 local weak = { __mode = "k" }
 local views = setmetatable({}, weak)                     -- [answer] = { plain = { block, lines, keyed }, full = the same }; false for none
@@ -151,7 +151,7 @@ local function write(tip, link, guid)
     local main = covered(tip)
     local answer, why = ask(link, guid)
     if why == "pending" and main then wait(tip, link, guid) end
-    local profile = NS.db.profile
+    local profile = NS.Live
     if main then answered[tip] = nil end
     if not answer then return false end
     local view, lines, keyed = viewsOf(answer, profile)
@@ -164,7 +164,7 @@ end
 
 local function wanted(profile) return profile.summary.enabled or profile.lines.enabled end
 
-local function mayWrite(tip) return NS.MayShow() and wanted(NS.db.profile) and TB.Writable(tip) end
+local function mayWrite(tip) return NS.MayShow() and wanted(NS.Live) and TB.Writable(tip) end
 
 retry = function(tip)
     local one = waiting[tip]
@@ -207,7 +207,7 @@ end
 
 function NS.addon:OnDetailKey(_, pressed)
     if not hooked or not NS.MayShow() or Compat.InCombatLockdown() then return end
-    local profile = NS.db.profile
+    local profile = NS.Live
     if not wanted(profile) or Compat.IsSecret(pressed) or type(pressed) ~= "string" then return end
     if pressed:sub(2):lower() ~= profile.summary.detail then return end          -- "LSHIFT", "RCTRL"
     fillAgain(GameTooltip)
@@ -229,7 +229,17 @@ local learning = Stepper and Stepper:New({
     debug = function(tag, message) NS.Debug(tag, "%s", message) end,
 })
 
-local function learn() if learning then learning:Start() else warm(1) end end
+local function learn()
+    if NS.IsStoodDown() then return end
+    if learning then learning:Start() else warm(1) end
+end
+
+-- In the idle moment after a session's login (performance-§13). A later stand-up finds the job queued or done, and waits
+-- for a moment of its own.
+local function learnLater()
+    if Stepper and Stepper.WhenIdle("RatingMaster:words", learn) then return end
+    NS.addon:ScheduleTimer(learn, WARM_AFTER)
+end
 
 -- RatingBuster writes the same facts, so each stat reads twice. One line a session says why; nothing is turned off
 -- (spec §8).
@@ -247,7 +257,7 @@ NS.STAND_UP[#NS.STAND_UP + 1] = function()
     if not block then return end
     hooked = TB.HookType("Item", onItem)
     if hooked then
-        NS.addon:ScheduleTimer(learn, WARM_AFTER)
+        learnLater()
         tellOfRatingBuster()
     end
     if watched then return end                                         -- these hooks stay, and do nothing while it is down

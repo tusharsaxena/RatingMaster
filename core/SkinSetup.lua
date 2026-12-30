@@ -54,12 +54,6 @@ function NS.SkinColor(name)
     return r, g, b, a
 end
 
---- True while Ignore settings panel is applied for this owner (Skin:GetIgnore).
-function NS.SkinPanelIgnored()
-    if not Skin or type(Skin.GetIgnore) ~= "function" then return false end
-    return (Skin:GetIgnore(addonName)) == true
-end
-
 -- Surfaces this addon paints itself, each with the function that paints it (weak-keyed).
 local painted = setmetatable({}, { __mode = "k" })
 
@@ -172,6 +166,16 @@ function NS.MaybeShowSkinPicker()
     end
     if NS.Compat.InCombatLockdown() then return nil end
     return O.SkinPicker(pickerSpec())
+end
+
+--- The first login's picker. Building it is work nobody asked for, so it waits for the idle moment after the login
+--- (performance-§13). A picker closed since is not offered, and MaybeShowSkinPicker is not asked then: it would take down
+--- one the player opened with `/rtm skin`.
+function NS.OfferSkinPicker()
+    if NS.GetSetting(PICKER_PATH) == true then return end
+    local function offer() if NS.GetSetting(PICKER_PATH) ~= true then NS.MaybeShowSkinPicker() end end
+    local Stepper = LibStub and LibStub("LibKa0s-Stepper-1.0", true)
+    if Stepper then Stepper.WhenIdle("RatingMaster:skinPicker", offer) else NS.addon:ScheduleTimer(offer, 2) end
 end
 
 --- The `skin` verb's act (slash-commands-§2): the library's SkinVerb, or one honest line.

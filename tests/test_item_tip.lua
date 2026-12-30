@@ -621,6 +621,12 @@ test("tip: the client's words are made ready before the first hover", function()
     local calls, steps = 0, 0
     g.ns.LineText.Step = function() steps = steps + 1 return steps == 3 end
     g.ns.LineText.Refresh = function() calls = calls + 1 return calls < 2 end
+    local S = g.m.LibStub("LibKa0s-Stepper-1.0")
+    -- red under: a timer from the login, which can start the work while everything else is starting (performance-§13)
+    assertEqual(S.IdleState("RatingMaster:words"), "queued")
+    for _ = 1, 3 do g.m.__fireTimers() end
+    assertEqual(steps, 0, "not before the idle moment")
+    S.RunIdle("RatingMaster:words")
     for _ = 1, 9 do g.m.__fireTimers() end
     assertEqual(steps, 3, "a few words a frame")
     assertEqual(calls, 2, "again while a word is awaited, and then no more")
@@ -652,6 +658,7 @@ test("tip: standing down stops the learning of the client's words, and standing 
     local g = open()
     local steps = 0
     g.ns.LineText.Step = function() steps = steps + 1 return false end
+    g.m.LibStub("LibKa0s-Stepper-1.0").RunIdle("RatingMaster:words")
     for _ = 1, 3 do g.m.__fireTimers() end
     assertTrue(steps > 0, "it had begun")
     g.ns.SetByPath("enabled", false)
@@ -684,4 +691,55 @@ test("tip_ratingbuster_line: with RatingBuster on, chat says once a session why 
     end
     assertEqual(said(true), 1, "red under: none, or one more each time the addon is turned on")
     assertEqual(said(false), 0)
+end)
+
+test("tip: turned off before the idle moment, nothing is learned until it is on again", function()
+    local g = open()
+    local steps = 0
+    g.ns.LineText.Step = function() steps = steps + 1 return false end
+    g.ns.SetByPath("enabled", false)
+    g.m.LibStub("LibKa0s-Stepper-1.0").RunIdle("RatingMaster:words")
+    for _ = 1, 3 do g.m.__fireTimers() end
+    -- red under: a learn that does not ask whether the addon is up
+    assertEqual(steps, 0)
+    g.ns.SetByPath("enabled", true)
+    for _ = 1, 3 do g.m.__fireTimers() end
+    assertTrue(steps > 0, "the job is spent, so the start has a timer of its own")
+end)
+
+test("tip: a setting changed in any way counts for the next hover", function()
+    local g = open()
+    local ns, H = g.ns, g.ns.Helpers
+    local function shows()
+        g.tips.show(g.tip, "new")
+        return has(g, "Rating Master")
+    end
+    local function hideAll() assertTrue(ns.SetByPath("visibility", "never")) end
+    assertTrue(shows())
+    -- red under: an announce that does not call NS.ReadLive
+    hideAll()
+    assertTrue(not shows(), "a write")
+    ns.ApplyDefault(ns.FindSchemaRow("visibility"))
+    assertTrue(shows(), "a default")
+    ns.SetByPath("summary.enabled", false)
+    assertTrue(not shows(), "a write in a group")
+    -- red under: a reloadProfile that does not call NS.ReadLive
+    ns.db:SetProfile("Other")
+    assertTrue(shows(), "another profile")
+    hideAll()
+    ns.db:SetProfile("Third")
+    assertTrue(shows(), "a new one")
+    ns.db:CopyProfile("Other")
+    assertTrue(not shows(), "a copy")
+    ns.db:ResetProfile()
+    assertTrue(shows(), "a reset")
+    assertTrue(H ~= nil)
+end)
+
+test("tip: the key asks nothing of a tooltip whose owner may not be read", function()
+    local g = open()
+    local owner = setmetatable({}, { __index = function() error("forbidden", 0) end })
+    g.tip.GetOwner = function() return owner end
+    -- red under: the owner's field read outside the pcall
+    assertEqual(g.ns.Compat.RefillsItself(g.tip), true, "so it is left alone")
 end)

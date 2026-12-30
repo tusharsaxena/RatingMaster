@@ -83,7 +83,7 @@ end
 
 local function mayHide()
     if not NS.MayShow() then return false end
-    local profile = NS.db.profile
+    local profile = NS.Live
     return profile.compare.hideGame and profile.summary.enabled
 end
 

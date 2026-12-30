@@ -264,3 +264,22 @@ test("answer_second_copy: the item tooltip's data stands in where the client has
     assertEqual(Answer.For("old", "Item-1").comparison.mode, "worn")
     assertEqual(Answer.For("old", "Item-2").comparison.mode, "single")
 end)
+
+test("answer: Pawn's window closing while the addon is off drops nothing", function()
+    local close
+    local ns = character("retail", { spec = 63, links = {}, change = function(m)
+        fakePawn(m, { values = {}, starter = { [2] = "S" }, scales = {} })
+        m.PawnUIFrame = { HookScript = function(_, script, fn) if script == "OnHide" then close = fn end end }
+    end })
+    ns.Answer.For("|Hitem:1|h")
+    local drops, drop = 0, ns.Answer.Drop
+    ns.Answer.Drop = function() drops = drops + 1 return drop() end
+    assertTrue(close ~= nil, "the hook is on")
+    close()
+    assertEqual(drops, 1)
+    ns.SetByPath("enabled", false)
+    drops = 0
+    close()
+    -- red under: a hook that does not ask whether the addon stands down (slash-commands-§7)
+    assertEqual(drops, 0)
+end)
