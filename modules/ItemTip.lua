@@ -37,7 +37,7 @@ local WARM_AFTER, WARM_AGAIN, WARM_TIMES = 3, 2, 3       -- seconds after a late
 
 local weak = { __mode = "k" }
 local views = setmetatable({}, weak)                     -- [answer] = { plain = { block, lines, keyed }, full = the same }; false for none
-local waiting = setmetatable({}, weak)                   -- [tooltip] = { link, guid, tries, armed }
+local waiting = setmetatable({}, weak)                   -- [tooltip] = { link, guid, tries, armed, loading }
 local filled = setmetatable({}, weak)                    -- [tooltip] = its lines once the client had filled it
 local answered = setmetatable({}, weak)                  -- [tooltip] = the link whose text changes with the key
 local hooked, watched = false, false
@@ -131,20 +131,21 @@ local function wait(tip, link, guid)
     one.guid, one.loading = guid, true
     if one.armed then return end
     if one.tries >= TRIES then
-        NS.Debug("Tip", "given up after %s tries: %s is still loading", TRIES, link)
+        NS.Debug("Tip", "given up after %s tries: %s, or an item you wear, is still loading", TRIES, link)
         return
     end
     one.tries, one.armed = one.tries + 1, true
     NS.addon:ScheduleTimer(retry, WAIT, tip)
 end
 
--- Waits for the item, or says that it is there now, by the next fill or by our own asking.
+-- Waits for the item, or says that it can be read now, by the next fill or by our own asking. While the game hides a value
+-- nobody can tell. What was loading may be an item you wear, which this one is compared with.
 local function follow(tip, link, guid, why)
     if why == "pending" then return wait(tip, link, guid) end
     local one = waiting[tip]
-    if not one or not one.loading or one.link ~= link then return end
+    if why == "secret" or not one or not one.loading or one.link ~= link then return end
     one.loading = false
-    NS.Debug("Tip", "%s has loaded", link)
+    NS.Debug("Tip", "nothing is loading any more for %s", link)
 end
 
 -- The tooltips the block goes on. A worn-item tooltip beside one of them gets the text on its lines alone.
@@ -165,7 +166,7 @@ ItemTip.Covers = covered
 -- last, and a block that was drawn makes the next one news again. The words are constants: nothing is built for a line
 -- nobody reads.
 
-local WHY = { pending = "it is still loading", secret = "the game hides a value it needs" }
+local WHY = { pending = "it, or an item you wear, is still loading", secret = "the game hides a value it needs" }
 
 local function noBlock(link, why) NS.DebugChanged("tip", "Tip", "no block for %s: %s", link, why) end
 
@@ -218,11 +219,12 @@ retry = function(tip)
     local one = waiting[tip]
     if not one then return end
     one.armed = false
-    if barred(tip) or Compat.ShownLink(tip) ~= one.link or block:Marked(tip, one.link) then return end
-    if Compat.InCombatLockdown() then
-        NS.DebugChanged("wait", "Tip", "%s is still loading, and is not asked for in combat", one.link)
+    if barred(tip) then return end
+    if Compat.InCombatLockdown() then                                  -- and the tooltip itself is asked nothing then
+        if one.loading then NS.DebugChanged("wait", "Tip", "%s was still loading, and is not asked for in combat", one.link) end
         return
     end
+    if Compat.ShownLink(tip) ~= one.link or block:Marked(tip, one.link) then return end
     local untouched = filled[tip] ~= nil and filled[tip] == TB.NumLines(tip)
     if not block:Guard(write, tip, one.link, one.guid) then return end
     if untouched then filled[tip] = TB.NumLines(tip) end               -- the lines just added are ours

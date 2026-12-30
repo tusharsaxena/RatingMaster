@@ -97,7 +97,7 @@ test("debug_tip: why a tooltip has no block, once until it changes", function()
     g.tip.forbidden = nil
     g.tips.show(g.tip, "new", { type = 0 })
     assertLast(g, "Tip", 7, "no block: the tooltip does not say which item it shows")
-    -- red under: an onItem that tells of the worn items' tooltips too, which get no block by design
+    -- red under: a write that tells of the worn items' tooltips too, which get no block by design
     g.tips.show(g.tip.shoppingTooltips[1], "stone")
     assertEqual(lines(g, "Tip"), 7)
 end)
@@ -106,13 +106,13 @@ test("debug_tip_loading: an item still loading, that came, or was given up", fun
     local g = logged()
     g.loading = "new"
     g.tips.show(g.tip, "new")
-    assertLast(g, "Tip", 1, "no block for new: it is still loading")
+    assertLast(g, "Tip", 1, "no block for new: it, or an item you wear, is still loading")
     g.m.__fireTimers()
     assertEqual(lines(g, "Tip"), 1)
     g.loading = nil
     g.m.__fireTimers()
     -- red under: a follow that writes nothing
-    assertLast(g, "Tip", 2, "new has loaded")
+    assertLast(g, "Tip", 2, "nothing is loading any more for new")
     for _ = 1, 3 do g.tips.show(g.tip, "new") end
     assertEqual(lines(g, "Tip"), 2, "said once")
 
@@ -121,15 +121,19 @@ test("debug_tip_loading: an item still loading, that came, or was given up", fun
     g.tips.show(g.tip, "new")
     -- red under: a wait that stops asking without a line
     for _ = 1, 30 do g.m.__fireTimers() end
-    assertLast(g, "Tip", 2, "given up after 10 tries: new is still loading")
+    assertLast(g, "Tip", 2, "given up after 10 tries: new, or an item you wear, is still loading")
 
     g = logged()
     g.loading = "new"
     g.tips.show(g.tip, "new")
     g.who.fighting = true
+    local asked, own = 0, g.tip.GetItem
+    g.tip.GetItem = function(...) asked = asked + 1 return own(...) end
     -- red under: a retry that stops for the fight without a line
     g.m.__fireTimers()
-    assertLast(g, "Tip", 2, "new is still loading, and is not asked for in combat")
+    assertLast(g, "Tip", 2, "new was still loading, and is not asked for in combat")
+    -- red under: a retry that asks the tooltip which item it shows before it asks for the fight
+    assertEqual(asked, 0, "the game's tooltip is asked nothing in a fight")
 end)
 
 test("debug_char: who you are, once until it changes", function()
@@ -172,6 +176,11 @@ test("debug_score: which source the figure took, once until it changes", functio
     yours = {}
     figure("weights")
     assertLast(g, "Score", 4, "the figure comes from nothing (set to weights)")
+    -- red under: a SampleItems.Answer that scores without `quiet`, and says "set to weights" when you did not
+    g.ns.SetByPath("upgrade.source", "auto")
+    local answer = g.ns.SampleItems.Answer("ring", g.ns.Live)
+    assertTrue(answer.comparison ~= nil)
+    assertEqual(lines(g, "Score"), 4, "the preview's samples are not told of")
 end)
 
 test("debug_compare: the game's changes were found and left, and why", function()
@@ -308,6 +317,12 @@ test("debug_secret: a hidden value is named and never shown, joined or compared"
         g.tips.show(g.tip, "ring")
         -- red under: a WHY without "secret", which says it is not something you wear
         assertLast(g, "Tip", 2, "no block for ring: the game hides a value it needs")
+        -- red under: a follow that takes a hidden value for one that has loaded
+        g.m.C_Item.GetItemInfo = function() return nil end
+        g.tips.show(g.tip, "ring")
+        g.m.C_Item.GetItemInfo = function() return T.secret("Vest") end
+        g.tips.show(g.tip, "ring")
+        assertLast(g, "Tip", 4, "no block for ring: the game hides a value it needs")
         compare(g, T.secret(" "))
         assertLast(g, "Compare", 1, "the line above them is not the blank one expected")
         compare(g, nil, T.secret(CHANGE))

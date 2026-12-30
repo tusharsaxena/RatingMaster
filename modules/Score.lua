@@ -1,7 +1,7 @@
 local _, NS = ...
 -- modules/Score.lua — the upgrade figure: how much better or worse one item is than what comes off (spec §6.5).
 --
---   Score.Upgrade(item, off, cfg, ctx) -> Upgrade|nil, "pending"|nil
+--   Score.Upgrade(item, off, cfg, ctx, quiet) -> Upgrade|nil, "pending"|nil
 --     item, off   an Item (modules/Reader.lua) and the list of Items the swap takes off; empty for an empty slot
 --     cfg         { source = "auto"|"pawn"|"weights"|"off", weights = { [ctx.build] = { [weight key] = n } },
 --                   useEffects = false to leave "Use:" effects out }
@@ -164,11 +164,12 @@ local function tell(source, why, want)
     NS.DebugChanged("score", "Score", "the figure comes from %s (set to %s)", from, want or "auto")
 end
 
+--- @param quiet boolean|nil no line in the debug log: the preview's samples have settings of their own
 --- @return table|nil upgrade, string|nil why
-function Score.Upgrade(item, off, cfg, ctx)
+function Score.Upgrade(item, off, cfg, ctx, quiet)
     cfg = cfg or NONE
     local source, read, why = sourceFor(item, cfg, ctx)
-    tell(source, why, cfg.source)
+    if not quiet then tell(source, why, cfg.source) end
     if not source then return nil, why end
     if not off[1] then return { kind = "empty", source = source } end
     local new, whyNew = read({ item })
