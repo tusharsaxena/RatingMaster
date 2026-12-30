@@ -72,7 +72,7 @@ end
 -- Measured 2026-12-30 (RM-PERF) plus about 2%, by client, since WoW Forever has twice Retail's stats and a talent walk. The
 -- first four are for all the hovers of an iteration: 8, 30 and 8. hover_repeat measured 694 bytes in 500 hovers.
 -- 2026-12-30, RM-FB-02: every result of a stat on the item's lines, so the first hover of an item writes more text: bytes up by
--- 5 to 6% on Retail and 6 to 10% on WoW Forever, calls as they were. A repeat hover is unchanged.
+-- 6 to 8% on Retail and 8 to 11% on WoW Forever, calls as they were. A repeat hover is unchanged.
 local HOVER_CEILINGS = os.getenv("KA0S_KIT_CLIENT") == "forever" and {
     words_step      = { bytes = 528200, api = 13, steps = 12 },
     hover_first     = { bytes = 887200, api = 220 },

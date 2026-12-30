@@ -437,6 +437,15 @@ test("tip: your list edited, or the skin changed, shows on the next fill", funct
     assertEqual(row(g, "Mana"), nil)
 end)
 
+test("tip: the client's quality colors changed show on the next fill, on an item seen before", function()
+    local g = open()
+    g.tips.show(g.tip, "new")
+    assertTrue(table.concat(g.tips.texts(g.tip), "\n"):find("|cff0000ffold|r", 1, true) ~= nil)
+    g.m.ITEM_QUALITY_COLORS = { [3] = { r = 1, g = 0, b = 1 } }              -- a new table, as the client's ColorManager does
+    g.tips.show(g.tip, "new")
+    assertTrue(table.concat(g.tips.texts(g.tip), "\n"):find("|cffff00ffold|r", 1, true) ~= nil, "red under: the old color")
+end)
+
 test("tip: the same fill twice writes one block, and a repeat hover makes no garbage of ours", function()
     local g = open()
     g.tips.show(g.tip, "new")

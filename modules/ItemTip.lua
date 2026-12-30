@@ -56,10 +56,12 @@ local function groupMoved(profile, group)
     return changed
 end
 
--- Whether a setting the text is made from is another than last time. Compared by value, and the lists by identity.
+-- Whether a setting the text is made from is another than last time. Compared by value, and the lists and the client's
+-- quality colors, which the names of what you wear are written in, by identity.
 local function moved(profile)
-    local changed = seen.lists ~= profile.stats.lists or seen.source ~= profile.upgrade.source
-    seen.lists, seen.source = profile.stats.lists, profile.upgrade.source
+    local colors = Compat.QualityColors()
+    local changed = seen.lists ~= profile.stats.lists or seen.source ~= profile.upgrade.source or seen.colors ~= colors
+    seen.lists, seen.source, seen.colors = profile.stats.lists, profile.upgrade.source, colors
     local summary, lines = groupMoved(profile, "summary"), groupMoved(profile, "lines")
     return changed or summary or lines
 end

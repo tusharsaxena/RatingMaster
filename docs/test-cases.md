@@ -250,7 +250,7 @@ Total.
 - lists: Retail follows the main attribute, and the class before a specialization is chosen
 - lists: your own order and choice are used, with what it does not name added after it
 
-### test_item_tip.lua (35)
+### test_item_tip.lua (36)
 
 - tip_table_rows: each stat has its total and its change, in your list's order
 - tip: the figures shown, the heading, the badge and unchanged stats follow the settings
@@ -274,6 +274,7 @@ Total.
 - tip: a link opened again is asked for afresh, however often it was asked for before
 - tip_gear_change_drops_cache: the next fill is against what you wear now
 - tip: your list edited, or the skin changed, shows on the next fill
+- tip: the client's quality colors changed show on the next fill, on an item seen before
 - tip: the same fill twice writes one block, and a repeat hover makes no garbage of ours
 - tip_reentry_guard: a tooltip filled while the answer is worked out gets nothing and breaks nothing
 - tip_forbidden_untouched: a forbidden tooltip, another addon's and a worn-item one are left alone
@@ -555,7 +556,7 @@ Total.
 | test_score.lua | 15 |
 | test_answer.lua | 13 |
 | test_stat_lists.lua | 5 |
-| test_item_tip.lua | 35 |
+| test_item_tip.lua | 36 |
 | test_tip_lines.lua | 20 |
 | test_tip_compare.lua | 10 |
 | test_preview.lua | 19 |
@@ -579,4 +580,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **401** |
+| **Total** | **402** |

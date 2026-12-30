@@ -68,6 +68,7 @@ end
 --                                   "pending" while the client is still fetching the item, "secret"
 --   Compat.ItemStats(link)          C_Item.GetItemStats as { [KEY] = number }, or nil without an answer
 --   Compat.ItemLines(link)          the item's tooltip as { { text, right, kind, gray, barred }, ... }, or nil and why
+--   Compat.QualityColors()          the client's table of them. It makes a new one when the player changes a color
 --   Compat.QualityColor(quality)    the client's color of an item's quality: r, g, b, or nil
 --   Compat.SettleStat(...)          GetItemStats' number and the printed one, made into one
 --   Compat.StatsMayHoldEnchants()   whether GetItemStats' numbers could have an enchant's in them
@@ -98,9 +99,11 @@ function Compat.ItemFacts(link)
              subClassID = plain(info[13], "number"), setID = plain(info[16], "number") }
 end
 
+function Compat.QualityColors() return plain(ITEM_QUALITY_COLORS, "table") end
+
 function Compat.QualityColor(quality)
     if type(quality) ~= "number" then return nil end
-    local colors = plain(ITEM_QUALITY_COLORS, "table")
+    local colors = Compat.QualityColors()
     local color = colors and plain(colors[quality], "table")
     local r, g, b = color and plain(color.r, "number"), color and plain(color.g, "number"), color and plain(color.b, "number")
     if r and g and b then return r, g, b end

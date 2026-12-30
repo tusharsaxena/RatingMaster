@@ -158,8 +158,8 @@ An item tooltip is filled → `ItemTip` → `Answer.For(link)` → `TipView.Buil
 - The tooltip is marked with the link until it is cleared. The client clears and refills a bag item's about five times a
   second, which is how a change of gear or the key for full detail shows there.
 - `TipView` is plain: it takes an answer, the settings, a stat list and a text size, and gives lines. It asks the game
-  nothing. A view is kept with its answer, one plain and one in full detail, until a `summary` setting, a list or the skin
-  changes. The settings are compared at each hover, so writing one needs no message.
+  nothing. A view is kept with its answer, one plain and one in full detail, until a `summary` setting, a list, the skin
+  or the client's quality colors change. The settings and those colors are compared at each hover, so writing one needs no message.
 - The first line names what comes off (`TipText.Against`): *vs. Equipped* or *Best swap*, then each worn item's name in its
   quality's color. The names come with the item from `Compat.ItemFacts`. A long one goes on a row of its own.
 - What stands between a line's two sides is hung there by `TipBlock` at a fixed width scaled by the tooltip's text size.
