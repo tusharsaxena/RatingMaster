@@ -229,6 +229,12 @@ local function readWho()
     parts = { tostring(ctx.class), tostring(ctx.level), tostring(ctx.build), tostring(ctx.role), tostring(ctx.dualWield), talents, gear, "", "" }
 end
 
+-- For the debug log, and written there only when it changes.
+local function tell()
+    NS.DebugChanged("char", "Char", "read %s, level %s: %s", ctx.build, ctx.level,
+        ctx.partial and "some of it could not be read yet" or "all of it could be read")
+end
+
 -- Who you are is read again only when that changed: the talent walk is far dearer than the numbers.
 local function refresh()
     ctx.partial = Compat.InCombatLockdown() and ctx.partial or nil      -- a fight cannot fill a hole for good
@@ -237,6 +243,7 @@ local function refresh()
     readShares()
     sign()
     stale, changed = false, false
+    tell()
 end
 
 function Context.Get()

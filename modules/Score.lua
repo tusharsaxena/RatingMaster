@@ -156,9 +156,19 @@ local function figure(new, old, source)
     return { kind = (change > 0 and "up") or (change < 0 and "down") or "same", source = source }
 end
 
+local SOURCES = { pawn = "Pawn", weights = "your own weights" }
+
+-- For the debug log, and written there only when it changes.
+local function tell(source, why, want)
+    local from = SOURCES[source] or (why and "nothing yet, Pawn is still starting up") or "nothing"
+    NS.DebugChanged("score", "Score", "the figure comes from %s (set to %s)", from, want or "auto")
+end
+
 --- @return table|nil upgrade, string|nil why
 function Score.Upgrade(item, off, cfg, ctx)
-    local source, read, why = sourceFor(item, cfg or NONE, ctx)
+    cfg = cfg or NONE
+    local source, read, why = sourceFor(item, cfg, ctx)
+    tell(source, why, cfg.source)
     if not source then return nil, why end
     if not off[1] then return { kind = "empty", source = source } end
     local new, whyNew = read({ item })

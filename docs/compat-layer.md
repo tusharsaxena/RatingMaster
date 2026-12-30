@@ -18,6 +18,7 @@ Every client call this addon makes outside LibKa0s's majors goes through `NS.Com
 |---|---|---|
 | `IsForever`, `IsRetail`, `ClientKey`, `ForClient` | the client | LibKa0s-Compat-1.0, with a stub |
 | `IsSecret(value)` | whether the value is a 12.0 secret | LibKa0s-Compat-1.0, else `issecretvalue` |
+| `Try(site, fn, ...)` | `pcall`'s answer; an error also gets a `[Compat]` line naming `site`, once, while logging is on ([debug.md](debug.md)) | this addon |
 | `InCombatLockdown` | the combat lockdown | the client; no when the API is absent |
 
 ## The stat, item and tooltip reads (`core/CompatStats.lua`)

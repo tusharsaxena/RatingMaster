@@ -51,6 +51,7 @@ through `T.newAddon`, `T.bootAddon` or `T.enableAddon`, each over a fresh mock.
 | `test_item_tip` | the block end to end on a stand-in tooltip (`mock_tooltip.lua`): layouts, full detail, when it is drawn and when not |
 | `test_tip_lines` | the text after a stat on an item's own lines: which lines, how many results, never twice, secret lines, German strings |
 | `test_tip_compare` | the game's own changes taken off a worn item's tooltip, those lines alone, and left there when they do not read as expected |
+| `test_debug_lines` | what the debug log tells of the core flow, a line for each tag and only when it changes; nothing built with logging off; no hidden value shown |
 | `test_preview` | the live preview: where and when it shows, what it follows, a sample for every state and class, and that none reaches the client |
 | `test_talents` | every talent and racial row whole and sourced |
 | `test_launcher` | the logo files, the broker object and its two-entry menu |

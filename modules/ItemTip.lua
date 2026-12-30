@@ -128,10 +128,23 @@ local function wait(tip, link, guid)
         one = { link = link, tries = 0, armed = one and one.armed }
         waiting[tip] = one
     end
-    one.guid = guid
-    if one.armed or one.tries >= TRIES then return end
+    one.guid, one.loading = guid, true
+    if one.armed then return end
+    if one.tries >= TRIES then
+        NS.Debug("Tip", "given up after %s tries: %s is still loading", TRIES, link)
+        return
+    end
     one.tries, one.armed = one.tries + 1, true
     NS.addon:ScheduleTimer(retry, WAIT, tip)
+end
+
+-- Waits for the item, or says that it is there now, by the next fill or by our own asking.
+local function follow(tip, link, guid, why)
+    if why == "pending" then return wait(tip, link, guid) end
+    local one = waiting[tip]
+    if not one or not one.loading or one.link ~= link then return end
+    one.loading = false
+    NS.Debug("Tip", "%s has loaded", link)
 end
 
 -- The tooltips the block goes on. A worn-item tooltip beside one of them gets the text on its lines alone.
@@ -141,37 +154,75 @@ local function drawBlock(tip, link, view)
     if not view or not NS.TipBlock.Draw(tip, view) then return false end
     block:Mark(tip, link)
     counters.drawn = counters.drawn + 1
+    NS.DebugLog.DebugForget("tip")
     return true
 end
 
 ItemTip.Covers = covered
 
+-- ── The debug log ─────────────────────────────────────────────────────────────────────────────
+-- A bag item's tooltip is filled about five times a second, so a line is written only when it says something else than the
+-- last, and a block that was drawn makes the next one news again. The words are constants: nothing is built for a line
+-- nobody reads.
+
+local WHY = { pending = "it is still loading", secret = "the game hides a value it needs" }
+
+local function noBlock(link, why) NS.DebugChanged("tip", "Tip", "no block for %s: %s", link, why) end
+
+local function noAnswer(link, why) noBlock(link, WHY[why] or "it is not something you wear") end
+
+-- Why an item that was read has no block.
+local function blockless(answer, view, cfg)
+    if view then return "the tooltip did not take it" end
+    if not cfg.enabled then return "the block is switched off" end
+    if not answer.comparison then return "your class can never use it" end
+    if not NS.TipView.Wanted(answer, cfg) then return "you wear it, and the block is off for what you wear" end
+    return "there is nothing to say about it"
+end
+
 --- Write what there is to say about `link` on `tip`. Answers whether anything was.
 local function write(tip, link, guid)
     local main = covered(tip)
     local answer, why = ask(link, guid)
-    if why == "pending" and main then wait(tip, link, guid) end
+    if main then
+        answered[tip] = nil
+        follow(tip, link, guid, why)
+    end
+    if not answer then
+        if main then noAnswer(link, why) end
+        return false
+    end
     local profile = NS.Live
-    if main then answered[tip] = nil end
-    if not answer then return false end
     local view, lines, keyed = viewsOf(answer, profile)
     if main and (keyed or NS.TipView.Wanted(answer, profile.summary)) then answered[tip] = link end
     -- The item's lines before the block's, so that only what the game wrote is read.
     local wrote = lines and NS.TipLines.Write(tip, lines) or 0
     counters.written = counters.written + wrote
-    return main and drawBlock(tip, link, view) or wrote > 0
+    if not main then return wrote > 0 end
+    if drawBlock(tip, link, view) then return true end
+    noBlock(link, blockless(answer, view, profile.summary))
+    return wrote > 0
 end
 
 local function wanted(profile) return profile.summary.enabled or profile.lines.enabled end
 
-local function mayWrite(tip) return NS.MayShow() and wanted(NS.Live) and TB.Writable(tip) end
+-- Why nothing may go on this tooltip now; nil when it may.
+local function barred(tip)
+    if not NS.MayShow() then return "General visibility hides it now" end
+    if not wanted(NS.Live) then return "the block and the text on the lines are both switched off" end
+    if not TB.Writable(tip) then return "the tooltip may not be written on" end
+    return nil
+end
 
 retry = function(tip)
     local one = waiting[tip]
     if not one then return end
     one.armed = false
-    if not mayWrite(tip) or Compat.InCombatLockdown() then return end
-    if Compat.ShownLink(tip) ~= one.link or block:Marked(tip, one.link) then return end
+    if barred(tip) or Compat.ShownLink(tip) ~= one.link or block:Marked(tip, one.link) then return end
+    if Compat.InCombatLockdown() then
+        NS.DebugChanged("wait", "Tip", "%s is still loading, and is not asked for in combat", one.link)
+        return
+    end
     local untouched = filled[tip] ~= nil and filled[tip] == TB.NumLines(tip)
     if not block:Guard(write, tip, one.link, one.guid) then return end
     if untouched then filled[tip] = TB.NumLines(tip) end               -- the lines just added are ours
@@ -182,13 +233,23 @@ end
 
 local function fill(tip, data)
     local link = Compat.TooltipLink(data)
-    if not link or block:Marked(tip, link) then return false end
+    if not link then
+        if covered(tip) then NS.DebugChanged("tip", "Tip", "no block: the tooltip does not say which item it shows") end
+        return false
+    end
+    if block:Marked(tip, link) then return false end
     if waiting[tip] then waiting[tip].tries = 0 end                    -- a new fill is a new hover
     return write(tip, link, Compat.TooltipGuid(data))
 end
 
 local function onItem(tip, data)
-    if not (covered(tip) or TB.IsComparison(tip)) or not mayWrite(tip) then return end
+    local main = covered(tip)
+    if not main and not TB.IsComparison(tip) then return end
+    local why = barred(tip)
+    if why then
+        if main then NS.DebugChanged("tip", "Tip", "no block: %s", why) end
+        return
+    end
     block:Guard(fill, tip, data)
 end
 
@@ -241,11 +302,13 @@ local function learnLater()
     NS.addon:ScheduleTimer(learn, WARM_AFTER)
 end
 
+local function hasRatingBuster() return Compat.Read("boolean", 1, "C_AddOns.IsAddOnLoaded", "RatingBuster") == true end
+
 -- RatingBuster writes the same facts, so each stat reads twice. One line a session says why; nothing is turned off
 -- (spec §8).
 local told = false
 local function tellOfRatingBuster()
-    if told or not Compat.Read("boolean", 1, "C_AddOns.IsAddOnLoaded", "RatingBuster") then return end
+    if told or not hasRatingBuster() then return end
     told = true
     NS.Print(NS.L["RatingBuster is on too, so item tooltips explain each stat twice. Turn one of the two addons off to see it once."])
 end
@@ -253,7 +316,14 @@ end
 --- For the diagnostics report and the suites.
 function ItemTip.Counters() return hooked, counters.drawn, counters.written end
 
+-- The two addons this one asks about: a state line, held until logging is turned on.
+local function tellOfOthers()
+    NS.DebugAtEnable("Init", "Pawn: %s, RatingBuster: %s", Compat.PawnLoaded() and "loaded" or "not there",
+        hasRatingBuster() and "loaded" or "not there")
+end
+
 NS.STAND_UP[#NS.STAND_UP + 1] = function()
+    tellOfOthers()
     if not block then return end
     hooked = TB.HookType("Item", onItem)
     if hooked then

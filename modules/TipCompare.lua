@@ -68,17 +68,31 @@ local function withHint(tip, last)
     return hint and Compat.IsSwapHint(hint) and last + 2 or last
 end
 
+-- For the debug log: why lines that were found stay. Written only when it changes, for each of the two worn items alone,
+-- and never with a line's text, which may be hidden.
+local function leave(primary, why)
+    NS.DebugChanged(primary and "compareFirst" or "compareSecond", "Compare",
+        "the game's changes under the %s worn item were found and left: %s", primary and "first" or "second", why)
+end
+
 local function hide(manager, primary, tip)
     local header = headerOf(tip, TB.NumLines(tip) or 0)
     if not header then return end
     found = found + 1
-    if textOf(tip, header - 1) ~= BLANK then return end
+    if textOf(tip, header - 1) ~= BLANK then return leave(primary, "the line above them is not the blank one expected") end
     -- What was asked before may be out of date, so it is asked again before giving up.
+    local lines
     local last = lastOf(tip, header, Compat.ComparisonLines(manager, primary, false))
-        or lastOf(tip, header, Compat.ComparisonLines(manager, primary, true))
-    if not last then return end
+    if not last then
+        lines = Compat.ComparisonLines(manager, primary, true)
+        last = lastOf(tip, header, lines)
+    end
+    if not last then
+        return leave(primary, lines and "they do not read as the client answered" or "the client did not say what they are")
+    end
     for n = header - 1, withHint(tip, last) do TB.LeftLine(tip, n):SetText("") end
     hidden = hidden + 1
+    NS.DebugLog.DebugForget(primary and "compareFirst" or "compareSecond")
 end
 
 local function mayHide()

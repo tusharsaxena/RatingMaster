@@ -34,7 +34,7 @@ function Compat.TooltipLink(data)
     if Compat.IsSecret(data.guid) then return nil end
     local guid, ask = plainString(data.guid), C_Item and C_Item.GetItemLinkByGUID
     if guid and ask then
-        local ok, link = pcall(ask, guid)
+        local ok, link = Compat.Try("C_Item.GetItemLinkByGUID", ask, guid)
         link = ok and plainString(link)
         if link then return link end
     end
@@ -60,12 +60,12 @@ end
 
 function Compat.ShownLink(tip)
     if tip:IsShown() ~= true or type(tip.GetItem) ~= "function" then return nil end
-    local ok, _, link = pcall(tip.GetItem, tip)
+    local ok, _, link = Compat.Try("GetItem", tip.GetItem, tip)
     return ok and plainString(link) or nil
 end
 
 function Compat.LineOf(fontString)
-    local ok, text = pcall(fontString.GetText, fontString)
+    local ok, text = Compat.Try("GetText", fontString.GetText, fontString)
     return ok and plainString(text) or nil
 end
 
@@ -76,7 +76,7 @@ end
 
 -- GameTooltip_OnUpdate asks the owner's UpdateTooltip, and a bag's or the character sheet's button has one.
 function Compat.RefillsItself(tip)
-    local ok, refills = pcall(ownerRefills, tip)
+    local ok, refills = Compat.Try("the tooltip's owner", ownerRefills, tip)
     return not ok or refills
 end
 
@@ -92,7 +92,7 @@ end
 -- Blizzard's code run from ours, so it is asked for out of combat alone (docs/ARCHITECTURE.md, Taint Notes).
 function Compat.RefreshTooltip(tip)
     if type(tip.RefreshData) ~= "function" then return false end
-    return (pcall(tip.RefreshData, tip))
+    return (Compat.Try("RefreshData", tip.RefreshData, tip))
 end
 
 function Compat.ModifierDown(key)
@@ -106,14 +106,14 @@ end
 function Compat.GroupDigits(n)
     local text = ("%d"):format(n)
     if n < 1000 or not BreakUpLargeNumbers then return text end
-    local ok, grouped = pcall(BreakUpLargeNumbers, n)
+    local ok, grouped = Compat.Try("BreakUpLargeNumbers", BreakUpLargeNumbers, n)
     return ok and plainString(grouped) or text
 end
 
 local function measured(region, method)
     local fn = type(region) == "table" and region[method]
     if type(fn) ~= "function" then return nil end
-    local ok, v = pcall(fn, region)
+    local ok, v = Compat.Try(method, fn, region)
     if not ok or Compat.IsSecret(v) or type(v) ~= "number" then return nil end
     return v
 end
