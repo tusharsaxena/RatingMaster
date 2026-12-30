@@ -19,6 +19,7 @@ record each on its own `Result:` line.
 | TIP-1..9 | [The tooltip block](#the-tooltip-block) | The table, the badge, Shift, two places, other addons, loading, combat |
 | LINE-1..4 | [Text on item lines](#text-on-item-lines) | What a stat gives, Shift, the worn items, another language |
 | GAME-1..4 | [The game's own changes](#the-games-own-changes) | Gone under the worn item, two places, the key hint, a fight |
+| PREV-1..6 | [The live preview](#the-live-preview) | Test mode's preview beside the settings, its samples, what it follows, its place, a fight |
 | STATE-1..2 | [State](#state) | Off and on again, test mode and combat |
 | LAUNCH-1 | [Launcher](#launcher) | The minimap button and its menu |
 | SKIN-1 | [Skin](#skin) | The skin on the settings and the debug console |
@@ -36,7 +37,7 @@ out of date, with the shield logo.
 - Result (WoW Forever):
 
 **INSTALL-2. The first-run skin picker.** Client: both. On a profile that never ran the addon, log in → the
-skin picker opens. Close it and `/reload` → it does not open again.
+skin picker opens, and the settings do not. Close it and `/reload` → it does not open again.
 
 - Result (Retail):
 - Result (WoW Forever):
@@ -222,6 +223,50 @@ and Yes sets them back to 0. With Source on Pawn the sliders are gray.
 - Result (Retail):
 - Result (WoW Forever):
 
+## The live preview
+
+**PREV-1. It opens with the settings.** Client: both. With the settings closed, type `/rtm test` → the settings open at
+Summary, a window called "Rating Master · Live preview" stands beside them with a "Test mode" strip under its title, and one
+chat line says where it is. Close the settings, by their button and by Escape → the preview goes too, and `/rtm test`
+opens both again.
+
+- Result (Retail):
+- Result (WoW Forever):
+
+**PREV-2. The samples.** Client: both. Press Chest, Ring, Two-hander, Trinket, Cloak and Worn, each with Normal and With
+Shift → an upgrade, two rings side by side, a downgrade, an empty slot, no change, and an item you wear. The figures and
+badge sit in line, no text is cut off or outside the tooltip's edge, and the window fits round it. The points suit your class.
+
+- Result (Retail):
+- Result (WoW Forever):
+
+**PREV-3. It follows the settings.** Client: both. With the preview up, change the layout, the decimals, the heading, the
+results on a line, move a stat to Never, and drag a weight → the preview changes each time, at once. Press Defaults on a
+page, and switch profile → it follows. Change the skin → its frame and colors change.
+
+- Result (Retail):
+- Result (WoW Forever):
+
+**PREV-4. Its place.** Client: both. Drag the settings window about → the preview goes with it. Move the settings to
+the right edge and run `/rtm test` twice → the preview opens at the left. Try a large UI scale → it stays on the screen and
+covers no setting. Drag it by its title bar → it moves, and is docked again the next time.
+
+- Result (Retail):
+- Result (WoW Forever):
+
+**PREV-5. Turning it off.** Client: both. Turn test mode off by the preview's close mark, a right-click on its strip, the
+Test mode checkbox and the minimap menu → the preview goes each time, the settings stay, and the checkbox agrees. Press
+Alt-Z twice with it up → it comes back as it was, the tooltip filled.
+
+- Result (Retail):
+- Result (WoW Forever):
+
+**PREV-6. The skin picker.** Client: both. `/rtm skin` → the picker alone. Press its eye → the settings open with the preview
+beside them. Close the picker → the preview goes. Pick a skin with the eye on → the preview wears it.
+
+- Result (Retail):
+- Result (WoW Forever):
+
 ## State
 
 **STATE-1. Off and on again.** Client: both. `/rtm disable`, then `/rtm test` → one line saying the addon is off
@@ -230,8 +275,9 @@ and how to turn it on. `/rtm enable`, then `/rtm test` → it answers.
 - Result (Retail):
 - Result (WoW Forever):
 
-**STATE-2. Test mode and combat.** Client: both. Turn test mode on and enter combat → the Test mode checkbox is
-unticked afterwards. In combat, `/rtm test` → "Test mode cannot start in combat."
+**STATE-2. Test mode and combat.** Client: both. Turn test mode on and enter combat → the preview closes and the Test mode
+checkbox is unticked afterwards, with no "blocked action" message. In combat, `/rtm test` → "Test mode cannot start in combat."
+and nothing opens.
 
 - Result (Retail):
 - Result (WoW Forever):

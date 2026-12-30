@@ -12,8 +12,10 @@ local _, NS = ...
 --   Compat.ModifierDown(key)        "shift" | "ctrl" | "alt"
 --   Compat.GroupDigits(n)           a whole number in the client's own grouping ("12,345")
 --   Compat.TooltipTextSize()        the size of the client's tooltip text; 12 when it cannot be told
+--   Compat.FrameSize(region)        width and height of a frame or text of our own, each nil when it cannot be told
+--   Compat.RoomBeside(window)       the room at the left and at the right of a window, in its own units, or nil
 --
--- Nothing here reads a tooltip's size on the screen, which can be secret. A line's text can be too: LineOf is the one
+-- Nothing here reads the size of a tooltip of the game's, which can be secret. A line's text can be too: LineOf is the one
 -- read of it. These run on every hover, so none goes through Compat.Read, whose packed answer is garbage.
 
 local Compat = NS.Compat
@@ -82,6 +84,23 @@ function Compat.GroupDigits(n)
     if n < 1000 or not BreakUpLargeNumbers then return text end
     local ok, grouped = pcall(BreakUpLargeNumbers, n)
     return ok and plainString(grouped) or text
+end
+
+local function measured(region, method)
+    local fn = type(region) == "table" and region[method]
+    if type(fn) ~= "function" then return nil end
+    local ok, v = pcall(fn, region)
+    if not ok or Compat.IsSecret(v) or type(v) ~= "number" then return nil end
+    return v
+end
+
+function Compat.FrameSize(region) return measured(region, "GetWidth"), measured(region, "GetHeight") end
+
+function Compat.RoomBeside(window)
+    local left, right, screen = measured(window, "GetLeft"), measured(window, "GetRight"), measured(UIParent, "GetRight")
+    local mine, whole = measured(window, "GetEffectiveScale"), measured(UIParent, "GetEffectiveScale")
+    if not (left and right and screen and mine and whole) or mine <= 0 then return nil end
+    return left, screen * whole / mine - right
 end
 
 function Compat.TooltipTextSize()

@@ -54,7 +54,7 @@ These guard every value themselves too.
 | `Read(kind, index, name, ...)` | one return of a client function if it is plain and of that type; nil and `"secret"` when hidden; nil when absent |
 | `WornLink(slot)` | the link worn in a slot, or nil and why |
 | `WeaponKind(link)` | the item's class and subclass |
-| `Uniqueness(link)` | the item id, whether you may wear one alone, and its limited category and how many of it |
+| `Uniqueness(link)` | the item id, whether you may wear one alone, and its limited category and how many of it; nothing for a sample item |
 | `TalentRanks()` | the ranks of each talent you have points in, by spell, or nil |
 
 ## Pawn and your build (`core/CompatPawn.lua`)
@@ -87,6 +87,8 @@ reaches it must guard against meeting itself.
 | `ModifierDown(key)` | whether `shift`, `ctrl` or `alt` is held |
 | `GroupDigits(n)` | a whole number in the client's grouping |
 | `TooltipTextSize()` | the size of the tooltip's text; 12 when it cannot be told |
+| `FrameSize(region)` | the width and height of a frame of our own; nil when it cannot be told. Never asked of a tooltip of the game's |
+| `RoomBeside(window)` | the room on the screen at a window's left and right, in its units, or nil |
 
 ## The game's own comparison (`core/CompatCompare.lua`)
 

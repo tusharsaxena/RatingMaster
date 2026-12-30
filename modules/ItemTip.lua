@@ -80,6 +80,10 @@ local function build(answer, profile, detail)
     }
 end
 
+--- What the tooltip gets for an answer: { block = TipView.Build's or false, lines = TipLines.Build's or nil }. The preview
+--- (modules/Preview.lua) asks here too, so that it cannot differ.
+ItemTip.Build = build
+
 local function viewsOf(answer, profile)
     if moved(profile) then drop() end
     local have = views[answer]

@@ -22,7 +22,7 @@ Loader.loadAll(ADDON_FILES, NS, mocks)
 -- Mirror the in-game lifecycle: OnInitialize builds the store, applies the skin, registers the
 -- slash commands and the settings category.
 NS.addon:OnInitialize()
--- The first-run skin picker turns test mode on; the suites that want it open it themselves.
+-- The first-run skin picker is not up for the suites; one that wants it opens it itself.
 NS.db.profile.skin.pickerSeen = true
 NS.HideSkinPicker()
 
@@ -63,8 +63,7 @@ local function bootAddon(opts)
     return iNS, env, m
 end
 
--- ... plus OnEnable (PLAYER_LOGIN). The first-run skin picker is marked seen first (its preview is
--- test mode, which a case would otherwise find on).
+-- ... plus OnEnable (PLAYER_LOGIN). The first-run skin picker is marked seen first, so a case finds none up.
 local function enableAddon(opts)
     local iNS, env, m = bootAddon(opts)
     iNS.db.profile.skin.pickerSeen = true
@@ -111,6 +110,10 @@ Kit.skinSwitch = {
             NS.DebugLog:Show()
             return NS.DebugLog._frameForTest
         end, reset = function() NS.DebugLog:Hide() end },
+        { name = "the live preview", expect = "texture", build = function()
+            if not NS.IsTestMode() then NS.ToggleTestMode() end
+            return NS.Preview.Frame()
+        end, reset = function() if NS.IsTestMode() then NS.ToggleTestMode() end end },
     },
 }
 
@@ -132,7 +135,7 @@ Kit.run{
         "test_converter",
         "test_comparer",
         "test_score",
-        "test_answer", "test_stat_lists", "test_item_tip", "test_tip_lines", "test_tip_compare",
+        "test_answer", "test_stat_lists", "test_item_tip", "test_tip_lines", "test_tip_compare", "test_preview",
         "test_talents",
         "test_probe",
         "test_launcher",

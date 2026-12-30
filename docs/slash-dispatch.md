@@ -11,7 +11,7 @@ Never `/rm`: that is Ka0s Range Master's, and `tests/test_slash.lua` holds this 
 | `help` | the library's help | answers |
 | `config` | `NS.OpenOptionsPanel` | answers |
 | `skin` | `NS.RunSkinVerb` | refused (one line) |
-| `test` | `NS.ToggleTestMode`, then a line saying where it stands | refused |
+| `test` | `NS.ToggleTestMode`, which opens the live preview beside the settings, then a line saying so | refused |
 | `enable` / `disable` | `NS.SetByPath("enabled", ...)` then the echo | answers |
 | `list` / `get` / `set` / `reset` | the library's schema CLI | answers |
 | `resetall` | the confirmation popup, then the profile reset | answers |

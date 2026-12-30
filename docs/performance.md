@@ -29,7 +29,7 @@ each time it is drawn.
 ## Offline scenarios and frame budgets
 
 `tests/perf.lua` (outside the gate, performance-§9) runs the frame-budget checks through
-`tests/_kit/perf_budget.lua` first (performance-§13): test mode's start and end, and the diagnostics report.
+`tests/_kit/perf_budget.lua` first (performance-§13): test mode's start and end, a change of a setting while the live preview is up, and the diagnostics report.
 Each prints one `budget:` line, held to the owner's 16 ms times the kit's machine factor and to the ceilings
 in the file. Then the orientation table: `settingsRead` and `mayShow`.
 

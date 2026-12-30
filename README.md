@@ -5,7 +5,7 @@
 <br>
 [![License](https://img.shields.io/badge/License-MIT-orange)](LICENSE)
 [![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)](https://github.com/tusharsaxena/WowAddonStandards)
-[![Tests](https://img.shields.io/badge/Tests-360%2F360_passing-green)](docs/testing.md)
+[![Tests](https://img.shields.io/badge/Tests-381%2F381_passing-green)](docs/testing.md)
 
 An item says +13 Intellect. Rating Master tells you what that means for the character
 you're playing, right in the item's tooltip, and what you'd gain or lose by wearing it.
@@ -53,6 +53,9 @@ Everything is under **Settings → AddOns → Ka0s Rating Master**, and a change
 - **Comparison**: totals for items you're wearing, and whether the game's own comparison lines stay hidden.
 - **Upgrade figure**: take it from Pawn or from your own weights. You can paste a Pawn string to fill those in.
 
+Type `/rtm test` to try things out without an item. It opens the settings with a preview beside them, where a few made-up
+items change as you change the options. Closing the settings ends it, and so does a fight.
+
 ### Minimap button
 
 Left-click opens the settings. Right-click gives you a short menu to turn the addon or test mode on and off.
@@ -76,7 +79,6 @@ neither has an answer, the line is left out.
 | Symptom | Fix |
 | ------- | --- |
 | A command says the addon is off | Type `/rtm enable`. |
-| Test mode doesn't show anything | It has nothing to show in this version. |
 | Test mode won't start | Wait until you're out of combat. |
 | Something looks wrong and I want to report it | Follow [Reporting a bug](#reporting-a-bug) below. |
 

@@ -7,9 +7,7 @@ What the addon does not do, or does not know, today. What it leaves alone on pur
 - The look of the text on item lines and of the block has only been checked against a stand-in tooltip. The widths of its columns are guesses for text of
   size 12, scaled with yours, because the tooltip's own width may not be read.
 - No number is worked out from a published formula today, so none has a ~ and Mark estimates with ~ changes nothing yet.
-- The settings pages have no live preview yet. Hover an item to see a change.
-- Test mode turns on and off, and shows nothing: the live preview has not been built. The first-run skin
-  picker turns it on too, for the same nothing.
+- The live preview has not been seen in the game: its place, its size and its layers were worked out from Blizzard's source.
 - The logo is the collection's Ka0s shield, standing in until Rating Master has its own.
 
 ## The text on item lines
@@ -39,6 +37,13 @@ What the addon does not do, or does not know, today. What it leaves alone on pur
 - A little room may be left where the lines were, since a tooltip cannot give a line back.
 - They go for every item compared, also one the block has nothing to say about or that is still loading.
 - They stay while the block is switched off, and beside other addons' tooltips.
+
+## The live preview
+
+- The samples' points are made up and the same at every level, so they can be far from the items you find.
+- It does not follow a key you hold. Press With Shift instead.
+- On a small screen there is no room beside the settings, so it covers part of the list of categories. Drag it by its title bar.
+- It shows no worn item beside the sample, so Hide the game's own comparison lines changes nothing in it.
 
 ## The settings
 

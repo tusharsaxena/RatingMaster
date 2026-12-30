@@ -26,5 +26,13 @@ C.LOGO_ICON_PATH = ("Interface\\AddOns\\%s\\media\\logos\\%s.logo.128.tga")
 -- LibDBIcon's own `global.minimap.hide`; the row's get/set invert onto it.
 C.MINIMAP_PATH = "global.minimap.shown"
 
--- No layers table yet: the addon draws no frame and calls no SetFrameStrata or SetFrameLevel
--- (frame-layering-§5). The first frame it draws brings the table with it.
+-- The layers (frame-layering-§5). One frame is this addon's own, the live preview beside the settings
+-- (modules/Preview.lua). It is the settings window's child and stands in that window's strata, HIGH, DOCKED levels
+-- over it: where the screen has no room beside the settings the two overlap. In it the tooltip is
+-- + CONTENT and the title bar's marks + CHROME; the test strip under the title bar takes the level the library gives.
+-- Not ours, and relied on: the debug console and the perf panel DIALOG, the skin picker and menus FULLSCREEN_DIALOG,
+-- the game's tooltips TOOLTIP.
+C.LAYERS = {
+    STRATA = { PREVIEW = "HIGH" },
+    LEVEL  = { CONTENT = 2, CHROME = 10, DOCKED = 100 },
+}

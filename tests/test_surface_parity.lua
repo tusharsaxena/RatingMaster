@@ -75,12 +75,17 @@ test("parity: the Perf stub carries every member the addon reaches", function()
     assertTrue(#problems == 0, table.concat(problems, "; "))
 end)
 
-test("parity: the degraded load completes: options, slash, launcher and test mode answer", function()
+test("parity: the degraded load completes: options, slash and launcher answer, and test mode says why it cannot start", function()
     local NS2 = loadDegraded()
     NS2.addon:OnInitialize()
     NS2.addon:OnEnable()
     NS2.Slash:OnSlash("help")
     NS2.Slash:OnSlash("diagnostics")
+    local lines, print = {}, NS2.Print
+    NS2.Print = function(line) lines[#lines + 1] = line end
     NS2.Slash:OnSlash("test")
-    assertTrue(NS2.IsTestMode(), "test mode still turns on without LibKa0s")
+    NS2.Print = print
+    -- Its preview stands beside the settings, and there are none without LibKa0s.
+    assertTrue(not NS2.IsTestMode(), "no test mode with nothing to show")
+    T.assertEqual(#lines, 1, table.concat(lines, "\n"))
 end)

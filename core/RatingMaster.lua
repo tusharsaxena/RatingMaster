@@ -71,7 +71,8 @@ end
 -- ---------------------------------------------------------------------------------------------
 -- Test mode (preview-mode): session-only, on until turned off, ended by combat. Three surfaces,
 -- one handler: the `test` verb, the launcher's Test mode entry and the Master-controls checkbox.
--- The mode is a flag and a message; what it shows subscribes to NS.MSG.TEST_MODE_CHANGED. Nothing
+-- The mode is a flag and a message; modules/Preview.lua subscribes to NS.MSG.TEST_MODE_CHANGED and shows
+-- the live preview beside the settings. It turns the mode off again when they cannot be opened. Nothing
 -- is stored.
 -- ---------------------------------------------------------------------------------------------
 
@@ -172,6 +173,7 @@ local function reloadProfile()
     if H and H.RefreshAllPanels then
         if H.ViewSwitch then H.ViewSwitch(nil, H.RefreshAllPanels) else H.RefreshAllPanels() end
     end
+    NS.bus:SendMessage(NS.MSG.SETTINGS_CHANGED)
     NS.MaybeShowSkinPicker()
 end
 

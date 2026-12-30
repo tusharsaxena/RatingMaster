@@ -45,6 +45,7 @@ through `T.newAddon`, `T.bootAddon` or `T.enableAddon`, each over a fresh mock.
 | `test_answer` | a link through the whole pipeline, and when a kept answer is let go |
 | `test_stat_lists` | what each class and build sees by default, eight always at most, and an edited list |
 | `test_item_tip` | the block end to end on a stand-in tooltip (`mock_tooltip.lua`): layouts, full detail, when it is drawn and when not |
+| `test_preview` | the live preview: where and when it shows, what it follows, a sample for every state and class, and that none reaches the client |
 | `test_talents` | every talent and racial row whole and sourced |
 | `test_launcher` | the logo files, the broker object and its two-entry menu |
 | `test_probe` | `/rtm probe` and its two other forms: what is saved, what is refused, no secret stored |

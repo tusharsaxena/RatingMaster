@@ -117,6 +117,11 @@ modules\TipBlock.lua
 modules\ItemTip.lua
 # LOAD-BEARING: NS.TipCompare; adds its row to NS.STAND_UP at FILE SCOPE.
 modules\TipCompare.lua
+# LOAD-BEARING: NS.SampleItems; reads NS.L at FILE SCOPE.
+modules\SampleItems.lua
+# LOAD-BEARING: NS.Preview; after modules\Context.lua, whose event rows its own have to follow, and core\Bus.lua and
+# core\Constants.lua, read at FILE SCOPE.
+modules\Preview.lua
 # Conventional: the report's sections, read at RUN time by core\DebugLogSetup.lua's descriptor.
 modules\Diagnostics.lua
 # LOAD-BEARING: `/rtm probe`; adds its combat row to NS.FEATURE_EVENTS and NS.STAND_DOWN at FILE SCOPE.

@@ -10,6 +10,7 @@
 --                                               and the post-hooks on its ProcessInfo
 --   tips.repost(tip, link)                      the callbacks again without a clear
 --   tips.texts(tip)                             its lines, "left | right"
+--   Tip.new(m, name, parent)                    a tooltip an addon makes with CreateFrame
 --   tips.hung(tip)                              the font strings and textures on show, each { kind, line, side, ... }
 --
 -- What is modeled is what modules/TipBlock.lua and LibKa0s-TooltipBlock-1.0 use: the lines, their global font strings,
@@ -99,6 +100,13 @@ local function newTooltip(m, name)
     function tip:CreateTexture() local r = newRegion("texture") self.regions[#self.regions + 1] = r return r end
     function tip:CreateFontString() local r = newRegion("string") self.regions[#self.regions + 1] = r return r end
     m[name] = tip
+    return tip
+end
+
+function Tip.new(m, name, parent)
+    local tip = newTooltip(m, name)
+    function tip.GetParent() return parent end
+    function tip:SetOwner(owner) self.owner = owner self:ClearLines() end
     return tip
 end
 

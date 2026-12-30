@@ -75,9 +75,10 @@ Total.
 - database: the store is the addon's own; nothing names another addon's SavedVariables
 - database: a fresh profile wears the library's per-client default skin (skinning-§2)
 
-### test_bus.lua (3)
+### test_bus.lua (4)
 
-- bus: the message is declared once, PascalCase on the wire
+- bus: each message is declared once, PascalCase on the wire
+- bus: every settings write is told once with its path, and a profile's reset without one
 - bus: the catalog is strict, so a misspelled constant raises instead of going silent
 - bus: a subscriber on its own target receives a published message
 
@@ -305,6 +306,27 @@ Total.
 - hide: a tooltip filled again asks the client nothing new, until its numbers move
 - hide: the manager and its tables are only read
 
+### test_preview.lua (18)
+
+- preview: test mode opens the settings with the preview beside them
+- preview_closes_with_settings: closing the settings ends test mode, hiding the interface does not
+- preview: turning test mode off takes the preview down and leaves the settings open
+- preview_refused_in_combat: it does not start in a fight, and a fight ends it
+- preview: it stays on a page of ours that is open, and says so when the settings cannot open
+- preview: the test strip says so under the title bar, and ends the mode
+- preview: a companion window has a close mark and no other
+- preview: it docks at the right, and at the left where the right has no room
+- preview: the skin picker's opening leaves test mode and the settings alone, its eye starts it
+- preview_follows_setting: a changed option shows at once, on every row that writes to the tooltip
+- preview: it follows your list of stats, your weights, a reset and another profile
+- preview: several settings changed at once draw it once
+- preview: the view buttons are Normal and your key, and go when full detail is all there is
+- preview: a new specialization or level redraws it
+- preview_samples_show_every_state: up, down, the same, two rings, an empty slot, worn, for every class
+- preview: the badge's figure is the scorer's, and an example says it is one
+- preview_samples_never_reach_client: no client function is given a sample, and Pawn is not asked
+- preview: your worn gear and your kept answers are untouched by it
+
 ### test_talents.lua (2)
 
 - talents: every row has its two links, its ranks and one thing it does
@@ -366,7 +388,7 @@ Total.
 - parity: the Bus stub carries the library's whole surface
 - parity: the Schema stub carries the library's lib-level surface, and its instance a live one's
 - parity: the Perf stub carries every member the addon reaches
-- parity: the degraded load completes: options, slash, launcher and test mode answer
+- parity: the degraded load completes: options, slash and launcher answer, and test mode says why it cannot start
 
 ### test_vendor_sync.lua (3)
 
@@ -465,12 +487,14 @@ Total.
 - skin values: no typed value outside the kit's categories and the host's rows
 - skin values: the check is falsifiable, a planted value of each shape is reported
 
-### test_skin_switch.lua (4)
+### test_skin_switch.lua (6)
 
 - skin switch: the check is falsifiable, a surface that redraws a literal is reported
 - skin switch: the check is falsifiable, a bar whose texture never moves is reported
 - skin switch: the debug console changes
 - skin switch: the debug console changes with the Scope ignored
+- skin switch: the live preview changes
+- skin switch: the live preview changes with the Scope ignored
 
 ### test_client_globals.lua (3)
 
@@ -500,7 +524,7 @@ Total.
 | test_testmode.lua | 5 |
 | test_locale.lua | 5 |
 | test_database.lua | 4 |
-| test_bus.lua | 3 |
+| test_bus.lua | 4 |
 | test_slash.lua | 8 |
 | test_compat.lua | 5 |
 | test_catalog.lua | 3 |
@@ -514,6 +538,7 @@ Total.
 | test_item_tip.lua | 30 |
 | test_tip_lines.lua | 18 |
 | test_tip_compare.lua | 9 |
+| test_preview.lua | 18 |
 | test_talents.lua | 2 |
 | test_probe.lua | 21 |
 | test_launcher.lua | 5 |
@@ -529,9 +554,9 @@ Total.
 | test_layout_cap.lua | 13 |
 | test_lizard_sighted.lua | 9 |
 | test_skin_values.lua | 3 |
-| test_skin_switch.lua | 4 |
+| test_skin_switch.lua | 6 |
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **360** |
+| **Total** | **381** |

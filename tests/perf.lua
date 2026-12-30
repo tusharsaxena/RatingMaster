@@ -27,17 +27,24 @@ NS.addon:OnInitialize()
 NS.db.profile.skin.pickerSeen = true
 NS.addon:OnEnable()
 
--- THE FRAME BUDGETS (performance-§13). The addon has no window, so what can take a frame here is test
--- mode's start and end and the diagnostics report. CEILINGS: the figures measured when the scenarios
+-- THE FRAME BUDGETS (performance-§13). What can take a frame here is test mode's start and end, a change of a setting
+-- while its preview is up, and the diagnostics report. CEILINGS: the figures measured when the scenarios
 -- were added (2026-12-30, both client profiles) plus about 2%, bytes rounded up to the next 100 and
 -- API calls up. A figure that has to grow moves its row in the same commit, and the commit says why.
 -- 2026-12-30, RM-SCORE: the report gained its two upgrade-figure lines, 66700 -> 68600 bytes. Your character is read
 -- once before the checks: that is not the report's own work.
 -- 2026-12-30, RM-HIDE: one more line, the game's own changes found and hidden, 68600 -> 70600 bytes.
+-- 2026-12-30, RM-PREV: turning test mode on builds the live preview and draws a sample, where it was a flag and a message:
+-- 100 bytes and 2 calls -> 628500 and 197 (the first time, which builds the window; a tenth of the bytes after it).
+-- A change of a setting while it is up is the new row, previewRedraw.
 NS.Context.Get()
 local api = PB.countCalls(mocks)
 local B = PB.new{ counters = { api = api.count } }
-B:transition("testModeToggle", function() NS.ToggleTestMode() end, { iters = 50, ceilings = { bytes = 100, api = 2 } })
+B:transition("testModeToggle", function() NS.ToggleTestMode() end, { iters = 50, ceilings = { bytes = 628500, api = 197 } })
+if not NS.IsTestMode() then NS.ToggleTestMode() end
+B:frame("previewRedraw", function() NS.bus:SendMessage(NS.MSG.SETTINGS_CHANGED, "summary.layout") end,
+    { iters = 50, ceilings = { bytes = 67100, api = 45 } })
+if NS.IsTestMode() then NS.ToggleTestMode() end
 B:frame("reportDiagnostics", function() NS.DebugLog:BuildDiagnostics() end, { iters = 20, ceilings = { bytes = 70600, api = 6 } })
 if NS.IsTestMode() then NS.ToggleTestMode() end
 local budgetsOver = B:finish(true)

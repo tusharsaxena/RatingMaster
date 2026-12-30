@@ -27,13 +27,12 @@ local function runResetAll()
     end
 end
 
--- The one test mode handler, plus a line saying where it stands: nothing is drawn yet, so without it the
--- command would look dead. NS.ToggleTestMode prints its own refusals.
+-- The one test mode handler, plus a line saying where it stands. NS.ToggleTestMode prints its own refusals.
 local function runTest()
     local was = NS.IsTestMode()
     local on = NS.ToggleTestMode()
     if on == was then return end
-    NS.Print(on and L["Test mode is on. This version has no preview to show yet."] or L["Test mode is off."])
+    NS.Print(on and L["Test mode is on. The live preview is beside the settings."] or L["Test mode is off."])
 end
 
 -- Positional triples {name, desc, fn}. `skin` sits directly after `config` (skinning-§3). Every

@@ -121,6 +121,10 @@ end
 -- ---------------------------------------------------------------------------------------------
 -- The skin picker: first run on a fresh profile, and the `skin` verb (skinning-§3, §10).
 -- Its preview is the test mode, the first of test / unlock / window / console this addon has.
+--
+-- The library enters it by itself when the addon's surface is hidden. This addon's surface is the game's own tooltips,
+-- there whenever an item is hovered, so `isShown` is always yes: opening the picker, at the first login above all,
+-- never opens the settings. The eye does, with the live preview beside them (docs/ARCHITECTURE.md, Documented deviations).
 -- ---------------------------------------------------------------------------------------------
 
 local quietClose = false
@@ -135,7 +139,7 @@ local function pickerSpec()
         preview = {
             mode     = "test",
             isActive = function() return NS.IsTestMode() end,
-            isShown  = function() return NS.IsTestMode() end,
+            isShown  = function() return true end,
             enter    = function() if not NS.IsTestMode() then NS.ToggleTestMode() end end,
             exit     = function() if NS.IsTestMode() then NS.ToggleTestMode() end end,
         },

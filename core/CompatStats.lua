@@ -238,6 +238,7 @@ function Compat.WeaponKind(link)
 end
 
 function Compat.Uniqueness(link)
+    if type(link) ~= "string" then return {} end          -- a made-up item (modules/SampleItems.lua) is none of the client's
     local name = "C_Item.GetItemUniquenessByID"
     return { id = Compat.Read("number", 1, "C_Item.GetItemInfoInstant", link), unique = Compat.Read("boolean", 1, name, link),
              limit = Compat.Read("number", 3, name, link), category = Compat.Read("number", 4, name, link) }

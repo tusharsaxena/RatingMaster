@@ -117,12 +117,32 @@ if not lib then
     H.__panelFor         = function() return nil end
     NS.RegisterOptionsPage = function() end
     NS.CreateOptionsPanel  = function() NS.Print(MISSING) end
-    NS.OpenOptionsPanel    = function() NS.Print(MISSING) end
+    NS.OpenOptionsPanel    = function() NS.Print(MISSING) return false end      -- refused, and said so, as in a fight
+    NS.SettingsPageShown   = function() return false end
     return
 end
 
 NS.Helpers = lib:New(descriptor)
 local H = NS.Helpers
+
+-- Every page's panel, to tell whether one of them is what the settings window shows.
+local panels, createPanel = {}, H.CreatePanel
+H.CreatePanel = function(...)
+    local ctx = createPanel(...)
+    if ctx and ctx.panel then panels[#panels + 1] = ctx.panel end
+    return ctx
+end
+
+--- Whether the settings window is open on a page of this addon's.
+function NS.SettingsPageShown()
+    if type(SettingsPanel) ~= "table" or SettingsPanel:IsShown() ~= true then return false end
+    for _, panel in ipairs(panels) do
+        if panel:IsVisible() == true then return true end
+    end
+    return false
+end
+
 NS.RegisterOptionsPage = function(key, name, builder) H.RegisterOptionsPage(key, name, builder) end
 NS.CreateOptionsPanel  = function() H.CreateOptionsPanel() end
-NS.OpenOptionsPanel    = function(pageKey) H.OpenOptionsPanel(pageKey) end   -- `config`, left-click, a page's gear
+-- `config`, left-click, a page's gear, test mode. Answers true, false for a refusal it printed, or nil.
+NS.OpenOptionsPanel    = function(pageKey) return H.OpenOptionsPanel(pageKey) end

@@ -7,28 +7,29 @@ Documentation map lists; this file keeps a summary and one link per topic.
 
 Ka0s Rating Master adds two things to an item's tooltip: what the item's stats give your own character
 (health, crit, attack power and so on), and what you gain or lose by wearing it. It draws in the game's
-own tooltips and has no window.
+own tooltips. Its one window is the live preview, which opens beside the settings and never without them.
 
 Version 0.1.0 is being built one piece at a time. This scaffold (RM-SCAF) is the shell the pieces land
-in: the settings, the slash commands, the launcher, test mode's switch and the diagnostics report. The
+in: the settings, the slash commands, the launcher, test mode and the diagnostics report. The
 reader (RM-READ) can say what an item's stats are, the converter (RM-CONV) what those give your character, the
 comparer (RM-COMP) what a swap would change, and the score (RM-SCORE) how big an upgrade that is. `NS.Answer` runs all
 four for a link and keeps the result. The block (RM-BLOCK) draws it under an item's text, and
 `modules/TipLines.lua` (RM-LINES) writes what each stat is worth after it, on the item's own lines.
 `modules/TipCompare.lua` (RM-HIDE) takes the game's own changes off the worn items' tooltips. The settings pages (RM-SET)
-choose all of it ([settings-panel.md](settings-panel.md)).
+choose all of it ([settings-panel.md](settings-panel.md)). `modules/Preview.lua` (RM-PREV) shows what they do on the made-up
+items of `modules/SampleItems.lua`.
 
 It is an Ace3 addon (AceAddon, AceDB, AceConsole, AceEvent, AceTimer) on LibKa0s v1.149.0, vendored
 into `libs/LibKa0s/`, each major reached through a `core/*Setup.lua` descriptor with a degradation stub
 (library-stack-§7). One codebase and one TOC serve both clients (`## Interface: 120107, 16001`); every
 client difference goes through `core/Compat.lua` (clients-§3, [compat-layer.md](compat-layer.md)).
 
-The infrastructure files started as Ka0s Better Who's, cut down to an addon with no frame.
+The infrastructure files started as Ka0s Better Who's, cut down to an addon that draws in tooltips. The layers of its one window are `NS.Constants.LAYERS`.
 
 ## Module Map
 
 `core/` holds the setup files, the addon object, the store and Compat; `modules/` the item reader, your
-character's values, the converter, the comparer, the upgrade figure, the kept answers, the text on item lines, the tooltip block, the hiding of the game's own changes, the diagnostics sections and the in-game probe; `settings/` the schema, the slash dispatcher and the pages;
+character's values, the converter, the comparer, the upgrade figure, the kept answers, the text on item lines, the tooltip block, the hiding of the game's own changes, the live preview and its sample items, the diagnostics sections and the in-game probe; `settings/` the schema, the slash dispatcher and the pages;
 `defaults/` the one defaults tree, the stat catalog, the default stat lists and WoW Forever's sourced formulas and talents, and what each class can use; `locales/` the enUS strings. Load order and every file's job: [module-map.md](module-map.md).
 
 ## Settings Schema
@@ -39,9 +40,14 @@ migration: [schema.md](schema.md).
 
 ## Message Bus
 
-One message, `NS.MSG.TEST_MODE_CHANGED` = `Ka0s_RatingMaster_TestModeChanged`, sent with the new state
-whenever test mode turns on or off. Nothing subscribes yet; the settings preview will. `NS.MSG` is
-strict, so a misspelled constant raises.
+Two messages, both heard by `modules/Preview.lua` alone. `NS.MSG` is strict, so a misspelled constant raises.
+
+| Constant | Sent | Payload |
+|---|---|---|
+| `TEST_MODE_CHANGED` (`Ka0s_RatingMaster_TestModeChanged`) | by `core/RatingMaster.lua` whenever test mode turns on or off | the new state |
+| `SETTINGS_CHANGED` (`Ka0s_RatingMaster_SettingsChanged`) | by `settings/Schema.lua` after every settings write, and by `core/RatingMaster.lua` once a profile was switched, copied or reset | the path; nil for a whole profile |
+
+The tooltip hears neither: it compares its settings at each hover.
 
 ## Slash Commands
 
@@ -52,7 +58,8 @@ Ka0s Range Master's. Verbs: [slash-dispatch.md](slash-dispatch.md).
 
 All through `NS.FEATURE_EVENTS`, which the stand-down drops and the stand-up re-registers (slash-commands-§7).
 `PLAYER_REGEN_DISABLED` ends test mode and starts the probe's combat check when one is armed. Thirteen more tell
-`modules/Context.lua` that your gear, talents, role, level or numbers moved; their handlers only set a mark.
+`modules/Context.lua` that your gear, talents, role, level or numbers moved; their handlers only set a mark. Five of those
+(level, talents, specialization) also redraw the live preview while it is up.
 `MODIFIER_STATE_CHANGED` tells `modules/ItemTip.lua` that the key for full detail moved; `/rtm probe shift` hears it too, on
 a target of its own, while it waits for its two key presses. The lifecycle and the latch:
 [data-flow.md](data-flow.md).
@@ -86,6 +93,12 @@ the game sizes the tooltip (`AnchorShoppingTooltips`), so this addon calls no `S
 asked for the same changes (`GetItemComparisonDelta`, not protected), and unless every line reads as it answered, with
 nothing hidden, no line is touched. The hook never works out an answer: that could fill Pawn's tooltip in the middle of the
 game's own comparison. What it assumes is in `core/CompatCompare.lua` alone.
+
+The live preview is an ordinary frame made as a child of the game's `SettingsPanel`, so that it hides with it. Nothing on
+that window is hooked, written or called but for reading whether it shows, its edges, scale and level. The tooltip in the
+preview is our own, made of the client's `GameTooltipTemplate` and filled with `AddLine`. No item, link or tooltip data
+is ever set on it, so no item callback runs for it. It opens out of combat alone, and combat hides it, which an
+unprotected frame may do.
 
 This addon makes nothing secure, and that is the one Blizzard function it hooks. One script hook sits on Pawn's own window, on its
 `OnHide`, to forget kept figures. `/rtm probe shift` adds one item callback through
@@ -121,11 +134,11 @@ alone, outside combat. The whole list, with every WoW Forever talent that is lef
 | `forever-quirks.md` | Present | Clients includes Forever; holds the vendored Forever catalog |
 | `slash-dispatch.md` | Present | Eight verbs or more in `NS.COMMANDS` (16 on 2026-12-30) |
 | `profiles.md` | Present | The Profiles page ships in the options UI |
-| `compat-layer.md` | Present | `core/Compat.lua` holds more than three function members (39 with `core/CompatStats.lua`, `core/CompatPawn.lua`, `core/CompatTooltip.lua` and `core/CompatCompare.lua` on 2026-12-30) |
+| `compat-layer.md` | Present | `core/Compat.lua` holds more than three function members (41 with `core/CompatStats.lua`, `core/CompatPawn.lua`, `core/CompatTooltip.lua` and `core/CompatCompare.lua` on 2026-12-30) |
 | `perf-analysis/README.md` | Present | The performance harness is wired (`core/PerfSetup.lua`) |
 | `forever-probes.md` | Present | The stat functions, items and tooltips are unmeasured on WoW Forever |
 | `known-limitations.md` | Present | Known Limitations, with its table of left-out talents, is about 60 lines |
-| `message-bus.md` | Not applicable | One message, not more than ten |
+| `message-bus.md` | Not applicable | Two messages, not more than ten |
 | `taint.md` | Not applicable | Taint Notes is under 60 lines |
 
 ### Verification and record (documentation-§3)
@@ -156,6 +169,7 @@ and the plan this addon is built from are kept outside the repo, in the collecti
 | Rule | What differs | Why | Decided | Re-check trigger |
 |---|---|---|---|---|
 | The roster (`standards/ADDONS.md` in WowAddonStandards lists every addon of the collection) | Rating Master has no row | The owner's ruling: the addon is not added to the roster until they say so | 2026-12-30 | The owner asks for the row |
+| skinning-§10 | Opening the skin picker does not start this addon's preview. Its eye does, and closing the picker puts back what the eye changed | The preview is test mode, which opens the settings window. At a first login nobody asked for that, and the addon's own surface, the game's tooltips, is there anyway. The lead's call, for the owner to confirm | 2026-12-30 | The preview can show without the settings, or the owner wants it |
 
 ### Files over the 1500-line cap
 

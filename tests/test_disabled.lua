@@ -20,7 +20,8 @@ local function shownTop()
     local out = {}
     for _, f in ipairs(M.__shownFrames()) do
         local parent = f.GetParent and f:GetParent()
-        if parent == nil or parent == M.UIParent then out[f] = true end
+        -- The settings window is the game's: test mode opens it, and what is on it is the player's to close.
+        if f ~= M.SettingsPanel and parent == nil or parent == M.UIParent then out[f] = true end
     end
     return out
 end
@@ -56,7 +57,8 @@ end
 test("disabled 1: the enabled addon registers something to stand down from", function()
     local R_on = bringUp()
     assertTrue(#R_on > 0, "the baseline registration set is empty")
-    -- The other baseline: the armed timers. There is no frame baseline: the addon draws no frame.
+    -- The other baseline: the armed timers. There is no frame baseline: the addon's one frame, the live
+    -- preview, shows in test mode alone (step 5).
     NS.addon:ScheduleTimer(function() end, 5)
     assertTrue(#M.__timers() > 0, "the baseline armed-timer set is empty")
     for i = #M.__timers, 1, -1 do M.__timers[i] = nil end
@@ -109,9 +111,11 @@ test("disabled 5: what was running is taken down: test mode, the skin picker, th
     NS.RunSkinVerb()
     assertTrue(NS.IsTestMode() and NS.MayShow(), "precondition: test mode is on and tooltips may be written")
     assertTrue(count(shownTop()) > count(before), "precondition: the picker is on screen")
+    assertTrue(NS.Preview.Frame():IsShown(), "precondition: so is the live preview")
     disable()
     -- red under: an NS.StandDown that leaves the flag, or skips NS.HideSkinPicker
     assertFalse(NS.IsTestMode(), "test mode survived the stand-down")
+    assertFalse(NS.Preview.Frame():IsShown(), "the live preview survived it")
     assertFalse(NS.MayShow(), "tooltips may still be written while disabled")
     assertEqual(joined(newShows(before, shownTop())), "", "a frame survived the stand-down")
     NS.ToggleTestMode()

@@ -17,8 +17,8 @@
 - **General**
   - *Master controls*, the frameless set (options-ui-§15): Enable Ka0s Rating Master, General visibility,
     Minimap button, Test mode, Debug console; then Reset all settings. No scale, opacity, lock or Reset
-    position, because the addon has no frame.
-  - *Window*: the fade and size of the library's own windows (options-ui-§24).
+    position, because the addon's text is in the game's tooltips. Test mode opens the live preview.
+  - *Window*: the fade of every window, and the size of the library's own (options-ui-§24).
   - *Skin*: the Appearance tab (source, skin, scope, font, texture, outline).
 - **Item lines** (*General*): Show text on item lines, Maximum results on a line, and a sentence saying where the key,
   the decimals and the ~ are set.
@@ -43,7 +43,8 @@ There is no Keybindings tab: the addon binds no key.
 
 - The rows are in `settings/PageRows.lua`, the pages in `settings/Pages.lua`, the two bodies in `settings/StatsPage.lua`
   and `settings/WeightsPage.lua`, and the builds both of them offer in `settings/Builds.lua`.
-- The tooltip reads its settings at each hover, so no row has an `onChange`.
+- The tooltip reads its settings at each hover, so no row has an `onChange`. The live preview hears of every write through
+  `SETTINGS_CHANGED` and is drawn again ([data-flow.md](data-flow.md), *Test mode*).
 - A row that would do nothing right now is disabled, and its tooltip ends in the row it needs. Hide the game's own
   comparison lines is one: with the summary off, those lines are all there is, so they stay.
 - `stats.lists` and `upgrade.weights` are `map` rows with no control of their own. Each edit writes a new table through

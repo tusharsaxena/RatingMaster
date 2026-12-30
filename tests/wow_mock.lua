@@ -6,6 +6,7 @@
 local base = dofile("tests/_kit/mock_base.lua")
 local installLayers = dofile("tests/_kit/mock_layers.lua")
 local installPaint  = dofile("tests/_kit/mock_paint.lua")
+local Tip           = dofile("tests/mock_tooltip.lua")
 
 return function()
     local M = base()
@@ -45,5 +46,17 @@ return function()
     installLayers(M)
     -- Distinct, recording regions: the console's title is read back.
     installPaint(M)
+    -- The settings window with a place among the layers, opened as the client opens it: the preview hangs on it.
+    local close = M.SettingsPanel.Close
+    M.SettingsPanel = M.CreateFrame("Frame", "SettingsPanel", M.UIParent)
+    M.SettingsPanel:Hide()
+    M.SettingsPanel.Close = close
+    M.Settings.OpenToCategory = function() M.SettingsPanel:Show() end
+    -- A tooltip an addon makes for itself is the double the suites read (tests/mock_tooltip.lua).
+    local create = M.CreateFrame
+    M.CreateFrame = function(kind, name, parent, ...)
+        if kind == "GameTooltip" then return Tip.new(M, name, parent) end
+        return create(kind, name, parent, ...)
+    end
     return M
 end

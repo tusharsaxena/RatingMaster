@@ -9,6 +9,7 @@ local _, NS = ...
 --     why          "pending"   something has not loaded yet: ask again
 --                  "secret"    something may not be read now: show nothing
 --                  nil         not something you wear
+--   Answer.Make(item, worn, ctx, score) -> the same from Items already read, or nil and why; nothing is kept
 --   Answer.Drop()  forget everything
 --
 -- An answer is kept until your gear, talents, specialization, role or level change (Context.Signature), your weights or the
@@ -68,6 +69,15 @@ local function wornFor(item, ctx)
     return worn
 end
 
+--- Items in, an answer out: Comparer.Compare's arguments, `score` being its opts.score.
+function Answer.Make(item, worn, ctx, score)
+    local comparison, why = NS.Comparer.Compare(item, worn, ctx, { score = score })
+    if why then return nil, why end
+    local result = comparison and comparison.columns[comparison.best or 1].result
+        or NS.Converter.Convert(item.stats, ctx, { item = item })
+    return { item = item, result = result, comparison = comparison }
+end
+
 -- The whole pipeline once. The last return is "pending" when only the figure is missing.
 local function work(link, ctx)
     local item, why = itemOf(link)
@@ -75,15 +85,12 @@ local function work(link, ctx)
     local worn, whyWorn = wornFor(item, ctx)
     if not worn then return nil, whyWorn end
     local cfg, late = NS.db.profile.upgrade, nil
-    local comparison, whyNot = NS.Comparer.Compare(item, worn, ctx, { score = function(one, off)
+    local made, whyNot = Answer.Make(item, worn, ctx, function(one, off)
         local upgrade, wait = NS.Score.Upgrade(one, off, cfg, ctx)
         late = late or wait
         return upgrade
-    end })
-    if whyNot then return nil, whyNot end
-    local result = comparison and comparison.columns[comparison.best or 1].result
-        or NS.Converter.Convert(item.stats, ctx, { item = item })
-    return { item = item, result = result, comparison = comparison }, nil, late
+    end)
+    return made, whyNot, late
 end
 
 local function keep(link, answer)

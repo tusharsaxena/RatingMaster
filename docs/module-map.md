@@ -10,16 +10,16 @@ Every non-vendored file, in TOC load order (`RatingMaster.toc`). The folder orde
 | `core/Compat.lua` | The client questions, the secret guard and the combat read |
 | `core/CompatStats.lua` | The stat, item and tooltip reads, each safe where the client lacks the function; what is assumed about `GetItemStats` |
 | `core/CompatPawn.lua` | Pawn: whether it is ready, your scale, an item's value with enchants and gems; your talent tree and role |
-| `core/CompatTooltip.lua` | A tooltip's link, a line's text, whether it refills itself, the modifier keys, digit grouping, the text size |
+| `core/CompatTooltip.lua` | A tooltip's link, a line's text, whether it refills itself, the modifier keys, digit grouping, the text size, the room beside a window |
 | `core/CompatCompare.lua` | The game's own item comparison: the hook, the changes it wrote, its words; what is assumed about how it writes them |
 | `core/MediaSetup.lua` | `NS.Icon`, `NS.MediaBackground` and `NS.MediaFont` over LibKa0s-Media-1.0 |
-| `core/Constants.lua` | Brand, fonts, logo paths, the minimap row's path |
+| `core/Constants.lua` | Brand, fonts, logo paths, the minimap row's path, the live preview's layers |
 | `core/State.lua` | Session-only state: the debug flag and test mode |
 | `core/EnvSetup.lua` | LibKa0s-Env-1.0: the client's metadata reads |
 | `core/CoreSetup.lua` | LibKa0s-Core-1.0: the printer, the SafeRegister family, the window edge, the close button |
 | `core/SkinSetup.lua` | The skin owner: the stored choice, the picker, the `skin` verb, the gain and loss colors |
 | `core/Bus.lua` | `NS.MSG` (strict) and the bus targets |
-| `core/WidgetsSetup.lua` | LibKa0s-Widgets-1.0: the fade the library's windows read, and the drag list |
+| `core/WidgetsSetup.lua` | LibKa0s-Widgets-1.0: the fade the windows read, the test strip, the title bar's marks, and the drag list |
 | `core/LifecycleSetup.lua` | LibKa0s-Lifecycle-1.0: the holds (`disabled`, `perf`) |
 | `core/PerfSetup.lua` | LibKa0s-Perf-1.0: `/rtm perf` and its three buckets |
 | `core/DebugLogSetup.lua` | LibKa0s-DebugLog-1.0: the console and `/rtm diagnostics` |
@@ -45,6 +45,8 @@ Every non-vendored file, in TOC load order (`RatingMaster.toc`). The folder orde
 | `modules/TipBlock.lua` | Draws those lines on a tooltip, with the hung column, badge and bars |
 | `modules/ItemTip.lua` | The item tooltip hook: when the lines and the block are written, the key, an item still loading |
 | `modules/TipCompare.lua` | Takes the game's own changes and their key hint off the worn items' tooltips |
+| `modules/SampleItems.lua` | The live preview's made-up items, and their answers for your character |
+| `modules/Preview.lua` | The live preview beside the settings: what test mode shows |
 | `modules/Diagnostics.lua` | This addon's sections of the diagnostics report |
 | `modules/Probe.lua` | `/rtm probe`, `probe combat`, `probe shift`: arming, cleaning values, saving |
 | `modules/ProbeSections.lua` | What the probe reads: talents, functions, sheet, items, comparison, strings |

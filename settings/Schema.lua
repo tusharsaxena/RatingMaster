@@ -215,10 +215,11 @@ local S = SchemaLib:New({
         return db and db.profile, 1
     end,
     -- A write through `writeThrough` on a hollow load still reaches its reaction.
-    announce = function(row)
+    announce = function(row, path)
         if row.writeThrough and NS.MasterReactions and NS.MasterReactions[row.path] then
             NS.MasterReactions[row.path]()
         end
+        NS.bus:SendMessage(NS.MSG.SETTINGS_CHANGED, path)
     end,
     debug        = function(tag, fmt, ...) NS.Debug(tag, fmt, ...) end,
     debugEnabled = function() return NS.State.debug == true end,

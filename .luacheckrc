@@ -19,8 +19,9 @@ read_globals = {
   "WOW_PROJECT_ID", "WOW_PROJECT_MAINLINE", "WOW_PROJECT_CAMELOT",
   -- the tooltip reads (core/CompatTooltip.lua) and the block (modules/TipBlock.lua, modules/ItemTip.lua)
   "C_Item", "IsShiftKeyDown", "IsControlKeyDown", "IsAltKeyDown", "BreakUpLargeNumbers",
+  "SettingsPanel", "UIParent",   -- the live preview is docked to the settings window (modules/Preview.lua)
   "GameTooltip", "ItemRefTooltip", "GameTooltipText", "CreateFont", "debugprofilestop",
-  "CreateFrame",                 -- the drag list's host (settings/StatsPage.lua)
+  "CreateFrame",                 -- the drag list's host (settings/StatsPage.lua) and the live preview
   -- the game's own comparison (core/CompatCompare.lua)
   "TooltipComparisonManager", "C_TooltipComparison", "hooksecurefunc",
   "ITEM_DELTA_DESCRIPTION", "ITEM_DELTA_MULTIPLE_COMPARISON_DESCRIPTION",
@@ -39,4 +40,5 @@ files["core/Database.lua"] = { ignore = { "212/self" } }
 files["core/RatingMaster.lua"] = { ignore = { "212/self" } }
 files["modules/Context.lua"] = { ignore = { "212/self" } }    -- its two AceEvent methods
 files["modules/ItemTip.lua"] = { ignore = { "212/self" } }    -- its AceEvent method
+files["modules/Preview.lua"] = { ignore = { "212/self" } }    -- its AceEvent method
 files["modules/Probe.lua"] = { ignore = { "212/self" } }      -- its two AceEvent methods

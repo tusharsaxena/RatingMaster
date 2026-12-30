@@ -46,7 +46,7 @@ NS.ConfirmResetAll = confirmResetAll   -- the Reset all settings button's press 
 
 -- ---------------------------------------------------------------------------------------------
 -- Master controls: one declaration, composed by the library (options-ui-§15). Frameless: the addon
--- draws in the game's own tooltips and has no frame to scale, fade, lock or move.
+-- draws in the game's own tooltips and has no display to scale, fade, lock or move.
 -- ---------------------------------------------------------------------------------------------
 local DEBUG_CONSOLE_PATH = "state.debugConsole"
 local TEST_MODE_PATH     = "state.testMode"

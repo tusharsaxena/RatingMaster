@@ -56,4 +56,7 @@ end
 NS.MSG = Bus.Catalog(addonName, {
     -- core/RatingMaster.lua whenever test mode turns on or off (the switch, combat, the stand-down). Payload: on (boolean).
     TEST_MODE_CHANGED = "Ka0s_RatingMaster_TestModeChanged",
+    -- settings/Schema.lua after every settings write, and core/RatingMaster.lua once a profile was switched, copied or
+    -- reset. Payload: path (string), nil for a whole profile.
+    SETTINGS_CHANGED = "Ka0s_RatingMaster_SettingsChanged",
 })

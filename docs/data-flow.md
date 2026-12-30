@@ -178,5 +178,25 @@ sizes the tooltip.
 ## Test mode
 
 `NS.ToggleTestMode` is the one handler behind `/rtm test`, the launcher entry and the settings checkbox.
-Combat, the stand-down or a second toggle ends it, and each change is sent as `TEST_MODE_CHANGED`. The live
-preview that shows sample items will subscribe to it.
+Combat, the stand-down, closing the settings or a second toggle ends it, and each change is sent as `TEST_MODE_CHANGED`.
+`modules/Preview.lua` hears it and shows the live preview.
+
+- Turning it on opens the settings at Summary, unless one of our pages is showing. If they cannot be opened, test mode goes
+  off again and a line says why.
+- The preview is a child of the game's settings window. It goes off the screen with it, and that ends test mode when the
+  settings are closed, not when the interface is hidden.
+- It stands at the right of the settings, or at the left where the right has no room. Where neither has, it covers part of the
+  list of categories.
+- The skin picker's eye turns test mode on. Opening the picker does not.
+
+`SampleItems.Answer(key, profile)` → `Answer.Make` (the comparer, the converter and the scorer) → `ItemTip.Build` →
+`TipLines.Write` and `TipBlock.Draw`. From `Answer.Make` on it is the path of a real item.
+
+- A sample has points on lines and no results. The points are those your class and build is played for.
+- A sample's `link` is a table, never a string, so no client function can be handed one. What it is compared with is worn
+  in a copy of your character. Nothing of a sample is kept.
+- Pawn cannot be asked about an item that does not exist. Unless the figure comes from your own weights, the samples are
+  scored with example weights, and a line under the tooltip says so.
+- It is drawn again after a settings write (once for a page's Defaults), a profile change, a skin switch, and a new level,
+  talent or specialization.
+- General visibility does not count there.
