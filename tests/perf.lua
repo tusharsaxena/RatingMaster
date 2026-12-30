@@ -42,10 +42,12 @@ NS.addon:OnEnable()
 -- 45 -> 17 calls, values 68200 -> 60900 and 72 -> 46, test mode 628500 -> 627400 and 197 -> 181.
 -- 2026-12-30, RM-FB-02: an item's line says every result of its stat where it said two (the owner's ruling), and the block
 -- names what you wear: redraw and values 60900 -> 69000 bytes, test mode 627400 -> 639600.
+-- 2026-12-30, RM-FB-03: the badge is a frame of seven pieces that fits its words, made once a tooltip: test mode's first
+-- drawing 639600 -> 655600 bytes and 181 -> 186 calls. A later hover makes none of it.
 NS.Context.Get()
 local api = PB.countCalls(mocks)
 local B = PB.new{ counters = { api = api.count } }
-B:transition("testModeToggle", function() NS.ToggleTestMode() end, { iters = 50, ceilings = { bytes = 639600, api = 181 } })
+B:transition("testModeToggle", function() NS.ToggleTestMode() end, { iters = 50, ceilings = { bytes = 655600, api = 186 } })
 if not NS.IsTestMode() then NS.ToggleTestMode() end
 B:frame("previewRedraw", function() NS.bus:SendMessage(NS.MSG.SETTINGS_CHANGED, "summary.layout") end,
     { iters = 50, ceilings = { bytes = 69000, api = 17 } })
