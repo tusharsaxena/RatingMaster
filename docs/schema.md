@@ -17,7 +17,7 @@
 | `compare.hideGame` | `true` | the Comparison page: whether the game's own changes are taken off the worn items' tooltips; no effect while `summary.enabled` is off |
 | `summary.enabled` | `true` | the Summary page: whether the block is drawn |
 | `summary.layout`, `summary.show` | `"table"`, `"both"` | the Summary page: `table`, `bars` or `gain`; `both`, `change` or `total` |
-| `summary.detail` | `"shift"` | the Summary page: `shift`, `ctrl`, `alt` or `always`; for the block alone |
+| `summary.detail` | `"shift"` | the Summary page: `shift`, `ctrl`, `alt` or `always`; for the block and the text on item lines |
 | `summary.decimals` | `2` | the Summary page: of a percentage, on the item's lines too |
 | `summary.heading`, `summary.badge`, `summary.estimates`, `summary.uncounted` | `true` | the Summary page: the addon's name, the upgrade figure, the `~`, the list of what was not counted |
 | `summary.hideUnchanged`, `summary.worn` | `false` | the Summary and the Comparison page: leave out stats that stay; show the totals of an item you wear |

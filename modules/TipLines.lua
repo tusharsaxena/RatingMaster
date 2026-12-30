@@ -1,8 +1,11 @@
 local _, NS = ...
 -- modules/TipLines.lua — the text on an item's own lines: what a stat gives your character, after the stat (spec §6.1).
 --
---   TipLines.Build(answer, opts) -> { [the line's text] = the same with what it gives }, or nil when no line gives anything
---     opts   { list       StatLists.For's: which results and in which order. All of them but the "never" ones
+--   TipLines.Build(answer, opts) -> texts, keyed
+--     texts  { [the line's text] = the same with what it gives }, or nil when no line has anything to say
+--     keyed  whether the key for full detail changes them: some line gives a result your list has as "shift"
+--     opts   { list       StatLists.For's: which results and in which order. The "always" ones
+--              detail     whether full detail is on: the "shift" ones too
 --              ctx        Context.Get()'s
 --              decimals   of a percentage
 --              estimates  whether a figure from a published formula has its ~
@@ -15,7 +18,8 @@ local _, NS = ...
 -- alone. One that another addon only gave colors (EllesmereUI's Simplified Stats) is looked up without them, and keeps
 -- them. One it put in other words is left alone. A line that was written no longer reads as it did, so it is never written twice.
 --
--- THE KEY for full detail has no part in it: whether it is held or not, a line says the same.
+-- SHORT (owner, 2026-12-30). A line names the results set to Always, in short names (TipText.Short), and the key for full
+-- detail adds those set to With Shift. A line that gives only such ones is as the game wrote it until then.
 --
 -- HOW MUCH. A line's share of what the item gives (`answer.result`), so the lines and the block agree. A set
 -- bonus is no part of the item: its worth is worked out alone, on top of what you wear.
@@ -56,21 +60,31 @@ local function shareOf(row, points)
     return value
 end
 
--- What to say after a line, in your order: { { text, key, rating }, ... }. A stat the line prints itself is left out,
--- but for a rating, which is worth a percentage the line does not say.
+-- One result of a line, { text, key, rating }, or nil. A stat the line prints itself is left out, but for a rating, which is
+-- worth a percentage the line does not say.
+local function itemOf(entry, points, result, opts)
+    local key, row = entry.key, result[entry.key]
+    if not row or entry.when == "never" then return nil end
+    local rating = points[key] and NS.Catalog.Get(key).rating ~= nil
+    if points[key] and not rating then return nil end
+    local text, way = Text.Change(key, shareOf(row, points), opts.decimals)
+    if way == 0 then return nil end
+    if row.estimate and opts.estimates then text = "~" .. text end
+    return { text = text, key = key, rating = rating }
+end
+
+-- What to say after a line, in your order, and whether the key changes it.
 local function itemsOf(points, result, opts)
-    local out = {}
+    local out, keyed = {}, false
     for _, entry in ipairs(opts.list) do
-        local key, row = entry.key, result[entry.key]
-        local shown = row and entry.when ~= "never"
-        local rating = shown and points[key] and NS.Catalog.Get(key).rating ~= nil
-        if shown and (rating or not points[key]) then
-            local text, way = Text.Change(key, shareOf(row, points), opts.decimals)
-            if row.estimate and opts.estimates then text = "~" .. text end
-            if way ~= 0 then out[#out + 1] = { text = text, key = key, rating = rating } end
+        local waits = entry.when == "shift"
+        if not (waits and keyed and not opts.detail) then          -- one that waits is enough to know
+            local item = itemOf(entry, points, result, opts)
+            keyed = keyed or (waits and item ~= nil)
+            if item and (opts.detail or not waits) then out[#out + 1] = item end
         end
     end
-    return out
+    return out, keyed
 end
 
 -- Whether a line of one number is a rating worth the same percentage wherever it counts: it needs no name then.
@@ -81,54 +95,34 @@ local function nameless(line, items)
     return #NS.LineText.Numbers(line.words) == 1
 end
 
--- The game writes a stat's line on one row, however long, and the tooltip grows to fit. So a row that is full ends here.
--- What follows a sentence longer than a row is wrapped by the game along with it.
-local ROW, NEXT, ARROW = 60, "\n", "› "   -- letters: most lines with two results still fit on one row
-
 -- What the text looks like, one result or several: the one place to change it. An arrow and quiet gray, so the item's
--- own words lead (owner, 2026-12-30). `ends[i]` says that a row ends before part `i`. inRows counts the letters it
--- adds: three before the first part, one after each but the last, one between two.
-local function styled(color, parts, ends)
-    local out = parts[1]
-    for i = 2, #parts do out = out .. "," .. (ends[i] and NEXT or " ") .. parts[i] end
-    return Text.Colored(color, "gtip.muted", ARROW .. out)
-end
+-- own words lead (owner, 2026-12-30). The game wraps a stat's line at the tooltip's width, so no row is ended here.
+local ARROW = "› "
 
-local function inRows(text, parts)
-    local used = Text.Letters(text) + 3                   -- with " › "
-    local whole, ends = used > ROW, {}
-    for i, part in ipairs(parts) do
-        local more = Text.Letters(part) + (i < #parts and 1 or 0)             -- with its comma
-        local full = i > 1 and not whole and used + 1 + more > ROW
-        ends[i] = full
-        if i > 1 then used = full and 0 or used + 1 end
-        used = used + more
-    end
-    return ends
-end
+local function styled(color, parts) return Text.Colored(color, "gtip.muted", ARROW .. table.concat(parts, ", ")) end
 
--- "+203 mana", "+0.23% spell crit"; the one percentage alone where it needs no name.
+-- "+203 MP", "+0.23% spell crit"; the one percentage alone where it needs no name.
 local function partsOf(line, items)
     if nameless(line, items) then return { items[1].text } end
     local out = {}
-    for i, item in ipairs(items) do out[i] = L["%s %s"]:format(item.text, Text.Word(item.key)) end
+    for i, item in ipairs(items) do out[i] = L["%s %s"]:format(item.text, Text.Short(item.key)) end
     return out
 end
 
 -- ── The line with it ──────────────────────────────────────────────────────────────────────────
 
---- @return table|nil texts
+--- @return table|nil texts, boolean keyed
 function TipLines.Build(answer, opts)
-    local out, color = {}, opts.color or NS.SkinColor
+    local out, color, keyed = {}, opts.color or NS.SkinColor, false
     for text, line in pairs(answer.item.lines or {}) do
         local points = pointsOf(line)
-        local items = next(points) and itemsOf(points, resultOf(line, points, answer, opts.ctx), opts)
-        if items and items[1] then
-            local parts = partsOf(line, items)
-            out[text] = text .. " " .. styled(color, parts, inRows(text, parts))
+        if next(points) then
+            local items, more = itemsOf(points, resultOf(line, points, answer, opts.ctx), opts)
+            keyed = keyed or more
+            if items[1] then out[text] = text .. " " .. styled(color, partsOf(line, items)) end
         end
     end
-    return next(out) and out or nil
+    return next(out) and out or nil, keyed
 end
 
 -- ── On the tooltip ────────────────────────────────────────────────────────────────────────────

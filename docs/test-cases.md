@@ -112,7 +112,7 @@ Total.
 - catalog_clients: a stat is listed on the clients that have it and on no other
 - catalog: Has answers for this client, and no for a key it does not know
 
-### test_reader.lua (33)
+### test_reader.lua (34)
 
 - reader_vest: the design's vest reads as printed, with its set bonus not counted
 - reader_no_double_count: a stat both sources give is counted once
@@ -126,6 +126,7 @@ Total.
 - reader_enchant_two_stats: an enchant that names two stats counts both, beside the item's own
 - reader: an enchant's stat may stand before or after its amount, alone or with others
 - reader: a gem that names two of Retail's stats counts both
+- reader_retail_gems: a gem's two ratings, one amount for either attribute, and the primary stat
 - reader: an enchant with a part nobody can name is listed whole and never half counted
 - reader_ranged_hit_percent: the percentage lines for one kind of attack are read by the client's words
 - reader_plain_hit_is_spell_hit_too: plain hit and crit count for spells, one kind of attack's do not
@@ -292,14 +293,16 @@ Total.
 - tip: on Retail the block shows Retail's stats
 - tip_ratingbuster_line: with RatingBuster on, chat says once a session why each stat is explained twice
 
-### test_tip_lines.lua (20)
+### test_tip_lines.lua (22)
 
 - lines_vest: each stat says what it gives, and the rest of the vest is as the game wrote it
 - lines: the text is in the skin's quiet gray after an arrow, and the line keeps its own color
 - lines_recolored: a line another addon colored first still says what it gives, in that addon's colors
-- lines_every_result: every result your list has as Always or With Shift, in your order, and none set to Never
-- lines_key_changes_nothing: whatever the full detail key is and whether it is held, the lines are the same
-- lines: many results go on rows of their own, none wider than about sixty letters
+- lines_core_first: the results set to Always in short names, and those set to With Shift with the key
+- lines_your_list: your own order and choices are followed, and Never is never said
+- lines_only_with_key: a line that gives nothing you set to Always is as the game wrote it until the key
+- lines_key: the setting's key counts, on a worn item's tooltip too, and full detail may be on for good
+- lines_key_refill: with the block off the key still brings a tooltip's lines, if it changes any
 - lines_idempotent: a line is written once, however often the tooltip is told of
 - lines_unknown_left_alone: words of no client string, use effects and grayed lines
 - lines: a number is only taken for the game's when no other line could mean it
@@ -552,7 +555,7 @@ Total.
 | test_slash.lua | 8 |
 | test_compat.lua | 6 |
 | test_catalog.lua | 3 |
-| test_reader.lua | 33 |
+| test_reader.lua | 34 |
 | test_context.lua | 13 |
 | test_converter.lua | 22 |
 | test_comparer.lua | 18 |
@@ -560,7 +563,7 @@ Total.
 | test_answer.lua | 13 |
 | test_stat_lists.lua | 5 |
 | test_item_tip.lua | 37 |
-| test_tip_lines.lua | 20 |
+| test_tip_lines.lua | 22 |
 | test_tip_compare.lua | 10 |
 | test_preview.lua | 19 |
 | test_talents.lua | 2 |
@@ -583,4 +586,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **405** |
+| **Total** | **408** |

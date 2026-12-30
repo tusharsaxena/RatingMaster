@@ -326,8 +326,19 @@ Each needs an in-game probe, recorded with the build, before any section of this
 
 ## RatingMaster-specific quirks
 
-Measured with `/rtm probe` on 2026-12-30, client 12.1.7, on one level 10 demon hunter without a specialization of their own yet, in
-and out of combat. No enchant, gem or wearable bag item was there to read, so those are still open ([retail-probes.md](retail-probes.md)).
+Measured with `/rtm probe` on 2026-12-30, client 12.1.7, in and out of combat, on a level 10 demon hunter without a specialization of
+their own yet and a level 90 Beast Mastery hunter.
+
+**`C_Item.GetItemStats` leaves enchants and gems out.** The level 90 hunter's items list 1006 mastery, two gems print 16 each, and the
+sheet has 1038. Legs with a +41 Agility enchant list the same 189 they print. *Do:* read both from their tooltip lines.
+
+**A gem or an enchant joins stats with "&", and can name one amount for several.** "+16 Mastery & +7 Critical Strike", "+41
+Agility/Strength & +115 Stamina", "+32 Primary Stat". Other languages use their own word for "and" (`SpellItemEnchantment`, wago.tools,
+read 2026-12-30). *Do:* give the amount to each attribute named and let the main one count (`several` and `learnMain` in `modules/LineText.lua`).
+Many enchants print a name and no number ("Enchant Ring - Eyes of the Eagle"): list those as not counted.
+
+**The conversions give the sheet's own numbers.** Health is Stamina x `UnitHPPerStamina` x `GetUnitMaxHealthModifier` (41084 x 20 x 1.1 =
+903848). Mastery's percentage is the rating's times the second return of `GetMasteryEffect` (1.9 for this hunter).
 
 **`C_Item.GetItemStats` can count a main attribute the item does nothing for you with.** Many items carry two or three main attributes, and the
 tooltip grays the ones your specialization does not use (line type 42). Armor's answer left the gray one out, but a warglaive's had

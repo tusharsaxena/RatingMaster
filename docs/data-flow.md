@@ -139,14 +139,15 @@ An item tooltip is filled → `ItemTip` → `Answer.For(link)` → `TipLines.Bui
   that was written reads differently after, so it cannot be written twice.
 - A line gets its share of `answer.result`, the numbers the block shows. An item's own Intellect and its enchant's then add up
   to the block's figure.
-- Results come in the order of your stat list: all of them but the *never* ones, whatever key is held, on rows of
-  about 60 letters so that the tooltip stays narrow. What the line prints itself is left out. A rating is said as its
+- Results come in the order of your stat list, in short names (`TipText.Short`): the *always* ones, and with the key for
+  full detail the *shift* ones too. A line that gives only those stays as the game wrote it until then. The game wraps the
+  line at the tooltip's width. What the line prints itself is left out. A rating is said as its
   percentage alone, with no name when the line has no other number.
 - A line whose words are in no client string is still written after when `GetItemStats` has one stat of that very
   amount left over, and no other line or stat could be meant.
 - A set bonus is no part of the item's stats. Its text says what it would add to you as you are.
 - The worn-item tooltips beside the main one (`TooltipBlock.IsComparison`) get this text and no block.
-- The texts are kept with the block's views, under the same rules, one set for both.
+- The texts are kept with the block's views, under the same rules, one set plain and one in full detail.
 - The text stands at the very end of the line, after a sentence's full stop too: an arrow, then the results in the quiet gray.
   How it looks, one result or several, is `styled` in `modules/TipLines.lua` and nothing else.
 

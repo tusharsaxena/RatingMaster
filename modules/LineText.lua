@@ -205,8 +205,18 @@ local function learnSpell(key, spell)
     if #numbers == 1 then add(text, { PLACE + 1 }, "spell " .. spell, { key = key, at = 1, sign = 1 }) end
 end
 
+-- "+32 Primary Stat" on a gem is whichever main attribute is yours. The words stand before the colon of the specialization
+-- page's string ("Primary Stat: %s"). A language whose gems say it in other words leaves the line not counted.
+local RETAIL = { "retail" }
+local function learnMain(key, plus)
+    local heading = Compat.ForClient(RETAIL) and global("SPEC_FRAME_PRIMARY_STAT")
+    local name = heading and LineText.Plain(heading):match("^(.-)%s*[:：]")    -- glyph: data
+    if plus and name and name ~= "" then learn(key, "SPEC_FRAME_PRIMARY_STAT", plus, 1, 1, name) end
+end
+
 local function learnRow(row)
     local plus = global("TOOLTIP_ITEM_STAT_FORMAT")            -- "%c%s %s": sign, amount, the stat's name
+    if row.main then learnMain(row.key, plus) end
     for _, stat in ipairs(row.stats) do
         local name = global(stat)
         if plus and name then learn(row.key, stat, plus, 1, 1, name) end
@@ -320,7 +330,7 @@ local function capture(text, name)
 end
 
 -- What stands between two stats: the client's own "%s and %s", and the marks its enchants use in place of a word.
-local MARKS = { "/", ", ", "，", "、" }    -- glyph: data
+local MARKS = { " & ", "/", ", ", "，", "、" }    -- glyph: data
 
 local function split(text, mark)
     local out, from = {}, 1
@@ -351,17 +361,27 @@ local function doubtful(gives)
     return false
 end
 
+-- Retail's "+41 Agility/Strength" says the amount once. It is given to each: only your main attribute does anything there
+-- (modules/Converter.lua), so it cannot count twice.
+local function withAmount(part, amount)
+    if not amount or part:find("%d") or not Compat.ForClient(RETAIL) then return part end
+    return amount .. part
+end
+
 -- "Stamina +4 and Armor +32": every part a stat, or nothing.
 local function several(text)
     local parts = { LineText.Plain(text) }
     local joined = global("COVENANT_RENOWN_TOAST_REWARD_COMBINER")
     local word = joined and joined:match("%%%d*%$?s(.+)%%%d*%$?s")
     if word and word:find("%S") then parts = splitAll(parts, word) end
-    for _, mark in ipairs(MARKS) do parts = splitAll(parts, mark) end
+    for _, mark in ipairs(MARKS) do
+        if text:find(mark, 1, true) then parts = splitAll(parts, mark) end           -- most lines have none
+    end
     if #parts < 2 then return nil end
-    local out = {}
+    local out, amount = {}, nil
     for _, part in ipairs(parts) do
-        local gives = lookup(part)
+        amount = part:match("^[+-][%d.,]+%s+") or amount
+        local gives = lookup(withAmount(part, amount))
         if not gives or not gives[1] or doubtful(gives) then return nil end
         for _, give in ipairs(gives) do out[#out + 1] = give end
     end

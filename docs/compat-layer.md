@@ -44,7 +44,7 @@ These guard every value themselves, so what they return is plain.
 | `QualityColors()` | the client's table of quality colors, or nil; a new table when the player changes a color |
 | `QualityColor(quality)` | the client's color of a quality, or nil |
 | `SettleStat(sum, most, own, added)` | one amount out of `GetItemStats`' and the printed one |
-| `StatsMayHoldEnchants()` | whether `GetItemStats`' numbers could have an enchant's in them: no on WoW Forever |
+| `StatsMayHoldEnchants()` | whether `GetItemStats`' numbers could have an enchant's in them: no on either client |
 | `SpellText(spell)` | a spell's description in the player's language, or nil and `"pending"` while the client fetches it |
 
 ## Your character (`core/CompatStats.lua`)

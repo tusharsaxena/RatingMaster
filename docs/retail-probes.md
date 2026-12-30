@@ -4,9 +4,9 @@ What the Retail client answers for the functions, items and tooltips Rating Mast
 from. `/rtm probe` reads them all and saves them, so there is
 nothing to write down while playing.
 
-**Where this stands.** All steps were run on 2026-12-30 on a level 10 demon hunter. What it showed is in
-[midnight-quirks.md](midnight-quirks.md) under *RatingMaster-specific quirks*. That character had no enchants or gems and nothing in the bags
-to compare, so P-ITEM2 and P-CMP need a run on a character at the top level, ideally one that has several main attributes on their gear.
+**Where this stands.** All steps were run on 2026-12-30, on a level 10 demon hunter and on a level 90 hunter with enchants, gems
+and a spare weapon. What they showed is in [midnight-quirks.md](midnight-quirks.md) under *RatingMaster-specific quirks*. The owner wants no
+more runs (2026-12-30): what is still open is settled from public data, named where it is used.
 
 ## Steps for the owner
 

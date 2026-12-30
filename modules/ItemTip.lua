@@ -20,10 +20,9 @@ local _, NS = ...
 -- nobody fills again, it is asked for a few times more and added to the lines there. That runs AddLine and Show from
 -- our own code, out of combat alone, and never fills the tooltip again.
 --
--- THE KEY for full detail is the block's alone: the text on the item's lines is the same with it and without. A tooltip
--- that fills itself again needs nothing. For any other the client is asked to, out of combat
+-- THE KEY for full detail adds to the item's lines and to the block. A tooltip that fills itself again needs nothing. For any other the client is asked to, out of combat
 -- (Compat.RefreshTooltip; docs/ARCHITECTURE.md, Taint Notes). That wipes what its owner wrote on it by hand, so
--- it is asked only when the tooltip has as many lines as the client's own fill left, and its item gets a block.
+-- it is asked only when the tooltip has as many lines as the client's own fill left, and something on it changes with the key.
 
 NS.ItemTip = {}
 local ItemTip = NS.ItemTip
@@ -36,10 +35,10 @@ local WAIT, TRIES = 0.3, 10                              -- seconds between two 
 local WARM_AFTER, WARM_AGAIN, WARM_TIMES = 3, 2, 3       -- seconds after the start, between two tries, and how many
 
 local weak = { __mode = "k" }
-local views = setmetatable({}, weak)                     -- [answer] = { lines, plain, full }, the last two blocks; false for none
+local views = setmetatable({}, weak)                     -- [answer] = { plain = { block, lines, keyed }, full = the same }; false for none
 local waiting = setmetatable({}, weak)                   -- [tooltip] = { link, tries, armed }
 local filled = setmetatable({}, weak)                    -- [tooltip] = its lines once the client had filled it
-local answered = setmetatable({}, weak)                  -- [tooltip] = the link whose item gets a block
+local answered = setmetatable({}, weak)                  -- [tooltip] = the link whose text changes with the key
 local hooked, watched = false, false
 local counters = { drawn = 0, written = 0 }
 
@@ -77,30 +76,36 @@ local function blockOf(answer, profile, detail)
         source = profile.upgrade.source, size = Compat.TooltipTextSize() }) or false
 end
 
-local function linesOf(answer, profile)
-    if not profile.lines.enabled then return false end
+local function linesOf(answer, profile, detail)
+    if not profile.lines.enabled then return false, false end
     local ctx, cfg = NS.Context.Get(), profile.summary
-    return NS.TipLines.Build(answer, { list = NS.StatLists.For(ctx), ctx = ctx, decimals = cfg.decimals,
-        estimates = cfg.estimates }) or false
+    local texts, keyed = NS.TipLines.Build(answer, { list = NS.StatLists.For(ctx), ctx = ctx, detail = detail,
+        decimals = cfg.decimals, estimates = cfg.estimates })
+    return texts or false, keyed
 end
 
 --- What the tooltip gets for an answer: TipView.Build's and TipLines.Build's, each false for none. The preview
 --- (modules/Preview.lua) asks here too, so that it cannot differ.
 --- @return table|boolean block, table|boolean lines
-function ItemTip.Build(answer, profile, detail) return blockOf(answer, profile, detail), linesOf(answer, profile) end
+function ItemTip.Build(answer, profile, detail) return blockOf(answer, profile, detail), (linesOf(answer, profile, detail)) end
 
--- ItemTip.Build's two, kept.
+-- ItemTip.Build's two, kept, and whether the key changes the lines.
 local function viewsOf(answer, profile)
     if moved(profile) then drop() end
     local have = views[answer]
     if not have then
-        have = { lines = linesOf(answer, profile) }
+        have = {}
         views[answer] = have
     end
     local detail = detailed(profile.summary)
     local which = detail and "full" or "plain"
-    if have[which] == nil then have[which] = blockOf(answer, profile, detail) end
-    return have[which], have.lines
+    local view = have[which]
+    if not view then
+        view = { block = blockOf(answer, profile, detail) }
+        view.lines, view.keyed = linesOf(answer, profile, detail)
+        have[which] = view
+    end
+    return view.block, view.lines, view.keyed
 end
 
 -- NS.Answer.For, timed while a capture runs.
@@ -145,9 +150,10 @@ local function write(tip, link)
     local answer, why = ask(link)
     if why == "pending" and main then wait(tip, link) end
     local profile = NS.db.profile
-    if main then answered[tip] = answer and NS.TipView.Wanted(answer, profile.summary) and link or nil end
+    if main then answered[tip] = nil end
     if not answer then return false end
-    local view, lines = viewsOf(answer, profile)
+    local view, lines, keyed = viewsOf(answer, profile)
+    if main and (keyed or NS.TipView.Wanted(answer, profile.summary)) then answered[tip] = link end
     -- The item's lines before the block's, so that only what the game wrote is read.
     local wrote = lines and NS.TipLines.Write(tip, lines) or 0
     counters.written = counters.written + wrote
@@ -200,7 +206,7 @@ end
 function NS.addon:OnDetailKey(_, pressed)
     if not hooked or not NS.MayShow() or Compat.InCombatLockdown() then return end
     local profile = NS.db.profile
-    if not profile.summary.enabled or Compat.IsSecret(pressed) or type(pressed) ~= "string" then return end
+    if not wanted(profile) or Compat.IsSecret(pressed) or type(pressed) ~= "string" then return end
     if pressed:sub(2):lower() ~= profile.summary.detail then return end          -- "LSHIFT", "RCTRL"
     fillAgain(GameTooltip)
     fillAgain(ItemRefTooltip)

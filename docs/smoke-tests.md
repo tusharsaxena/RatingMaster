@@ -26,7 +26,7 @@ theme below.
 | First | TIP-3..5, TIP-14 | [The tooltip block](#the-tooltip-block) | The badge, Shift, two places, the names of what you wear |
 | First | TIP-6, TIP-9, TIP-12 | [The tooltip block](#the-tooltip-block) | Beside other addons, their own lines, a full bag without a hitch |
 | Then | TIP-7, TIP-10, TIP-11, TIP-13 | [The tooltip block](#the-tooltip-block) | An item still loading, enchants, items not for you, RatingBuster |
-| Then | LINE-3, LINE-5 | [Text on item lines](#text-on-item-lines) | Shift changes nothing, the worn items, ranged-only and spell-only lines |
+| Then | LINE-3, LINE-5 | [Text on item lines](#text-on-item-lines) | Shift adds the rest, the worn items, ranged-only and spell-only lines |
 | Then | GAME-2, GAME-3 | [The game's own changes](#the-games-own-changes) | Two places, the key hint |
 | Then | PANEL-1..10 | [Settings panel](#settings-panel) | The seven pages, Master controls, Reset all settings, the summary's rows, the list of stats, your own weights |
 | Then | PREV-1..7 | [The live preview](#the-live-preview) | Test mode's preview beside the settings, its samples, what it follows, its place, its title bar and how fast it opens |
@@ -149,7 +149,7 @@ is listed under **Not counted** is one of those named in [known-limitations.md](
 
 ## Text on item lines
 
-**LINE-1. After the stat.** Client: both. Hover an item with an attribute → a small arrow and soft gray text after it, such as `+13 Intellect › +195 mana, +0.22% spell crit`, with every result the stat gives you. On Retail a line such as `+500 Haste` ends in its percentage, and in a sentence the arrow stands after the full stop. Leave and hover again → the text is there once, and the tooltip is wide enough for it.
+**LINE-1. After the stat.** Client: both. Hover an item with an attribute → a small arrow and soft gray text after it, such as `+18 Agility › +36 RAP, +0.34% ranged crit` on a hunter: short names, and only the stats set to Always on the Stats page. On Retail a line such as `+500 Haste` ends in its percentage, and in a sentence the arrow stands after the full stop. Leave and hover again → the text is there once, and nothing is cut off.
 
 - Result (Retail):
 - Result (WoW Forever):
@@ -159,7 +159,7 @@ is listed under **Not counted** is one of those named in [known-limitations.md](
 - Result (Retail):
 - Result (WoW Forever):
 
-**LINE-3. Shift and the worn items.** Client: both. Hover an item with Agility or another stat that gives you many results → all of them, a long list over two or more rows with nothing overlapping, and the worn item's tooltip beside it has its gray text and no block. Press, hold and let go of Shift, on a bag item and on an item link in chat → the gray text on both tooltips stays the same and does not flicker. Do the same in a fight → no Lua error and no "blocked action" message.
+**LINE-3. Shift and the worn items.** Client: both. Hover an item with Agility or another stat that gives you many results, then press, hold and let go of Shift, on a bag item and on an item link in chat → the stats set to With Shift join the line after the others and go away again, long lines wrap with nothing overlapping, and the worn item's tooltip beside it has gray text and no block. On a bag item it follows the key too. Do the same in a fight → no Lua error and no "blocked action" message.
 
 - Result (Retail):
 - Result (WoW Forever):
@@ -255,7 +255,7 @@ Untick Show the summary → the block is gone, the other rows go gray and the ga
 **PANEL-6. The list of stats.** Client: both. On Stats, Stats for names your build with "(chosen for you)". Scroll to the
 bottom → every row is drawn. Drag the third stat to the top by its handle → it lands there, and it is the first row of the
 block. Set it to Never → its row dims, and the block and the item's own lines leave it out. Set
-another to With Shift → the block has it only while you hold the key, and the item's own lines always. Set Full detail to Alt on Summary and come back → the
+another to With Shift → the block and the item's own lines have it only while you hold the key. Set Full detail to Alt on Summary and come back → the
 menus say With Alt.
 
 - Result (Retail):
@@ -300,7 +300,7 @@ opens both again.
 
 **PREV-2. The samples.** Client: both. Press Chest, Ring, Two-hander, Trinket, Cloak and Worn, each with Normal and With
 Shift → an upgrade, two rings side by side, a downgrade, an empty slot, no change, and an item you wear. Each names what it is
-compared with, such as **vs. Equipped  Worn chest**, and the gray text is the same under both buttons. The figures and
+compared with, such as **vs. Equipped  Worn chest**, and the gray text is longer under **With Shift**. The figures and
 badge sit in line, no text is cut off or outside the tooltip's edge, and the window fits round it. The points suit your class.
 
 - Result (Retail):

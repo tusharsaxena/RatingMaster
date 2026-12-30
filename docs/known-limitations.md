@@ -23,8 +23,10 @@ What the addon does not do, or does not know, today. What it leaves alone on pur
 - A line's text is found by comparing it whole, colors aside. An addon that puts an item's lines in other words before this
   one runs, as EllesmereUI's Simplified Stats does with Shorten on, keeps them as it wrote them.
 
-- Such a list can be long: ten Agility on a hunter gives six results, on two rows. Set the ones you do not want to Never on
-  the Stats page, which takes them out of the block too.
+- With the key held a line can be long: ten Agility on a hunter gives six results, on two or three rows. Set the ones you do
+  not want to Never on the Stats page, which takes them out of the block too.
+- On Retail many enchants print a name and no number ("Enchant Ring - Eyes of the Eagle"). They are listed as not counted. So is
+  a gem's "Primary Stat" in a language whose gems word it otherwise than the specialization page.
 
 ## The block
 

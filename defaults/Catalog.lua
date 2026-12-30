@@ -11,6 +11,7 @@ local _, NS = ...
 --   stats    the C_Item.GetItemStats keys that count toward it
 --   lines    more client strings a tooltip line can be written with (modules/LineText.lua derives the
 --            usual ones from `stats`). A string that holds two numbers is { name, which number }
+--   main     an attribute Retail's gems can mean by "Primary Stat"
 --   school   the client strings naming a resistance's school
 --   rating   the client's rating index (CR_* in Blizzard's PaperDollFrame.lua, the same on both clients): the
 --            item's points are rating, and a client function says what percentage they are worth
@@ -47,10 +48,10 @@ local function row(group, key, format, label, stats, more)
 end
 
 -- ── Attributes ────────────────────────────────────────────────────────────────────────────────
-row("attributes", "strength", "number", L["Strength"], { "ITEM_MOD_STRENGTH_SHORT" })
-row("attributes", "agility", "number", L["Agility"], { "ITEM_MOD_AGILITY_SHORT" })
+row("attributes", "strength", "number", L["Strength"], { "ITEM_MOD_STRENGTH_SHORT" }, { main = true })
+row("attributes", "agility", "number", L["Agility"], { "ITEM_MOD_AGILITY_SHORT" }, { main = true })
 row("attributes", "stamina", "number", L["Stamina"], { "ITEM_MOD_STAMINA_SHORT" })
-row("attributes", "intellect", "number", L["Intellect"], { "ITEM_MOD_INTELLECT_SHORT" })
+row("attributes", "intellect", "number", L["Intellect"], { "ITEM_MOD_INTELLECT_SHORT" }, { main = true })
 row("attributes", "spirit", "number", L["Spirit"], { "ITEM_MOD_SPIRIT_SHORT" }, { clients = FOREVER })
 
 -- ── Basics ────────────────────────────────────────────────────────────────────────────────────

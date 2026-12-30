@@ -5,6 +5,7 @@ local _, NS = ...
 --   TipText.Change(key, value, decimals)   "+16", "-0.50%", "0", and the way it goes: 1, -1 or 0, after rounding
 --   TipText.Tone(key, way)                 the color token of a change
 --   TipText.Word(key)                      a result inside a sentence: "+203 mana"
+--   TipText.Short(key)                     the same as short as players say it: "+203 MP"
 --   TipText.Plain(n)                       a number of points: "16", "13.4"
 --   TipText.Letters(text)                  how many letters it has, not bytes
 --   TipText.Colored(color, token, text)    the text in a token's color, as a part of a line; `color` is NS.SkinColor's like
@@ -99,6 +100,18 @@ local WORDS = {
 
 --- Attributes keep the capital the game gives them.
 function TipText.Word(key) return WORDS[key] or NS.Catalog.Get(key).label end
+
+-- For the item's own lines, which have to stay on one row (owner, 2026-12-30). A name that is short already is not here.
+local SHORT = {
+    health = L["HP"], mana = L["MP"], manaRegen = L["MP5"], manaRegenResting = L["MP5 (not casting)"], healthRegen = L["HP5"],
+    attackPower = L["AP"], rangedAttackPower = L["RAP"], weaponDps = L["DPS"], spellDamage = L["spell dmg"],
+    holyDamage = L["holy dmg"], fireDamage = L["fire dmg"], natureDamage = L["nature dmg"], frostDamage = L["frost dmg"],
+    shadowDamage = L["shadow dmg"], arcaneDamage = L["arcane dmg"], spellPenetration = L["spell pen"],
+    fireResist = L["fire res"], natureResist = L["nature res"], frostResist = L["frost res"],
+    shadowResist = L["shadow res"], arcaneResist = L["arcane res"], versatility = L["vers"],
+}
+
+function TipText.Short(key) return SHORT[key] or TipText.Word(key) end
 
 -- ── What it is compared with ──────────────────────────────────────────────────────────────────
 

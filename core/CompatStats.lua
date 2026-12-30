@@ -125,7 +125,8 @@ end
 
 local function same(a, b) return math.abs(a - b) < 0.001 end
 
-local LEAVES_OUT = { "forever" }           -- where GetItemStats was seen to leave enchants out
+local LEAVES_OUT = { "forever", "retail" } -- where GetItemStats was seen to leave enchants and gems out
+local RETAIL = { "retail" }
 
 function Compat.StatsMayHoldEnchants() return not Compat.ForClient(LEAVES_OUT) end
 
@@ -139,12 +140,12 @@ function Compat.SettleStat(sum, most, own, added)
     if not sum then return own + added end
     -- Two keys can be two names for one amount (spell power and spell damage): the lines say which.
     if not same(sum, most) and (same(most, own) or same(most, own + added)) then sum = most end
-    -- GetItemStats leaves the enchant out (seen on WoW Forever, assumed on Retail), so it is added unless the
+    -- GetItemStats leaves the enchant out (seen on both clients), so it is added unless the
     -- printed lines show it is in already. When the item prints nothing under this stat, its amount can equal the
-    -- enchant's by chance ("chance to hit by 1.0%" and "+10 Hit"), which only the unproven client gets the doubt on.
+    -- enchant's by chance ("chance to hit by 1.0%" and "+10 Hit"), which only an unknown client gets the doubt on.
     if same(sum, own + added) and (own ~= 0 or Compat.StatsMayHoldEnchants()) then return sum end
     -- Retail's function can be a point off what the item prints (4 beside "+5 Intellect", 12.1.7). The line is what you read.
-    if own ~= 0 and Compat.StatsMayHoldEnchants() and math.abs(sum - own) <= 1 then return own + added end
+    if own ~= 0 and Compat.ForClient(RETAIL) and math.abs(sum - own) <= 1 then return own + added end
     return sum + added
 end
 

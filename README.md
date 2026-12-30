@@ -5,7 +5,7 @@
 <br>
 [![License](https://img.shields.io/badge/License-MIT-orange)](LICENSE)
 [![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)](https://github.com/tusharsaxena/WowAddonStandards)
-[![Tests](https://img.shields.io/badge/Tests-405%2F405_passing-green)](docs/automated-tests/RESULTS.md)
+[![Tests](https://img.shields.io/badge/Tests-408%2F408_passing-green)](docs/automated-tests/RESULTS.md)
 
 An item says +13 Intellect. Rating Master tells you what that means for the character
 you're playing, right in the item's tooltip: on WoW Forever, about 195 mana and a bit of spell crit.
@@ -32,12 +32,12 @@ and off switch.
 
 ### On the item's own lines
 
-A line such as `+13 Intellect` gets its worth to you after it in soft gray:
-`+13 Intellect › +195 mana, +0.22% spell crit`. A rating gets its percentage. Every result the stat gives
-you is there, with no key to hold, and a long list runs on to a second row. The items you wear, shown beside
-the one you're hovering, get the same notes.
+A line such as `+18 Agility` gets its worth to you after it in soft gray:
+`+18 Agility › +36 RAP, +0.34% ranged crit`. A rating gets its percentage. You see the results that matter most
+to your build, in short names: HP is health, MP is mana, AP is attack power and RAP is ranged attack power. Hold
+**Shift** for the rest. The items you wear, shown beside the one you're hovering, get the same notes.
 
-To leave a result out, set it to Never on the Stats page. The Item lines page turns the text off altogether.
+The Stats page decides which results wait for Shift and which never show. The Item lines page turns the text off altogether.
 
 ### The comparison
 
@@ -47,7 +47,7 @@ one-handers you can dual wield get a column for each of the two you wear, and on
 for both, `Best swap` names the one to replace. A two-hander is held against both your hands together. An
 item your class can never use gets no table.
 
-Hold **Shift** and the table grows. You get the stats set to With Shift too, and a list of what couldn't be
+Hold **Shift** and the table grows, along with the text on the item's lines. You get the stats set to With Shift too, and a list of what couldn't be
 counted, such as a use effect or a set bonus you'd lose.
 
 On the Summary page you can swap the table for bars or for two short lists of gains and losses, pick
@@ -58,8 +58,8 @@ The Comparison page brings it back.
 ### Your list of stats
 
 The Stats page shows which stats the table lists and in what order. Drag a stat by its handle to move it,
-and set each one to Always, With Shift or Never. With Shift keeps a stat out of the table until you hold the
-key, but the item's own lines still mention it. You start with a list made for your talent tree on WoW
+and set each one to Always, With Shift or Never. With Shift keeps a stat out of the table and off the item's
+lines until you hold the key. You start with a list made for your talent tree on WoW
 Forever, or your specialization on Retail, and it changes along with you.
 
 Once you edit a list it's yours, and each build keeps its own. **Back to the automatic list…** undoes

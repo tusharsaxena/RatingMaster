@@ -5,7 +5,8 @@ from. `/rtm probe` reads them all and saves them, so there is nothing to write d
 
 **Where this stands.** Step 6 was run on 2026-12-30 on four characters (levels 1, 12, 22 and 60). What it showed is in
 [forever-quirks.md](forever-quirks.md) under *RatingMaster-specific quirks* and in the text of the probes below. Steps 7 and 8,
-Shift and a fight, have not been run. One character is enough for those.
+Shift and a fight, were run the same day on the level 60 hunter and agree with what is assumed. The owner wants no more runs
+(2026-12-30): what is still open is settled from public data, named where it is used.
 
 ## Steps for the owner
 

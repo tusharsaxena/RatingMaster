@@ -238,6 +238,28 @@ test("reader: a gem that names two of Retail's stats counts both", function()
     assertEqual(stats(item), "crit=20 stamina=105")
 end)
 
+-- The gem and enchant lines of the level 90 hunter `/rtm probe` read on Retail 12.1.7, 2026-12-30.
+test("reader_retail_gems: a gem's two ratings, one amount for either attribute, and the primary stat", function()
+    local more = { SPEC_FRAME_PRIMARY_STAT = "Primary Stat: %s", ITEM_MOD_MASTERY_RATING_SHORT = "Mastery", ITEM_MOD_STRENGTH_SHORT = "Strength" }
+    local before = {}
+    for name, text in pairs(more) do before[name], STRINGS.enUS[name] = STRINGS.enUS[name] or false, text end
+    local ring = read("retail", { stats = { ITEM_MOD_MASTERY_RATING_SHORT = 272 },
+        lines = { "+272 Mastery", { "|cffffffff+16 Mastery & +7 Critical Strike|r", TYPES.GemSocket } } })
+    -- red under: no mark for "&", so the gem listed as not counted. The sheet's 1038 mastery has both rings' 16.
+    assertEqual(stats(ring), "crit=7 mastery=288")
+    assertEqual(uncounted(ring), "")
+    local legs = read("retail", { stats = { ITEM_MOD_AGILITY_SHORT = 189 }, lines = { "+189 Agility",
+        { "Enchanted: +41 Agility/Strength & +115 Stamina |A:Professions-ChatIcon-Quality-12-Tier2:20:20|a", TYPES.ItemEnchantmentPermanent } } })
+    assertEqual(stats(legs), "agility=230 stamina=115 strength=41")
+    local neck = read("retail", { lines = { { "|cffffffff+32 Primary Stat|r", TYPES.GemSocket } } })
+    assertEqual(stats(neck), "agility=32 intellect=32 strength=32", "yours alone counts (test_converter)")
+    -- An amount is not lent to words that are no stat, and never on WoW Forever, where every attribute counts.
+    local runner = read("retail", { lines = { enchant("Enchanted: +20 Agility & Minor Speed Increase") } })
+    assertEqual(stats(runner), "")
+    assertEqual(stats(read("forever", { lines = { enchant("+41 Agility/Strength") } })), "")
+    for name, text in pairs(before) do STRINGS.enUS[name] = text or nil end
+end)
+
 test("reader: an enchant with a part nobody can name is listed whole and never half counted", function()
     for _, text in ipairs({ "Enchanted: Stamina +4 and Mystery +32", "Enchanted: Stamina and Armor +5", "Enchanted: Block +2%",
                             "Enchanted: Stamina +10/Healing Spells +24", "Enchanted: Stamina +4 plus Armor +32" }) do
