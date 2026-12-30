@@ -1,0 +1,1 @@
+Independent check of fa1ed47..86c83df on 2026-12-30: 21 of 23 fixed as they stood, F-004 with a regression and one count wrong. Both fixed in fac6361 and 72a44e9 with P2, P3 and P6; those commits were read by the lead only. Left: P4 (extra talent walks on settings pages while off). P5 is in known-limitations.
