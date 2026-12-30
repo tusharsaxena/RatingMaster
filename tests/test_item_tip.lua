@@ -759,7 +759,7 @@ test("tip: turned off before the idle moment, nothing is learned until it is on 
     g.ns.SetByPath("enabled", false)
     g.m.LibStub("LibKa0s-Stepper-1.0").RunIdle("RatingMaster:words")
     for _ = 1, 3 do g.m.__fireTimers() end
-    -- red under: a learn that does not ask whether the addon is up
+    -- red under: a learn that does not ask whether the addon is up, over a stepper without its `lifecycle`
     assertEqual(steps, 0)
     g.ns.SetByPath("enabled", true)
     for _ = 1, 3 do g.m.__fireTimers() end

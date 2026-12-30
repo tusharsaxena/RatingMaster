@@ -33,7 +33,7 @@ Total.
 - pages: each feature page draws its tabs, every row in one of them
 - pages: General draws Master controls, Window and Skin, and no Keybindings tab
 
-### test_settings.lua (23)
+### test_settings.lua (27)
 
 - settings_every_row_applies: each row of the five pages changes the next tooltip
 - settings_every_row_offered: every default of the feature pages has its row
@@ -41,6 +41,9 @@ Total.
 - settings_game_lines_offer: no switch where the client's changes cannot be reached
 - settings_estimates_offer: Mark estimates with ~ is there only while a number can be one
 - settings_pages_say: the pages draw with the block off, and a row that does nothing then is disabled
+- settings_either_part: a row that serves item lines and the summary is grayed when both are off, not one
+- settings_show_needs_table: Show is open for the table alone
+- settings_source_off_grays: without a source there is no use effect to count and no figure to show
 - settings_maps_listed: the list and the weights read as words in chat
 - stats_edit_forks_list: an edit writes your own list whole, for that build alone
 - stats_edit_applies: a stat set to Never leaves the next tooltip, and its row dims
@@ -48,6 +51,7 @@ Total.
 - stats_other_build: a list for another build of your class leaves yours alone
 - stats_defaults_ask: the Defaults of Stats and Upgrade figure ask first, and not in a fight
 - stats_list_drawn: every stat has a row once the build is done, a drop moves one, and a render keeps the rows
+- stats_drop_in_place: a drag that changes nothing paints the list again and writes none
 - builds_gone_leave_page: a reset or a clear of the class-only build goes back to your own
 - carry_over: a list and weights from before the first talent point serve the tree, until it has its own
 - carry_over_undone: back to the automatic list and no weights are kept, though the class alone has some
@@ -101,14 +105,16 @@ Total.
 - slash_rtm_registered: /rtm and /ratingmaster both reach the dispatcher
 - slash_rm_not_registered: /rm is left to Ka0s Range Master
 
-### test_compat.lua (6)
+### test_compat.lua (8)
 
 - compat: the client key matches the kit profile this run loads
 - compat: ForClient reads a declaration for this client, and refuses an unknown one
 - compat: the combat read answers a plain boolean, and the API's absence answers no
 - compat: Call keeps every return in its place, whatever nils sit between them
 - compat: the guard tells a secret from a plain value
+- compat: a hidden value from the library's reads is no answer
 - compat: an item's name and quality are plain or absent, and so is a quality's color
+- compat: every member is named in docs/compat-layer.md
 
 ### test_catalog.lua (3)
 
@@ -116,7 +122,7 @@ Total.
 - catalog_clients: a stat is listed on the clients that have it and on no other
 - catalog: Has answers for this client, and no for a key it does not know
 
-### test_reader.lua (34)
+### test_reader.lua (37)
 
 - reader_vest: the design's vest reads as printed, with its set bonus not counted
 - reader_no_double_count: a stat both sources give is counted once
@@ -127,6 +133,8 @@ Total.
 - reader_uses_full_link: every client read gets the link whole, never the item id
 - reader_pending: an item the client has not got yet answers pending, and reads once it has
 - reader_use_effect_uncounted: use, proc and unknown effects are listed and never counted
+- reader_use_effect_left_over: a second use effect and a grayed one are listed as not counted
+- reader_gray_exactly: only a line in a dark gray is off, not one in a color near it
 - reader_enchant_two_stats: an enchant that names two stats counts both, beside the item's own
 - reader: an enchant's stat may stand before or after its amount, alone or with others
 - reader: a gem that names two of Retail's stats counts both
@@ -152,8 +160,9 @@ Total.
 - reader: a secret anywhere in the item stops the read without raising
 - reader: an item made for other classes is barred, and one for yours is not
 - reader: what is not gear, and a client without the reads, answer nothing
+- reader: an effect whose words never come is listed as not counted in the end
 
-### test_context.lua (13)
+### test_context.lua (15)
 
 - context: the signature follows gear, level and talents, and nothing else
 - context: a trainer teaches you to dual wield, and other spells change nothing
@@ -168,6 +177,8 @@ Total.
 - context: what your own weights are kept under: class and tree, class and specialization, or class alone
 - context: Retail keeps its specialization and reads no talent table
 - context: a change of gear does not walk the talents again, and any other change does
+- context: another player's change of specialization changes nothing
+- context: with the addon off, your build is read each time it is asked for
 
 ### test_converter.lua (23)
 
@@ -216,7 +227,7 @@ Total.
 - compare_best_needs_score: no figure, no recommendation
 - compare: a slot whose item could not be read is pending, never empty
 
-### test_score.lua (16)
+### test_score.lua (17)
 
 - score_percent: new less old, over old
 - score_zero_old_value: no percentage without something to take it of
@@ -234,8 +245,9 @@ Total.
 - score_import_plain_hit_once: a scale with a plain and a spell weight values the same points once
 - score: a string that is no scale says why, and Retail leaves out what it does not have
 - score_main_attribute: a Retail gem read as every main attribute is weighed once, as yours
+- score_for_pawn: points two of Pawn's parts share go over once, and what is left under its own name
 
-### test_answer.lua (17)
+### test_answer.lua (18)
 
 - answer: a link comes back read, converted and compared
 - answer_cached_until_signature: a repeat is the same table, until your gear changes
@@ -254,6 +266,7 @@ Total.
 - answer_second_copy: a full store never puts a copy's answer in the worn one's place
 - answer_second_copy: a ring goes against both of yours, a unique one against its twin
 - answer_second_copy: the item tooltip's data stands in where the client has no such call
+- answer: Pawn's window closing while the addon is off drops nothing
 
 ### test_use_effects.lua (14)
 
@@ -280,19 +293,22 @@ Total.
 - lists: Retail follows the main attribute, and the class before a specialization is chosen
 - lists: your own order and choice are used, with what it does not name added after it
 
-### test_item_tip.lua (37)
+### test_item_tip.lua (44)
 
 - tip_table_rows: each stat has its total and its change, in your list's order
 - tip: the figures shown, the heading, the badge and unchanged stats follow the settings
 - tip: the badge says the figure, and stays when the heading is off
+- tip_badge_room: with the heading off, the first row keeps the badge's room free at its right
 - tip_badge_fits: the badge is Search Master's size, and its color ends where its words do
 - tip: an empty slot, an item you wear and an item of no use
 - tip_bars_scaled_per_stat: a bar is a share of its own stat, left for less and right for more
 - tip: a layout with fewer parts leaves none of the last one's on show
 - tip_gain_lose: what you gain and what you lose are sentences
+- tip_gain_lose_one_side: a list of gains alone, or of losses alone, does not end in No change
 - tip: with unchanged stats hidden, a copy of what you wear has no change, not no stats
 - tip_two_columns_any_layout: two rings are always one table of two changes
 - tip: with a figure for each, the better swap is named
+- tip_badge_same_figure: two places with one figure share a badge
 - tip: a two-hander is against both hands
 - tip_vs_equipped: the worn item's name is in its quality's color, after words in the values' own
 - tip_vs_name_missing: a name or a quality the client has not got is words that are true, or a plain name
@@ -311,6 +327,7 @@ Total.
 - tip_forbidden_untouched: a forbidden tooltip, another addon's and a worn-item one are left alone
 - tip: a link the game hides is left alone
 - tip_disabled_writes_nothing: with the block off, the addon off or both on again
+- tip_visibility: General visibility decides on the hover, in a fight and out of one
 - tip: the key refills a tooltip nobody else refills, out of combat alone
 - tip: the key leaves a tooltip alone when its owner wrote on it after the game, or we have nothing to say
 - tip: the key works under another addon's lines, and on a block that came late
@@ -319,6 +336,9 @@ Total.
 - tip: standing down stops the learning of the client's words, and standing up goes on with it
 - tip: on Retail the block shows Retail's stats
 - tip_ratingbuster_line: with RatingBuster on, chat says once a session why each stat is explained twice
+- tip: turned off before the idle moment, nothing is learned until it is on again
+- tip: a setting changed in any way counts for the next hover
+- tip: the key asks nothing of a tooltip whose owner may not be read
 
 ### test_tip_lines.lua (22)
 
@@ -345,7 +365,7 @@ Total.
 - lines: an item still loading gets its text later, all of it
 - lines: a repeat hover makes no garbage of ours
 
-### test_tip_compare.lua (10)
+### test_tip_compare.lua (11)
 
 - hide_only_delta_lines: the game's changes go, and the worn item and other addons' lines stay
 - hide_recolored: changes another addon colored first go all the same
@@ -354,11 +374,24 @@ Total.
 - hide_off_untouched: the switch, the block's switch, General visibility and disable each leave them
 - hide: another addon's tooltip and a forbidden one keep theirs, a chat link's does not
 - hide: anything that is not as expected leaves every line
+- hide: the name of the second item counts as one only after a blank line
 - hide: a hidden value anywhere leaves every line and is never compared
 - hide: a tooltip filled again asks the client nothing new, until its numbers move
 - hide: the manager and its tables are only read
 
-### test_preview.lua (19)
+### test_debug_lines.lua (9)
+
+- debug_tip: why a tooltip has no block, once until it changes
+- debug_tip_loading: an item still loading, that came, or was given up
+- debug_char: who you are, once until it changes
+- debug_score: which source the figure took, once until it changes
+- debug_compare: the game's changes were found and left, and why
+- debug_init: Pawn and RatingBuster, there or not, held until logging is turned on
+- debug_compat: a caught error has one line, whichever file caught it
+- debug_off: with logging off nothing is written and nothing is built
+- debug_secret: a hidden value is named and never shown, joined or compared
+
+### test_preview.lua (21)
 
 - preview: test mode opens the settings with the preview beside them
 - preview_closes_with_settings: closing the settings ends test mode, hiding the interface does not
@@ -379,6 +412,8 @@ Total.
 - preview: the badge's figure is the scorer's, and an example says it is one
 - preview_samples_never_reach_client: no client function is given a sample, and Pawn is not asked
 - preview: your worn gear and your kept answers are untouched by it
+- preview: another player's change of specialization does not draw it again
+- preview: closed with the settings gone, it is not half faded when they come back
 
 ### test_talents.lua (2)
 
@@ -417,13 +452,14 @@ Total.
 - launcher: the menu is Enabled and Test mode (launcher-§2)
 - launcher: each entry runs the verb's own handler and reads its state
 
-### test_skinsetup.lua (5)
+### test_skinsetup.lua (6)
 
 - skin: this addon is a registered owner wearing its stored choice
 - skin: writing the skin row applies it through the owner
 - skin: the picker's preview is the test mode (skinning-§10)
 - skin: /rtm skin opens the library's picker
 - skin: Ignore settings panel defaults to on, Ignore fonts to off (skinning-§3)
+- skin picker: the first login's waits for the idle moment, and one closed or opened since is left alone
 
 ### test_perf.lua (2)
 
@@ -449,18 +485,23 @@ Total.
 - tests/_kit is the test kit that shipped with that release
 - the automated-test runner is recorded executable (100755)
 
-### test_disabled.lua (11)
+### test_disabled.lua (16)
 
-- disabled 1: the enabled addon registers something to stand down from
+- disabled 1: the enabled addon has registrations, one-way hooks and timers to stand down from
 - disabled 2-3: writing `enabled` through the seam leaves NOTHING registered
-- disabled 4: no timer is left armed
+- disabled 4: none of the addon's timers is left armed
+- disabled 4a: the idle moment coming while it is off learns nothing, offers nothing and arms nothing
 - disabled 4b: a raising stand-down step still leaves nothing registered or armed
 - disabled 5: what was running is taken down: test mode, the skin picker, the tooltip text's yes
+- disabled 5b: what the block hung on an open tooltip goes with the disable
 - disabled 6: firing every baseline event writes nothing, says nothing, shows nothing
+- disabled 6b: the hooks that cannot be taken off write nothing, say nothing and show nothing
 - disabled 7: every live verb answers, and each feature verb refuses on one line
 - disabled 7b: under the perf hold alone every feature verb refuses on the capture line and writes nothing
 - disabled 8: the launcher's clicks while disabled
+- disabled 8b: under the perf hold alone the menu's skin selector opens nothing and says why
 - disabled 9: re-enabling restores the registration set from current state
+- disabled 9b: after the second start a hover draws the block again, from what holds now
 - disabled 10: releasing ONE hold does not resurrect an addon the other holds down
 
 ### test_diagnostics.lua (5)
@@ -574,34 +615,35 @@ Total.
 | test_loadorder.lua | 6 |
 | test_schema.lua | 7 |
 | test_pages.lua | 3 |
-| test_settings.lua | 23 |
+| test_settings.lua | 27 |
 | test_testmode.lua | 5 |
 | test_locale.lua | 6 |
 | test_database.lua | 4 |
 | test_bus.lua | 4 |
 | test_slash.lua | 8 |
-| test_compat.lua | 6 |
+| test_compat.lua | 8 |
 | test_catalog.lua | 3 |
-| test_reader.lua | 34 |
-| test_context.lua | 13 |
+| test_reader.lua | 37 |
+| test_context.lua | 15 |
 | test_converter.lua | 23 |
 | test_comparer.lua | 18 |
-| test_score.lua | 16 |
-| test_answer.lua | 17 |
+| test_score.lua | 17 |
+| test_answer.lua | 18 |
 | test_use_effects.lua | 14 |
 | test_stat_lists.lua | 5 |
-| test_item_tip.lua | 37 |
+| test_item_tip.lua | 44 |
 | test_tip_lines.lua | 22 |
-| test_tip_compare.lua | 10 |
-| test_preview.lua | 19 |
+| test_tip_compare.lua | 11 |
+| test_debug_lines.lua | 9 |
+| test_preview.lua | 21 |
 | test_talents.lua | 2 |
 | test_probe.lua | 21 |
 | test_launcher.lua | 5 |
-| test_skinsetup.lua | 5 |
+| test_skinsetup.lua | 6 |
 | test_perf.lua | 2 |
 | test_surface_parity.lua | 10 |
 | test_vendor_sync.lua | 3 |
-| test_disabled.lua | 11 |
+| test_disabled.lua | 16 |
 | test_diagnostics.lua | 5 |
 | test_diagnostics_contract.lua | 8 |
 | test_eol.lua | 2 |
@@ -614,4 +656,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **432** |
+| **Total** | **470** |

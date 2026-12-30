@@ -413,7 +413,8 @@ an end marker, with the right client on its `client=` line, and Copy holds all o
 
 **PERF-1. A capture.** Client: both. Type `/rtm perf` and follow its steps, hovering a full bag, then the same bag again, and changing one piece of gear → a report
 with `itemTip`, `itemAnswer` and `gameLines`. Copy the report and the dump and hand them over. The figures to hold it
-against are in [performance.md](performance.md).
+against are in [performance.md](performance.md). While it runs, **Open skin selector** in the minimap button's menu → one line in
+chat, and no picker.
 
 - Result (Retail):
 - Result (WoW Forever):
