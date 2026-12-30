@@ -271,3 +271,17 @@ test("score: a string that is no scale says why, and Retail leaves out what it d
     assertEqual(parsed.skipped[1], "SpellPower")
     assertEqual(select(2, Score.ImportInto(before, "MAGE:63", "no")), "format")
 end)
+
+test("score_main_attribute: a Retail gem read as every main attribute is weighed once, as yours", function()
+    local all = { strength = 1, agility = 1, intellect = 1 }
+    local gem = { strength = 32, agility = 232, intellect = 32 }            -- 200 Agility and "+32 Primary Stat"
+    for _, primary in ipairs({ 2, false }) do                               -- by its specialization, and by its class
+        local Score, ctx = on("retail", { class = "HUNTER", spec = 253, primary = primary or nil })
+        local up = Score.Upgrade(item("new", gem), { item("old", { agility = 200 }) },
+            { source = "weights", weights = { [ctx.build] = all } }, ctx)
+        -- red under: 48%, the gem counted three times
+        near(up.percent, 16)
+    end
+    -- On WoW Forever each attribute does something.
+    near(weighed(all, item("new", gem), { item("old", { agility = 200 }) }).percent, 48)
+end)

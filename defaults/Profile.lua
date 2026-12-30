@@ -20,7 +20,7 @@ NS.defaults = {
         -- weights, { [Context.Get().build] = { [Score.Keys() key] = n } }. Written whole, never in place.
         upgrade = { source = "auto", weights = {} },
         -- The text after a stat on an item's own lines (modules/TipLines.lua). The decimals and the ~ are the block's settings
-        -- below; the key for full detail is not for these lines.
+        -- below; the key for full detail is too.
         lines = { enabled = true },
         -- The block under an item's text (modules/TipView.lua).
         summary = {

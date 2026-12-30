@@ -208,9 +208,22 @@ end
 -- "+32 Primary Stat" on a gem is whichever main attribute is yours. The words stand before the colon of the specialization
 -- page's string ("Primary Stat: %s"). A language whose gems say it in other words leaves the line not counted.
 local RETAIL = { "retail" }
+local COLONS = { ":", "：" }    -- glyph: data
+
+-- The words before the first colon of either width. Each is looked for whole: a set in a pattern goes by bytes, and
+-- would cut a Korean letter in two. French has an unbreakable space there.
+local function beforeColon(text)
+    local first
+    for _, colon in ipairs(COLONS) do
+        local at = text:find(colon, 1, true)
+        if at and not (first and first < at) then first = at end
+    end
+    return first and LineText.Plain((text:sub(1, first - 1):gsub(NBSP, " ")))
+end
+
 local function learnMain(key, plus)
     local heading = Compat.ForClient(RETAIL) and global("SPEC_FRAME_PRIMARY_STAT")
-    local name = heading and LineText.Plain(heading):match("^(.-)%s*[:：]")    -- glyph: data
+    local name = heading and beforeColon(LineText.Plain(heading))
     if plus and name and name ~= "" then learn(key, "SPEC_FRAME_PRIMARY_STAT", plus, 1, 1, name) end
 end
 
@@ -370,12 +383,13 @@ end
 
 -- "Stamina +4 and Armor +32": every part a stat, or nothing.
 local function several(text)
-    local parts = { LineText.Plain(text) }
+    local plainText = LineText.Plain(text)
+    local parts = { plainText }
     local joined = global("COVENANT_RENOWN_TOAST_REWARD_COMBINER")
     local word = joined and joined:match("%%%d*%$?s(.+)%%%d*%$?s")
     if word and word:find("%S") then parts = splitAll(parts, word) end
     for _, mark in ipairs(MARKS) do
-        if text:find(mark, 1, true) then parts = splitAll(parts, mark) end           -- most lines have none
+        if plainText:find(mark, 1, true) then parts = splitAll(parts, mark) end           -- most lines have none
     end
     if #parts < 2 then return nil end
     local out, amount = {}, nil

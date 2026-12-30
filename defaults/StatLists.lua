@@ -3,6 +3,7 @@ local _, NS = ...
 --
 --   StatLists.For(ctx) -> { { key, when }, ... }      yours for this build when you edited one, else the default
 --   StatLists.Default(ctx) -> the same shape          every result this client has, each once
+--   StatLists.Counts(key, ctx)                        whether an attribute does anything for this character
 --   StatLists.Yours(map, ctx) -> table or nil         what you made for this build in one of the two maps kept by build
 --   StatLists.None(map, ctx)                          what to keep there for a build that is to have nothing
 --     when   "always" | "shift" (full detail) | "never"
@@ -89,8 +90,16 @@ local CLASS_ONLY = {
 }
 local ATTRIBUTE = { strength = true, agility = true, intellect = true }
 
+local function mainOf(ctx) return MAIN[ctx.primary] or MAIN[CLASS_MAIN[ctx.class]] or "intellect" end
+
+--- Whether a stat does anything for you: on Retail an attribute that is not your main one does nothing, as the character
+--- sheet says. A gem's "Primary Stat" is read as all three, so whoever adds stats up asks here.
+function StatLists.Counts(key, ctx)
+    return ctx.formulas ~= nil or not ATTRIBUTE[key] or key == mainOf(ctx)
+end
+
 local function retail(ctx)
-    local main = MAIN[ctx.primary] or MAIN[CLASS_MAIN[ctx.class]] or "intellect"
+    local main = mainOf(ctx)
     local physical = main ~= "intellect"
     local always = { main, "stamina", "health", "crit", "haste", "mastery", "versatility", physical and "weaponDps" or nil }
     return always, function(key)

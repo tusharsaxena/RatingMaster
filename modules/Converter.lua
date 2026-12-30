@@ -122,11 +122,7 @@ local function pastFirst(run, key, first, each)
     return at(base + run.points[key]) - at(base)
 end
 
--- Retail: an attribute that is not your specialization's main one does nothing, as its character sheet says.
-local function counts(run, key)
-    local ctx = run.ctx
-    return ctx.formulas ~= nil or ctx.primary == nil or ctx.primary == ATTRIBUTES[key]
-end
+local function counts(run, key) return NS.StatLists.Counts(key, run.ctx) end
 
 local function attackPower(run, key, amount)
     if not counts(run, key) then return end

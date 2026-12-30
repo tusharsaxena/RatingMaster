@@ -20,7 +20,7 @@ local function asking(name, key, text)
 end
 
 local function linesNote(ctx)
-    H.TextRow(ctx, L["A line shows what its stat gives you in short names: HP is health, MP is mana, AP is attack power and RAP is ranged attack power. You see the stats set to Always on the Stats page, and holding Shift adds the ones set to With Shift. The key and the decimals are set under Summary > General."])
+    H.TextRow(ctx, L["A line shows what its stat gives you in short names: HP is health, MP is mana, AP is attack power and RAP is ranged attack power. You see the stats set to Always on the Stats page, and the key for full detail adds the ones that wait for it. That key and the decimals are set under Summary > General."])
 end
 
 --- The feature pages in the order the panel lists them: the page key (its rows' `page`), its name, the Defaults

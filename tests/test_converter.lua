@@ -236,3 +236,13 @@ test("convert: Retail's own rules: the main attribute alone, mastery's factor, t
     -- The Retail function answers a percentage and not a fraction: 50 Agility is 0.025 here.
     near(convert("retail", who, { agility = 10 }).dodge, 0.005)
 end)
+
+test("convert_main_unknown: without a specialization the class says which attribute counts", function()
+    local ns = character("retail", { class = "HUNTER" })
+    local ctx = ns.Context.Get()
+    ctx.primary = nil
+    local both = ns.Converter.Convert({ strength = 41, agility = 41 }, ctx).attackPower
+    local one = ns.Converter.Convert({ agility = 41 }, ctx).attackPower
+    assertTrue(one ~= nil and one.value > 0)
+    assertEqual(both.value, one.value, "red under: Strength's added to it")
+end)

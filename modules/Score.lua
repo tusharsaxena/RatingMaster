@@ -58,9 +58,9 @@ local function weighable(item, ctx)
     local out, skill = {}, NS.Context.BestSkill(item.stats, ctx, item)
     for key, amount in pairs(item.stats) do
         local row = Catalog.Get(key)
-        if row and row.group then
+        if row and row.group and NS.StatLists.Counts(key, ctx) then
             out[key] = (out[key] or 0) + amount
-        elseif row and (row.unit == "percent" or key == skill) then
+        elseif row and not row.group and (row.unit == "percent" or key == skill) then
             addInput(out, row, amount)
         end
     end

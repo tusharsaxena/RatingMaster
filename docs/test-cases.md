@@ -168,7 +168,7 @@ Total.
 - context: Retail keeps its specialization and reads no talent table
 - context: a change of gear does not walk the talents again, and any other change does
 
-### test_converter.lua (22)
+### test_converter.lua (23)
 
 - convert_spell_hit_16_is_1_6: 16 spell hit rating is 1.6%
 - convert_spell_crit_28_is_2: 28 spell crit rating is 2%, and says what it came from
@@ -192,6 +192,7 @@ Total.
 - convert: weapon skill counts for the weapon you hold, or the one you are looking at
 - convert: points in several weapon skills are worth the best one, since each has its own weapon
 - convert: Retail's own rules: the main attribute alone, mastery's factor, the health factor
+- convert_main_unknown: without a specialization the class says which attribute counts
 
 ### test_comparer.lua (18)
 
@@ -214,7 +215,7 @@ Total.
 - compare_best_needs_score: no figure, no recommendation
 - compare: a slot whose item could not be read is pending, never empty
 
-### test_score.lua (15)
+### test_score.lua (16)
 
 - score_percent: new less old, over old
 - score_zero_old_value: no percentage without something to take it of
@@ -231,6 +232,7 @@ Total.
 - score: a Pawn stat that is several weights here keeps its worth
 - score_import_plain_hit_once: a scale with a plain and a spell weight values the same points once
 - score: a string that is no scale says why, and Retail leaves out what it does not have
+- score_main_attribute: a Retail gem read as every main attribute is weighed once, as yours
 
 ### test_answer.lua (13)
 
@@ -560,9 +562,9 @@ Total.
 | test_catalog.lua | 3 |
 | test_reader.lua | 34 |
 | test_context.lua | 13 |
-| test_converter.lua | 22 |
+| test_converter.lua | 23 |
 | test_comparer.lua | 18 |
-| test_score.lua | 15 |
+| test_score.lua | 16 |
 | test_answer.lua | 13 |
 | test_stat_lists.lua | 5 |
 | test_item_tip.lua | 37 |
@@ -589,4 +591,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **411** |
+| **Total** | **413** |
