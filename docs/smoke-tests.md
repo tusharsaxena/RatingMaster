@@ -26,6 +26,7 @@ theme below.
 | First | TIP-3..5, TIP-14 | [The tooltip block](#the-tooltip-block) | The badge, Shift, two places, the names of what you wear |
 | First | TIP-6, TIP-9, TIP-12 | [The tooltip block](#the-tooltip-block) | Beside other addons, their own lines, a full bag without a hitch |
 | Then | TIP-7, TIP-10, TIP-11, TIP-13 | [The tooltip block](#the-tooltip-block) | An item still loading, enchants, items not for you, RatingBuster |
+| Then | TIP-15, TIP-16 | [The tooltip block](#the-tooltip-block) | A use effect, a second copy of what you wear |
 | Then | LINE-3, LINE-5 | [Text on item lines](#text-on-item-lines) | Shift adds the rest, the worn items, ranged-only and spell-only lines |
 | Then | GAME-2, GAME-3 | [The game's own changes](#the-games-own-changes) | Two places, the key hint |
 | Then | PANEL-1..11 | [Settings panel](#settings-panel) | The seven pages, Master controls, Reset all settings, the summary's rows, the list of stats, your own weights |
@@ -59,8 +60,8 @@ out of date, with the Rating Master shield as its icon.
 - Result (Retail):
 - Result (WoW Forever):
 
-**INSTALL-2. The first-run skin picker.** Client: both. On a profile that never ran the addon, log in → the
-skin picker opens, and the settings do not. Close it and `/reload` → it does not open again.
+**INSTALL-2. The first-run skin picker.** Client: both. On a profile that never ran the addon, log in → some
+seconds later the skin picker opens, and the settings do not. Close it and `/reload` → it does not open again.
 
 - Result (Retail):
 - Result (WoW Forever):
@@ -95,14 +96,14 @@ skin picker opens, and the settings do not. Close it and `/reload` → it does n
 - Result (Retail):
 - Result (WoW Forever):
 
-**TIP-11. A use effect.** Client: both. Hover a trinket whose **Use:** raises a stat for some seconds → soft gray text after that line
+**TIP-15. A use effect.** Client: both. Hover a trinket whose **Use:** raises a stat for some seconds → soft gray text after that line
 (`+66 RAP, ...`), and under the rows **On use, 10% of the time:** with the same amounts. Wear it and hover another trinket → **You lose
 on use** with the slot's name. On Upgrade figure untick Count use effects → the badge's figure changes, the lines stay.
 
 - Result (Retail):
 - Result (WoW Forever):
 
-**TIP-12. A second copy.** Client: both. With two of the same item, wear one and hover the one in your bag → it is compared, and
+**TIP-16. A second copy.** Client: both. With two of the same item, wear one and hover the one in your bag → it is compared, and
 does not say **You are wearing this**. Hover the worn one → nothing, or its totals with Show on items you wear. Put the other copy on
 and hover both again → the same, the other way round.
 

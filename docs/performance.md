@@ -32,7 +32,7 @@ What keeps them:
 | A hover of an item seen before | Its answer, its lines and its colors are kept; the font strings of a line are looked up once | `Answer`, `ItemTip`, `TipBlock`, `TipLines.Left` and `Right` |
 | The first answer | What you wear is read once for every item compared with it; the catalog's lists for this client are made once | `Answer`, `Catalog.List` |
 | New gear | Your talents, most of the cost of reading a character on WoW Forever, are walked again only when they may have changed | `Context` |
-| The client's strings | Learned six rows of the catalog a frame, from three seconds after the start and out of combat (LibKa0s-Stepper-1.0). A hover that comes first finishes them at once | `LineText.Step`, `ItemTip` |
+| The client's strings | Learned six rows of the catalog a frame, from the idle moment after the login and out of combat (LibKa0s-Stepper-1.0). A hover that comes first finishes them at once | `LineText.Step`, `ItemTip` |
 
 ## Offline scenarios and frame budgets
 

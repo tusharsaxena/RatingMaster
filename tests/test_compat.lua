@@ -93,3 +93,16 @@ test("compat: an item's name and quality are plain or absent, and so is a qualit
     assertEqual(why, "secret")
     assertEqual(ns.Compat.QualityColor(nil), nil)
 end)
+
+test("compat: every member is named in docs/compat-layer.md", function()
+    local file = assert(io.open("docs/compat-layer.md", "rb"))
+    local page = file:read("*a")
+    file:close()
+    local missing = {}
+    for name, member in pairs(NS.Compat) do
+        if type(member) == "function" and not page:find("%f[%w]" .. name .. "%f[%W]") then missing[#missing + 1] = name end
+    end
+    table.sort(missing)
+    -- red under: a new member without its row
+    assertEqual(table.concat(missing, " "), "")
+end)
