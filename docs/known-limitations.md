@@ -4,11 +4,19 @@ What the addon does not do, or does not know, today. What it leaves alone on pur
 
 ## Still being built
 
-- The addon adds nothing to a tooltip yet. The tooltip block comes next.
+- The block is drawn under an item's text. The item's own lines get nothing yet.
+- The block's look has only been checked against a stand-in tooltip. The widths of its columns are guesses for text of
+  size 12, scaled with yours, because the tooltip's own width may not be read.
 - Item lines, Summary, Stats, Comparison and Upgrade figure are pages with a sentence and no settings.
 - Test mode turns on and off, and shows nothing: the live preview has not been built. The first-run skin
   picker turns it on too, for the same nothing.
 - The logo is the collection's Ka0s shield, standing in until Rating Master has its own.
+
+## The block
+
+- The worn-item tooltips beside the main one, and other addons' tooltips, get no block.
+- An item that finishes loading in a fight gets its block the next time the tooltip is filled.
+- In a fight, the key for full detail does nothing to a tooltip opened from a chat link until it is opened again.
 
 ## Reading an item
 

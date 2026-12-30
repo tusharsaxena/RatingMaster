@@ -96,9 +96,13 @@ local function client(change)
     end
 end
 
+-- The tooltip's warm-up (modules/ItemTip.lua) is not the probe's.
+local function dropTimers(ns) ns.addon:CancelAllTimers() end
+
 local function boot(change)
     local ns, m = T.enableAddon{ mock = client(change) }
     m.__resetPrinted()
+    dropTimers(ns)
     return ns, m
 end
 
@@ -474,6 +478,7 @@ test("probe: turning the addon off drops an armed check", function()
     ns.Slash:OnSlash("probe combat")
     ns.SetByPath("enabled", false)
     ns.SetByPath("enabled", true)
+    dropTimers(ns)
     m.__fill(m.GameTooltip)
     m.__fire("MODIFIER_STATE_CHANGED", "LSHIFT", 1)
     m.__fire("PLAYER_REGEN_DISABLED")

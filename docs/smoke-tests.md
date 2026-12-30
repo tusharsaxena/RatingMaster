@@ -16,6 +16,7 @@ record each on its own `Result:` line.
 | INSTALL-1..2 | [Install](#install) | Load, reload, the logo, the first-run skin picker |
 | SLASH-1..3 | [Slash](#slash) | `/rtm` and `/ratingmaster`, `/rm` left to Range Master, `/rtm probe` |
 | PANEL-1..3 | [Settings panel](#settings-panel) | The seven pages, Master controls, Reset all settings |
+| TIP-1..8 | [The tooltip block](#the-tooltip-block) | The table, the badge, Shift, two places, other addons, loading, combat |
 | STATE-1..2 | [State](#state) | Off and on again, test mode and combat |
 | LAUNCH-1 | [Launcher](#launcher) | The minimap button and its menu |
 | SKIN-1 | [Skin](#skin) | The skin on the settings and the debug console |
@@ -76,6 +77,48 @@ tabs are Master controls, Window and Skin.
 
 **PANEL-3. Reset all settings.** Client: both. Set General visibility to Never, press Reset all settings and
 confirm → it reads Always again.
+
+- Result (Retail):
+- Result (WoW Forever):
+
+## The tooltip block
+
+**TIP-1. The table.** Client: both. Hover a chest or helmet in your bags that you do not wear → under the item's text: a thin line, **Rating Master**, what it is compared with, then a row per stat with **This item** and **Change** in straight columns. More is green, less is red, `0` is white. No column runs into another, at UI scale 0.65 and at 1.
+
+- Result (Retail):
+- Result (WoW Forever):
+
+**TIP-2. The numbers.** Client: both. Note Health, Mana and one critical strike chance on the character sheet, equip the item from TIP-1 and look again → each moved by what **Change** said.
+
+- Result (Retail):
+- Result (WoW Forever):
+
+**TIP-3. The badge.** Client: both. With Pawn on, hover an upgrade and a downgrade → a green **Upgrade** or red **Downgrade** badge at the right of the heading, with rounded corners and words you can read.
+
+- Result (Retail):
+- Result (WoW Forever):
+
+**TIP-4. Shift.** Client: both. Hold Shift over a bag item, then over an item link in chat, and let go → full detail appears and goes each time: more stats, where each comes from, and **Not counted** when the item has such an effect. No Lua error, in or out of combat.
+
+- Result (Retail):
+- Result (WoW Forever):
+
+**TIP-5. Two places.** Client: both. Hover a ring, a trinket, and a one-hander while you hold two → one column for each. Hover a two-hander while you hold two items → it is against both together.
+
+- Result (Retail):
+- Result (WoW Forever):
+
+**TIP-6. Beside other addons.** Client: both. With Pawn, Search Master and another tooltip addon on, hover twenty bag items quickly → one block on each, no leftover badge or number on the next tooltip, and no flicker.
+
+- Result (Retail):
+- Result (WoW Forever):
+
+**TIP-7. An item not seen before.** Client: both. Right after a restart, click an item link in chat for an item you have never seen → the block appears within a second or two by itself.
+
+- Result (Retail):
+- Result (WoW Forever):
+
+**TIP-8. A dungeon fight.** Client: both. Hover items during a boss fight → a block or none, and never a Lua error or a "blocked action" message.
 
 - Result (Retail):
 - Result (WoW Forever):

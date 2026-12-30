@@ -10,16 +10,17 @@ Every non-vendored file, in TOC load order (`RatingMaster.toc`). The folder orde
 | `core/Compat.lua` | The client questions, the secret guard and the combat read |
 | `core/CompatStats.lua` | The stat, item and tooltip reads, each safe where the client lacks the function; what is assumed about `GetItemStats` |
 | `core/CompatPawn.lua` | Pawn: whether it is ready, your scale, an item's value with enchants and gems; your talent tree and role |
-| `core/MediaSetup.lua` | `NS.Icon` and `NS.MediaFont` over LibKa0s-Media-1.0 |
+| `core/CompatTooltip.lua` | A tooltip's link, whether it refills itself, the modifier keys, digit grouping, the text size |
+| `core/MediaSetup.lua` | `NS.Icon`, `NS.MediaBackground` and `NS.MediaFont` over LibKa0s-Media-1.0 |
 | `core/Constants.lua` | Brand, fonts, logo paths, the minimap row's path |
 | `core/State.lua` | Session-only state: the debug flag and test mode |
 | `core/EnvSetup.lua` | LibKa0s-Env-1.0: the client's metadata reads |
 | `core/CoreSetup.lua` | LibKa0s-Core-1.0: the printer, the SafeRegister family, the window edge, the close button |
-| `core/SkinSetup.lua` | The skin owner: the stored choice, the picker, the `skin` verb |
+| `core/SkinSetup.lua` | The skin owner: the stored choice, the picker, the `skin` verb, the gain and loss colors |
 | `core/Bus.lua` | `NS.MSG` (strict) and the bus targets |
 | `core/WidgetsSetup.lua` | LibKa0s-Widgets-1.0: the fade the library's windows read |
 | `core/LifecycleSetup.lua` | LibKa0s-Lifecycle-1.0: the holds (`disabled`, `perf`) |
-| `core/PerfSetup.lua` | LibKa0s-Perf-1.0: `/rtm perf`; no bucket declared yet |
+| `core/PerfSetup.lua` | LibKa0s-Perf-1.0: `/rtm perf` and its two buckets |
 | `core/DebugLogSetup.lua` | LibKa0s-DebugLog-1.0: the console and `/rtm diagnostics` |
 | `core/RatingMaster.lua` | The AceAddon: `OnInitialize`, `OnEnable`, the stand-down and stand-up, test mode, `NS.MayShow` |
 | `core/Database.lua` | AceDB and the migration runner (`SCHEMA_VERSION` 1) |
@@ -29,6 +30,7 @@ Every non-vendored file, in TOC load order (`RatingMaster.toc`). The folder orde
 | `defaults/Formulas_Forever.lua` | The conversions Blizzard's Forever character sheet does itself, with their source |
 | `defaults/Talents_Forever.lua` | The Forever talents and racial traits that raise a stat or turn one into another, a source per row |
 | `defaults/Proficiency.lua` | Which class can ever use which armor and weapon, per client, with its source |
+| `defaults/StatLists.lua` | Which results each class and build sees, in what order and when; your edited list in its place |
 | `modules/LineText.lua` | What a tooltip line says, told by the client's own strings |
 | `modules/Reader.lua` | An item link in, its stats and what was not counted out |
 | `modules/Context.lua` | Your character's values as last read in plain numbers, and the signature that says when they changed |
@@ -36,6 +38,10 @@ Every non-vendored file, in TOC load order (`RatingMaster.toc`). The folder orde
 | `modules/Comparer.lua` | An item against what you wear in its slot: the swaps it allows and what each changes |
 | `modules/Score.lua` | The upgrade figure, from Pawn or your own weights, and the reading of a Pawn scale string |
 | `modules/Answer.lua` | A link through the whole pipeline, kept until your gear, talents, level, weights or its source change |
+| `modules/TipText.lua` | The numbers and words the tooltip is written in |
+| `modules/TipView.lua` | An answer made into the block's lines: three layouts, two columns, full detail, what was not counted |
+| `modules/TipBlock.lua` | Draws those lines on a tooltip, with the hung column, badge and bars |
+| `modules/ItemTip.lua` | The item tooltip hook: when the block is drawn, the key, an item still loading |
 | `modules/Diagnostics.lua` | This addon's sections of the diagnostics report |
 | `modules/Probe.lua` | `/rtm probe`, `probe combat`, `probe shift`: arming, cleaning values, saving |
 | `modules/ProbeSections.lua` | What the probe reads: talents, functions, sheet, items, comparison, strings |
@@ -57,4 +63,5 @@ Every non-vendored file, in TOC load order (`RatingMaster.toc`). The folder orde
 | Specialization, mastery's factor, the health modifier | yes | no | the same: read when there is no formula table |
 | Bows, guns and wands in the main hand; Titan's Grip | yes | no | the same: `modules/Comparer.lua` asks for the formula table |
 | Which armor and weapons a class can use | its own table | its own table | `NS.Proficiency`, by `Compat.ClientKey()` |
+| The default stat lists | by specialization's main attribute | by talent tree | `defaults/StatLists.lua` asks for the formula table |
 | Everything else | yes | yes | nowhere |

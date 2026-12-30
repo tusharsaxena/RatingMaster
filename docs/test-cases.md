@@ -210,6 +210,43 @@ Total.
 - answer: closing Pawn's window lets go of figures its scales may have changed
 - answer: turned off, it holds on to nothing; and it never grows without end
 
+### test_stat_lists.lua (5)
+
+- lists_at_most_eight_always: every class and build, on both clients
+- lists: a list names every result the client has, once, and nothing else
+- lists: a build sees what it is played for and nothing it cannot use
+- lists: Retail follows the main attribute, and the class before a specialization is chosen
+- lists: your own order and choice are used, with what it does not name added after it
+
+### test_item_tip.lua (26)
+
+- tip_table_rows: each stat has its total and its change, in your list's order
+- tip: the figures shown, the heading, the badge and unchanged stats follow the settings
+- tip: the badge says the figure, and stays when the heading is off
+- tip: an empty slot, an item you wear and an item of no use
+- tip_bars_scaled_per_stat: a bar is a share of its own stat, left for less and right for more
+- tip: a layout with fewer parts leaves none of the last one's on show
+- tip_gain_lose: what you gain and what you lose are sentences
+- tip_two_columns_any_layout: two rings are always one table of two changes
+- tip: with a figure for each, the better swap is named
+- tip: a two-hander is against both hands
+- tip_shift_adds: the key brings the rest of your list, where each figure comes from and what was not counted
+- tip: full detail says what your talents or your race had a hand in
+- tip: what is not counted is listed in full detail, and can be switched off
+- tip_estimate_footnote_only_when_shown: the mark and its footnote come together
+- tip_item_not_loaded: no block, then one of its own accord once the item is there
+- tip: an item that never loads is given up, and a tooltip that moved on is left alone
+- tip_gear_change_drops_cache: the next fill is against what you wear now
+- tip: your list edited, or the skin changed, shows on the next fill
+- tip: the same fill twice writes one block, and a repeat hover makes no garbage of ours
+- tip_reentry_guard: a tooltip filled while the answer is worked out gets nothing and breaks nothing
+- tip_forbidden_untouched: a forbidden tooltip, another addon's and a worn-item one are left alone
+- tip: a link the game hides is left alone
+- tip_disabled_writes_nothing: with the block off, the addon off or both on again
+- tip: the key refills a tooltip nobody else refills, out of combat alone
+- tip: the client's words are made ready before the first hover
+- tip: on Retail the block shows Retail's stats
+
 ### test_talents.lua (2)
 
 - talents: every row has its two links, its ranks and one thing it does
@@ -258,7 +295,7 @@ Total.
 ### test_perf.lua (2)
 
 - perf: the perf window's title is the short brand
-- perf: no bucket is declared before a hot path exists to bracket
+- perf: itemTip and itemAnswer are reached by a hover while a capture is on, and by none while it is off
 
 ### test_surface_parity.lua (10)
 
@@ -414,6 +451,8 @@ Total.
 | test_comparer.lua | 18 |
 | test_score.lua | 13 |
 | test_answer.lua | 12 |
+| test_stat_lists.lua | 5 |
+| test_item_tip.lua | 26 |
 | test_talents.lua | 2 |
 | test_probe.lua | 21 |
 | test_launcher.lua | 5 |
@@ -434,4 +473,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **280** |
+| **Total** | **311** |

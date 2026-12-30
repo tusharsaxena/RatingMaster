@@ -23,6 +23,8 @@ The sections, in order:
   one line saying the runtime state was released and nothing else read.
 - **integrations**: the client and the launcher (registered, shown).
 - **figure**: where the upgrade figure is told to come from, your build and how many weights it has, and Pawn (loaded, ready).
+- **tooltip**: whether the item tooltip hook is on, how many blocks it has drawn since the login, and the block's layout,
+  figures and key.
 - **skin**: the skin engine's version and the stored and applied choice.
 - **rejected**: any event the client refused to register.
 

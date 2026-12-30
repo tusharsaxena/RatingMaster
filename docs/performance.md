@@ -4,8 +4,12 @@ The harness is LibKa0s-Perf-1.0 (`core/PerfSetup.lua`), with captures in `Rating
 
 ## Buckets
 
-None yet. Nothing in the scaffold runs on a hot path, and an empty bucket would measure nothing. The tooltip
-work declares the first ones, each bracketed in the gated shape (performance-§2):
+| Bucket | What it times |
+|---|---|
+| `itemTip` | One fill of an item tooltip, block and all. The library's guard brackets it |
+| `itemAnswer` | `NS.Answer.For` inside it: reading, converting and comparing the item, and Pawn's value |
+
+A bucket is bracketed in the gated shape (performance-§2):
 
 ```lua
 local t0 = Perf.on and debugprofilestop()
@@ -17,7 +21,9 @@ if t0 then Perf.Note("bucketName", debugprofilestop() - t0) end
 
 ## The budgets this addon is built to
 
-First-time work on an item under 2 ms; a repeat hover under 0.1 ms with no garbage. Nothing measures them yet.
+First-time work on an item under 2 ms; a repeat hover under 0.1 ms with no garbage. `tests/test_item_tip.lua`
+holds the block to no garbage of its own on a repeat; the times are not measured yet. LibKa0s's separator makes 144 bytes
+each time it is drawn.
 
 ## Offline scenarios and frame budgets
 

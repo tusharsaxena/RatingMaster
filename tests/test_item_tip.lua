@@ -1,0 +1,461 @@
+-- tests/test_item_tip.lua — the block in the item tooltip, end to end: modules/ItemTip.lua, TipBlock.lua, TipView.lua and
+-- TipText.lua on the tooltip double (tests/mock_tooltip.lua). What it looks like in the game is for the smoke tests.
+local T = _G.RTM_TEST
+local test, assertEqual, assertTrue = T.test, T.assertEqual, T.assertTrue
+local character = dofile("tests/character.lua")
+local Tip = dofile("tests/mock_tooltip.lua")
+
+local INT, STA, SHIT, SCRIT = "ITEM_MOD_INTELLECT_SHORT", "ITEM_MOD_STAMINA_SHORT", "ITEM_MOD_HIT_SPELL_RATING_SHORT",
+    "ITEM_MOD_CRIT_SPELL_RATING_SHORT"
+
+local function stockOf()
+    return {
+        new = { { [INT] = 13, [STA] = 5, [SHIT] = 16 } }, old = { { [INT] = 10, [STA] = 5, [SCRIT] = 14 } },
+        ring = { { [INT] = 10 }, "INVTYPE_FINGER" }, ringA = { { [INT] = 4 }, "INVTYPE_FINGER" },
+        ringB = { { [STA] = 9 }, "INVTYPE_FINGER" },
+        staff = { { [INT] = 30 }, "INVTYPE_2HWEAPON", 2, 10 }, blade = { { [INT] = 5 }, "INVTYPE_WEAPONMAINHAND", 2, 15 },
+        orb = { { [INT] = 6 }, "INVTYPE_HOLDABLE", 4, 0 }, bag = { {}, "INVTYPE_BAG", 1, 0 },
+    }
+end
+
+-- A game with these items and a tooltip: { ns, m, tips, tip, stock, who }.
+local function open(who, client)
+    who = who or { links = { [5] = "old" } }
+    local g = { stock = stockOf(), who = who, asked = 0, keys = {} }
+    who.change = function(m)
+        g.tips = Tip.install(m)
+        m.C_Item.GetItemInfo = function(link)
+            local have = g.stock[link]
+            if not have or have.unloaded then return nil end
+            return link, link, 3, 60, 60, "", "", 1, have[2] or "INVTYPE_CHEST", 1, 1, have[3] or 4, have[4] or 1, 1, 0, nil
+        end
+        m.C_Item.GetItemStats = function(link)
+            g.asked = g.asked + 1
+            if g.onStats then g.onStats() end
+            return g.stock[link] and g.stock[link][1]
+        end
+        m.IsShiftKeyDown = function() return g.keys.shift == true end
+        m.IsControlKeyDown = function() return g.keys.ctrl == true end
+        m.IsAltKeyDown = function() return g.keys.alt == true end
+    end
+    g.ns, g.m = character(client or "forever", who)
+    g.tip = g.tips.tooltip("GameTooltip")
+    g.cfg = g.ns.db.profile.summary
+    return g
+end
+
+local function bare(text) return (text:gsub("|T.-|t", ""):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")) end
+
+-- What hangs on line `at`, added to `out`: the middle column's text, the label's, the bar's length.
+local function hungAt(g, tip, at, out)
+    for _, r in ipairs(g.tips.hung(tip)) do
+        local here = r.to.line == at
+        if here and r.kind == "string" then
+            if r.point == "LEFT" then out.label = r.text elseif r.x ~= 0 then out.mid = r.text end
+        elseif here and r.h == 9 then
+            out.bar = (r.point == "LEFT" and 1 or -1) * r.w
+        end
+    end
+    return out
+end
+
+-- The line whose left side is `left`: { left, right, mid, bar, label, at }, or nil.
+local function row(g, left, tip)
+    tip = tip or g.tip
+    for at, line in ipairs(tip.lines) do
+        if bare(line.left) == left then
+            return hungAt(g, tip, at, { left = left, right = line.right and bare(line.right), color = line.rightColor, at = at })
+        end
+    end
+end
+
+local function all(g, tip)
+    local out = {}
+    for i, text in ipairs(g.tips.texts(tip or g.tip)) do out[i] = bare(text) end
+    return table.concat(out, "\n")
+end
+local function has(g, text, tip) return all(g, tip):find(text, 1, true) ~= nil end
+
+-- ── The table ─────────────────────────────────────────────────────────────────────────────────
+
+test("tip_table_rows: each stat has its total and its change, in your list's order", function()
+    local g = open()
+    g.tips.show(g.tip, "new")
+    assertTrue(has(g, "Rating Master"), all(g))
+    assertTrue(has(g, "Against your worn chest"), all(g))
+    assertEqual(row(g, "Stat").mid, "This item")
+    assertEqual(row(g, "Stat").right, "Change")
+    local mana, hit, crit = row(g, "Mana"), row(g, "Spell hit"), row(g, "Spell crit")
+    assertEqual(mana.mid, "195")
+    assertEqual(mana.right, "+45")
+    assertEqual(hit.mid, "1.60%")
+    assertEqual(hit.right, "+1.60%")
+    assertTrue(crit.right:find("^%-") ~= nil, crit.right)
+    assertTrue(mana.at < hit.at and hit.at < crit.at, all(g))
+    assertEqual(row(g, "Health").right, "0", "no change is a plain zero")
+    assertTrue(mana.color[2] > mana.color[1] and crit.color[1] > crit.color[2], "green for more, red for less")
+    assertTrue(not has(g, "Attack power"), "a mage is not told")
+end)
+
+test("tip: the figures shown, the heading, the badge and unchanged stats follow the settings", function()
+    local g = open()
+    g.cfg.show = "change"
+    g.tips.show(g.tip, "new")
+    assertEqual(row(g, "Mana").mid, nil)
+    assertEqual(row(g, "Mana").right, "+45")
+    g.cfg.show = "total"
+    g.tips.show(g.tip, "new")
+    assertEqual(row(g, "Mana").right, "195")
+    g.cfg.hideUnchanged, g.cfg.heading, g.cfg.decimals = true, false, 1
+    g.cfg.show = "both"
+    g.tips.show(g.tip, "new")
+    assertEqual(row(g, "Health"), nil)
+    assertTrue(not has(g, "Rating Master"), all(g))
+    assertEqual(row(g, "Spell hit").right, "+1.6%")
+end)
+
+test("tip: the badge says the figure, and stays when the heading is off", function()
+    local g = open()
+    g.ns.db.profile.upgrade.weights = { [g.ns.Context.Get().build] = { intellect = 1 } }
+    local function badge()
+        for _, r in ipairs(g.tips.hung(g.tip)) do if r.kind == "string" and r.justify == "CENTER" then return r end end
+    end
+    g.tips.show(g.tip, "new")
+    assertEqual(badge().text, "Upgrade 30.0%")
+    assertEqual(badge().to.line, row(g, "Rating Master").at)
+    g.cfg.heading = false
+    g.tips.show(g.tip, "new")
+    assertEqual(badge().to.line, row(g, "Against your worn chest").at)
+    g.cfg.badge = false
+    g.tips.show(g.tip, "new")
+    g.m.__fireTimers()                   -- the library hides what was not hung again in the next frame
+    assertEqual(badge(), nil)
+end)
+
+test("tip: an empty slot, an item you wear and an item of no use", function()
+    local g = open()
+    g.who.links[5] = nil
+    g.m.__fire("PLAYER_EQUIPMENT_CHANGED")
+    g.tips.show(g.tip, "new")
+    assertTrue(has(g, "You wear nothing in that slot"), all(g))
+    assertEqual(row(g, "Mana").right, "+195")
+    g.who.links[5] = "old"
+    g.m.__fire("PLAYER_EQUIPMENT_CHANGED")
+    g.tips.show(g.tip, "old")
+    assertEqual(#g.tip.lines, 1, "nothing on an item you wear")
+    g.cfg.worn = true
+    g.tips.show(g.tip, "old")
+    assertTrue(has(g, "You are wearing this"), all(g))
+    assertEqual(row(g, "Mana").right, "150")
+    g.tips.show(g.tip, "bag")
+    assertEqual(#g.tip.lines, 1)
+end)
+
+-- ── The other layouts ─────────────────────────────────────────────────────────────────────────
+
+test("tip_bars_scaled_per_stat: a bar is a share of its own stat, left for less and right for more", function()
+    local g = open()
+    g.cfg.layout = "bars"
+    g.tips.show(g.tip, "new")
+    assertEqual(row(g, "Spell hit").bar, 60, "a stat won whole fills its half")
+    assertEqual(row(g, "Mana").bar, math.floor(45 / 195 * 60 + 0.5), "45 of 195, however many more points than 1.6%")
+    assertTrue(row(g, "Spell crit").bar < 0)
+    assertEqual(row(g, "Health").bar, nil, "no change, no bar")
+    assertEqual(row(g, "Mana").right, "+45")
+    assertEqual(row(g, "Stat"), nil)
+end)
+
+test("tip: a layout with fewer parts leaves none of the last one's on show", function()
+    local g = open()
+    g.tips.show(g.tip, "new")
+    g.cfg.layout = "bars"
+    g.tips.show(g.tip, "new")
+    for _, r in ipairs(g.tips.hung(g.tip)) do
+        assertTrue(r.kind == "texture" or r.justify == "CENTER", "left over: " .. tostring(r.text))
+    end
+end)
+
+test("tip_gain_lose: what you gain and what you lose are sentences", function()
+    local g = open()
+    g.cfg.layout = "gain"
+    g.tips.show(g.tip, "new")
+    local gain, lose
+    for _, r in ipairs(g.tips.hung(g.tip)) do
+        if r.text == "Gain" then gain = r.to.line elseif r.text == "Lose" then lose = r.to.line end
+    end
+    assertTrue(gain and lose and gain < lose, all(g))
+    assertTrue(has(g, "+45 mana"), all(g))
+    assertTrue(has(g, "+1.60% spell hit"), all(g))
+    assertTrue(bare(g.tip.lines[lose].left):find("spell crit", 1, true) ~= nil, all(g))
+    assertTrue(not has(g, "health"), "a stat that stays is not in it")
+    g.stock.same = { g.stock.old[1] }
+    g.tips.show(g.tip, "same")
+    assertTrue(has(g, "Nothing changes"), all(g))
+end)
+
+test("tip_two_columns_any_layout: two rings are always one table of two changes", function()
+    for _, layout in ipairs({ "table", "bars", "gain" }) do
+        local g = open({ links = { [11] = "ringA", [12] = "ringB" } })
+        g.cfg.layout = layout
+        g.tips.show(g.tip, "ring")
+        local head = row(g, "Change against")
+        assertEqual(head.mid, "Ring 1")
+        assertEqual(head.right, "Ring 2")
+        assertEqual(row(g, "Mana").mid, "+90")
+        assertEqual(row(g, "Mana").right, "+150")
+        assertTrue(has(g, "Against both of your rings"), all(g))
+    end
+end)
+
+test("tip: with a figure for each, the better swap is named", function()
+    local g = open({ links = { [11] = "ringA", [12] = "ringB" } })
+    g.ns.db.profile.upgrade.weights = { [g.ns.Context.Get().build] = { intellect = 1, stamina = 0.1 } }
+    g.tips.show(g.tip, "ring")
+    assertTrue(has(g, "Best swap: your second ring"), all(g))
+end)
+
+test("tip: a two-hander is against both hands", function()
+    local g = open({ links = { [16] = "blade", [17] = "orb" }, weapons = { staff = 10, blade = 15 } })
+    g.tips.show(g.tip, "staff")
+    assertTrue(has(g, "Against main hand and off hand together"), all(g))
+end)
+
+-- ── Full detail ───────────────────────────────────────────────────────────────────────────────
+
+test("tip_shift_adds: the key brings the rest of your list, where each figure comes from and what was not counted", function()
+    local g = open({ links = { [5] = "old" }, talents = {} })
+    g.tips.show(g.tip, "new")
+    assertEqual(row(g, "Intellect"), nil)
+    g.keys.shift = true
+    g.tips.show(g.tip, "new")
+    assertTrue(has(g, "Against your worn chest, full detail"), all(g))
+    assertEqual(row(g, "Intellect").right, "+3")
+    assertTrue(has(g, "\n    13 Intellect\n"), all(g))
+    assertTrue(has(g, "16 rating, 10 for each 1%"), all(g))
+    g.cfg.detail = "ctrl"
+    g.tips.show(g.tip, "new")
+    assertEqual(row(g, "Intellect"), nil, "another key now")
+    g.keys.shift, g.cfg.detail = false, "always"
+    g.tips.show(g.tip, "new")
+    assertEqual(row(g, "Intellect").right, "+3")
+    assertTrue(row(g, "Stat") ~= nil, "someone who always sees it needs the column names")
+end)
+
+test("tip: full detail says what your talents or your race had a hand in", function()
+    local g = open({ links = { [5] = "old" }, talents = { [11232] = 5 }, race = "Tauren" })
+    g.keys.shift = true
+    g.tips.show(g.tip, "new")
+    assertTrue(has(g, "13 Intellect, with your talents"), all(g))
+    assertTrue(has(g, "5 Stamina, with your race's trait"), all(g))
+end)
+
+test("tip: what is not counted is listed in full detail, and can be switched off", function()
+    local g = open()
+    local real = g.ns.Answer.For
+    g.ns.Answer.For = function(link)
+        local answer = real(link)
+        if answer then
+            answer.item.uncounted = { { kind = "use", text = "Use: Heals you for 100." }, { kind = "set", text = "Set: a" },
+                                      { kind = "set", text = "Set: b" } }
+            answer.item.set = { id = 1, name = "Vestments", worn = 1, total = 3 }
+            answer.comparison.columns[1].broken = { { text = "Set: +10 armor", sure = true } }
+        end
+        return answer
+    end
+    g.tips.show(g.tip, "new")
+    assertTrue(not has(g, "Not counted"), all(g))
+    g.keys.shift = true
+    g.tips.show(g.tip, "new")
+    assertTrue(has(g, "Not counted"), all(g))
+    assertTrue(has(g, "Use: Heals you for 100."), all(g))
+    assertTrue(has(g, "You would lose: Set: +10 armor"), all(g))
+    assertEqual(select(2, all(g):gsub("Set bonus: you wear 1 of 3 pieces", "")), 1)
+    g.cfg.uncounted = false
+    g.tips.show(g.tip, "new")
+    assertTrue(not has(g, "Not counted"), all(g))
+end)
+
+test("tip_estimate_footnote_only_when_shown: the mark and its footnote come together", function()
+    local g = open()
+    local rows = g.ns.Answer.For("new").comparison.columns[1].rows
+    for _, one in pairs(rows) do one.estimate = nil end
+    g.tips.show(g.tip, "new")
+    assertTrue(not has(g, "~"), all(g))
+    rows.armor = { total = 5, change = 5, estimate = true }
+    g.keys.alt, g.cfg.detail = false, "alt"
+    g.tips.show(g.tip, "new")
+    assertTrue(not has(g, "~"), "red under: a footnote for a figure that is not on show\n" .. all(g))
+    g.keys.alt = true
+    g.tips.show(g.tip, "new")
+    assertTrue(has(g, "~+5") and has(g, "~ worked out from a published formula"), all(g))
+    g.cfg.estimates = false
+    g.tips.show(g.tip, "new")
+    assertTrue(not has(g, "~"), all(g))
+end)
+
+-- ── When it is drawn ──────────────────────────────────────────────────────────────────────────
+
+test("tip_item_not_loaded: no block, then one of its own accord once the item is there", function()
+    local g = open()
+    g.stock.new.unloaded = true
+    g.tips.show(g.tip, "new")
+    assertEqual(#g.tip.lines, 1)
+    g.m.__fireTimers()
+    assertEqual(#g.tip.lines, 1)
+    g.stock.new.unloaded = nil
+    local shows = g.tip.shows
+    g.m.__fireTimers()
+    assertTrue(has(g, "+45"), all(g))
+    assertEqual(g.tip.shows, shows + 1, "the tooltip makes room for the new lines")
+    g.m.__fireTimers()
+    assertEqual(select(2, all(g):gsub("Rating Master", "")), 1)
+end)
+
+test("tip: an item that never loads is given up, and a tooltip that moved on is left alone", function()
+    local g = open()
+    g.stock.new.unloaded = true
+    g.tips.show(g.tip, "new")
+    for _ = 1, 30 do g.m.__fireTimers() end
+    assertEqual(#g.m.__timers(), 0)
+    g.tips.show(g.tip, "ring")
+    local lines = #g.tip.lines
+    g.stock.new.unloaded = nil
+    for _ = 1, 3 do g.m.__fireTimers() end
+    assertEqual(#g.tip.lines, lines)
+end)
+
+test("tip_gear_change_drops_cache: the next fill is against what you wear now", function()
+    local g = open()
+    g.tips.show(g.tip, "new")
+    assertEqual(row(g, "Mana").right, "+45")
+    g.who.links[5] = "ring"
+    g.stock.ring[2] = "INVTYPE_CHEST"
+    g.m.__fire("PLAYER_EQUIPMENT_CHANGED")
+    g.stock.ring[1][INT] = 12
+    g.tips.show(g.tip, "new")
+    assertEqual(row(g, "Mana").right, "+15")
+end)
+
+test("tip: your list edited, or the skin changed, shows on the next fill", function()
+    local g = open()
+    g.tips.show(g.tip, "new")
+    local build = g.ns.Context.Get().build
+    g.ns.db.profile.stats.lists = { [build] = { { key = "intellect", when = "always" }, { key = "mana", when = "never" } } }
+    g.tips.show(g.tip, "new")
+    assertEqual(row(g, "Intellect").right, "+3")
+    assertEqual(row(g, "Mana"), nil)
+end)
+
+test("tip: the same fill twice writes one block, and a repeat hover makes no garbage of ours", function()
+    local g = open()
+    g.tips.show(g.tip, "new")
+    local lines = #g.tip.lines
+    g.tips.repost(g.tip, "new")
+    assertEqual(#g.tip.lines, lines)
+    for _ = 1, 3 do g.tips.show(g.tip, "new") end
+    local data = { type = 0, hyperlink = "new" }
+    -- The double's own lines are garbage, so what is measured is the tooltip with its writing taken out.
+    g.tip.AddLine, g.tip.AddDoubleLine = function() end, function() end
+    g.m.C_Timer.After = function() end              -- the double queues every call; the library arms one a frame
+    g.m.LibStub("LibKa0s-Core-1.0").PixelSize = function() return 1 end      -- the library's own 144 bytes a separator
+    local wiped = {}
+    g.tip.ClearLines = function(self) self.lines = wiped self:__fire("OnTooltipCleared") end
+    local function hover() g.tip:ClearLines() g.tips.repost(g.tip, "new", data) end
+    for _ = 1, 5 do hover() end
+    collectgarbage("collect") collectgarbage("stop")
+    local before = collectgarbage("count")
+    for _ = 1, 500 do hover() end
+    local grown = collectgarbage("count") - before
+    collectgarbage("restart")
+    assertTrue(grown < 1, ("%.1f KB in 500 hovers"):format(grown))
+end)
+
+test("tip_reentry_guard: a tooltip filled while the answer is worked out gets nothing and breaks nothing", function()
+    local g = open()
+    local inner = 0
+    g.onStats = function()
+        inner = inner + 1
+        if inner < 5 then g.tips.repost(g.tip, "ring") end
+    end
+    g.tips.show(g.tip, "new")
+    assertTrue(inner > 0 and inner < 5, "it was asked " .. inner .. " times")
+    assertEqual(select(2, all(g):gsub("Rating Master", "")), 1)
+    assertEqual(row(g, "Mana").right, "+45")
+end)
+
+test("tip_forbidden_untouched: a forbidden tooltip, another addon's and a worn-item one are left alone", function()
+    local g = open()
+    g.tip.forbidden = true
+    g.tips.show(g.tip, "new")
+    assertEqual(#g.tip.lines, 1)
+    for _, name in ipairs({ "ShoppingTooltip1", "SomeAddonsTooltip" }) do
+        local other = g.tips.tooltip(name)
+        g.tips.show(other, "new")
+        assertEqual(#other.lines, 1, name)
+    end
+    local chat = g.tips.tooltip("ItemRefTooltip")
+    g.tips.show(chat, "new")
+    assertTrue(has(g, "Rating Master", chat), all(g, chat))
+end)
+
+test("tip: a link the game hides is left alone", function()
+    local g = open()
+    local restore = T.installSecretValue(g.m)
+    g.tips.show(g.tip, "new", { type = 0, hyperlink = T.secret("new") })
+    assertEqual(#g.tip.lines, 1)
+    g.tips.show(g.tip, "new", { type = 0, guid = T.secret("Item-1"), hyperlink = "new" })
+    restore()
+    assertEqual(#g.tip.lines, 1)
+end)
+
+test("tip_disabled_writes_nothing: with the block off, the addon off or both on again", function()
+    local g = open()
+    g.cfg.enabled = false
+    g.tips.show(g.tip, "new")
+    assertEqual(#g.tip.lines, 1)
+    g.cfg.enabled = true
+    g.ns.SetByPath("enabled", false)
+    g.tips.show(g.tip, "new")
+    assertEqual(#g.tip.lines, 1)
+    assertEqual((g.ns.ItemTip.Counters()), false)
+    g.ns.SetByPath("enabled", true)
+    g.tips.show(g.tip, "new")
+    assertEqual(select(2, all(g):gsub("Rating Master", "")), 1, "red under: hooked twice after a second start")
+end)
+
+-- ── The key ───────────────────────────────────────────────────────────────────────────────────
+
+test("tip: the key refills a tooltip nobody else refills, out of combat alone", function()
+    local g = open()
+    g.tips.show(g.tip, "new")
+    local function press(key, down) g.keys.shift = down == 1 g.m.__fire("MODIFIER_STATE_CHANGED", key, down) end
+    press("LSHIFT", 1)
+    assertEqual(g.tip.refreshes, 1)
+    assertTrue(has(g, "full detail"), all(g))
+    press("LSHIFT", 0)
+    assertTrue(not has(g, "full detail"), all(g))
+    press("LCTRL", 1)
+    assertEqual(g.tip.refreshes, 2, "another key")
+    g.who.fighting = true
+    press("LSHIFT", 1)
+    assertEqual(g.tip.refreshes, 2)
+    g.who.fighting = false
+    g.tip.owner = { UpdateTooltip = function() end }
+    press("RSHIFT", 1)
+    assertEqual(g.tip.refreshes, 2, "a bag's button does it by itself")
+end)
+
+test("tip: the client's words are made ready before the first hover", function()
+    local g = open()
+    local calls = 0
+    g.ns.LineText.Refresh = function() calls = calls + 1 return calls < 2 end
+    for _ = 1, 6 do g.m.__fireTimers() end
+    assertEqual(calls, 2, "again while a word is awaited, and then no more")
+end)
+
+test("tip: on Retail the block shows Retail's stats", function()
+    local g = open({ class = "MAGE", primary = 4, spec = 63, links = { [5] = "old" } }, "retail")
+    g.tips.show(g.tip, "new")
+    assertEqual(row(g, "Intellect").right, "+3")
+    assertEqual(row(g, "Spell hit"), nil)
+end)

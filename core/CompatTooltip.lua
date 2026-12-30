@@ -1,0 +1,76 @@
+local _, NS = ...
+-- core/CompatTooltip.lua — what the block needs from the game's tooltips (compat): the item a tooltip shows, whether
+-- it fills itself again, the modifier keys, and how the client writes a large number.
+--
+--   Compat.TooltipLink(data)        the full link of the item a tooltip was filled with, or nil when it may not be read
+--   Compat.ShownLink(tip)           the same, asked of the tooltip itself: nil while it is hidden
+--   Compat.RefillsItself(tip)       whether the client fills this tooltip again by itself, about five times a second
+--   Compat.RefreshTooltip(tip)      has the client fill it again; whether it could be asked
+--   Compat.ModifierDown(key)        "shift" | "ctrl" | "alt"
+--   Compat.GroupDigits(n)           a whole number in the client's own grouping ("12,345")
+--   Compat.TooltipTextSize()        the size of the client's tooltip text; 12 when it cannot be told
+--
+-- Nothing here reads a tooltip's text or its size on the screen: either can be secret. These run on every hover, so
+-- none goes through Compat.Read, whose packed answer is garbage.
+
+local Compat = NS.Compat
+
+local function plainString(v)
+    if Compat.IsSecret(v) or type(v) ~= "string" then return nil end
+    return v
+end
+
+-- The way the tooltip itself finds its link (TooltipUtil.GetDisplayedItem): an item you hold by its guid, which gives
+-- its suffix and enchant, any other by the link it was opened with.
+function Compat.TooltipLink(data)
+    if Compat.IsSecret(data) or type(data) ~= "table" then return nil end
+    if Compat.IsSecret(data.guid) then return nil end
+    local guid, ask = plainString(data.guid), C_Item and C_Item.GetItemLinkByGUID
+    if guid and ask then
+        local ok, link = pcall(ask, guid)
+        link = ok and plainString(link)
+        if link then return link end
+    end
+    return plainString(data.hyperlink)
+end
+
+function Compat.ShownLink(tip)
+    if tip:IsShown() ~= true or type(tip.GetItem) ~= "function" then return nil end
+    local ok, _, link = pcall(tip.GetItem, tip)
+    return ok and plainString(link) or nil
+end
+
+-- GameTooltip_OnUpdate asks the owner's UpdateTooltip, and a bag's or the character sheet's button has one.
+function Compat.RefillsItself(tip)
+    local ok, owner = pcall(tip.GetOwner, tip)
+    return ok and type(owner) == "table" and type(owner.UpdateTooltip) == "function"
+end
+
+-- Blizzard's code run from ours, so it is asked for out of combat alone (docs/ARCHITECTURE.md, Taint Notes).
+function Compat.RefreshTooltip(tip)
+    if type(tip.RefreshData) ~= "function" then return false end
+    return (pcall(tip.RefreshData, tip))
+end
+
+function Compat.ModifierDown(key)
+    local down
+    if key == "shift" then down = IsShiftKeyDown and IsShiftKeyDown()
+    elseif key == "ctrl" then down = IsControlKeyDown and IsControlKeyDown()
+    elseif key == "alt" then down = IsAltKeyDown and IsAltKeyDown() end
+    return not Compat.IsSecret(down) and down == true
+end
+
+function Compat.GroupDigits(n)
+    local text = ("%d"):format(n)
+    if n < 1000 or not BreakUpLargeNumbers then return text end
+    local ok, grouped = pcall(BreakUpLargeNumbers, n)
+    return ok and plainString(grouped) or text
+end
+
+function Compat.TooltipTextSize()
+    local font = GameTooltipText
+    if type(font) ~= "table" or type(font.GetFont) ~= "function" then return 12 end
+    local _, size = font:GetFont()
+    if Compat.IsSecret(size) or type(size) ~= "number" or size <= 0 then return 12 end
+    return size
+end

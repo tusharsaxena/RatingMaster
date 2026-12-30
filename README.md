@@ -5,21 +5,27 @@
 <br>
 [![License](https://img.shields.io/badge/License-MIT-orange)](LICENSE)
 [![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)](https://github.com/tusharsaxena/WowAddonStandards)
-[![Tests](https://img.shields.io/badge/Tests-280%2F280_passing-green)](docs/testing.md)
+[![Tests](https://img.shields.io/badge/Tests-311%2F311_passing-green)](docs/testing.md)
 
-An item says +13 Intellect. Rating Master is being built to tell you what that means for the character
+An item says +13 Intellect. Rating Master tells you what that means for the character
 you're playing, right in the item's tooltip, and what you'd gain or lose by wearing it.
 
-It isn't there yet. Version 0.1.0 is in development, and what you can install today is the groundwork:
-settings, commands and the minimap button. Your tooltips look the same as before.
+Version 0.1.0 is still in development. The comparison under an item's text is in. Notes on the item's own lines, and
+settings for all of it, come next.
 
 Supports Retail and WoW Forever.
 
 ## Screenshots
 
-None yet. There is nothing on screen worth a picture until the tooltips are in.
+None yet. They come with the first release.
 
 ## Usage
+
+### In the tooltip
+
+Hover an item. Under its text you see what it gives your character, and what changes against the item you wear in
+that slot. Two rings, trinkets or one-handers get a column each. Hold **Shift** for every stat, where each number
+comes from and what couldn't be counted.
 
 ### Commands
 
@@ -30,7 +36,7 @@ None yet. There is nothing on screen worth a picture until the tooltips are in.
 ### Settings
 
 Everything is under **Settings → AddOns → Ka0s Rating Master**. The General page works now: turn the addon
-off, hide the minimap button, or pick a skin. **General visibility** will decide when tooltips get the extra
+off, hide the minimap button, or pick a skin. **General visibility** decides when tooltips get the extra
 text, such as only out of combat.
 
 Item lines, Summary, Stats, Comparison and Upgrade figure are there so you can see where things are going.
@@ -42,7 +48,7 @@ Left-click opens the settings. Right-click gives you a short menu to turn the ad
 
 ## How Rating Master works
 
-The numbers will come from the game itself wherever it can answer, because that stays right after a patch.
+The numbers come from the game itself wherever it can answer, because that stays right after a patch.
 Where it can't, a published formula fills in and the number gets a `~` so you know it's an estimate. If
 neither has an answer, the line is left out.
 
@@ -50,9 +56,9 @@ neither has an answer, the line is left out.
 
 | Question | Answer |
 | -------- | ------ |
-| Why don't my tooltips show anything new? | That part hasn't been built yet. This version only has the settings around it. |
+| Why does an item I'm wearing show nothing? | There is nothing to compare it with. Hover an item you aren't wearing. |
 | Why `/rtm` and not `/rm`? | `/rm` already opens Ka0s Range Master, and one addon shouldn't take another's command. |
-| Will it work with Pawn? | That's the plan. Rating Master will leave Pawn's lines alone, and can use its scores to say how big an upgrade is. |
+| Does it work with Pawn? | Yes. Rating Master leaves Pawn's lines alone and uses its scores to say how big an upgrade is. |
 
 ## Troubleshooting
 
@@ -82,7 +88,7 @@ lives.
 
 | Version | Date | Highlights |
 |---|---|---|
-| 0.1.0 | Unreleased | - In development: settings, commands, minimap button and skins, with nothing in tooltips yet |
+| 0.1.0 | Unreleased | - In development: the comparison in item tooltips, settings, commands, minimap button and skins |
 
 ## Credits
 

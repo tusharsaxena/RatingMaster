@@ -1,0 +1,189 @@
+local _, NS = ...
+-- modules/ItemTip.lua — the item tooltip hook: whether the block goes on a tooltip, and when it is drawn (spec §6).
+--
+-- THE HOOK. One item callback through LibKa0s-TooltipBlock-1.0, put on by the stand-up and taken off by the stand-down.
+-- It writes to the game's own item tooltip and the one a chat link opens. A tooltip of another addon's is left alone,
+-- and so is one the game forbids. The worn-item tooltips get no block.
+--
+-- NEVER ITSELF. Working out an upgrade figure can make Pawn fill a hidden tooltip of its own, and this callback runs for
+-- that one too. The library's Guard refuses a call that comes while one is running.
+--
+-- NEVER TWICE. The tooltip is marked with the link the block was written for until it is cleared. The client clears a
+-- bag item's tooltip and fills it again about five times a second, so a change of gear shows by itself.
+--
+-- KEPT. An answer (modules/Answer.lua) stays the same table until something behind it changes, and what was drawn from
+-- it stays with it. The settings are compared, not listened for. A repeat hover makes no garbage.
+--
+-- STILL LOADING. An item the client is still fetching has no block. A bag item's comes with the next fill. For a tooltip
+-- nobody fills again, it is asked for a few times more and added under the lines there. That runs AddLine and Show from
+-- our own code, out of combat alone, and never fills the tooltip again.
+--
+-- THE KEY for full detail. A tooltip that fills itself again needs nothing. For any other the client is asked to, out
+-- of combat (Compat.RefreshTooltip; docs/ARCHITECTURE.md, Taint Notes).
+
+NS.ItemTip = {}
+local ItemTip = NS.ItemTip
+local Compat = NS.Compat
+
+local TB = LibStub and LibStub("LibKa0s-TooltipBlock-1.0", true)
+local block = NS.TipBlock.Block
+
+local WAIT, TRIES = 0.3, 10                              -- seconds between two asks for an item still loading, and how many
+local WARM_AFTER, WARM_AGAIN, WARM_TIMES = 3, 2, 3       -- seconds after the start, between two tries, and how many
+
+local weak = { __mode = "k" }
+local views = setmetatable({}, weak)                     -- [answer] = { plain, full }, false for no block
+local waiting = setmetatable({}, weak)                   -- [tooltip] = { link, tries, armed }
+local hooked = false
+local counters = { drawn = 0 }
+
+-- ── The settings, compared ────────────────────────────────────────────────────────────────────
+
+local seen = {}
+
+-- Whether a setting the block is made from is another than last time. Compared by value, and the lists by identity.
+local function moved(profile)
+    local changed = seen.lists ~= profile.stats.lists or seen.source ~= profile.upgrade.source
+    seen.lists, seen.source = profile.stats.lists, profile.upgrade.source
+    for key in pairs(NS.defaults.profile.summary) do
+        local value = profile.summary[key]
+        if seen[key] ~= value then seen[key], changed = value, true end
+    end
+    return changed
+end
+
+local function drop() views = setmetatable({}, weak) end
+
+-- ── What to draw ──────────────────────────────────────────────────────────────────────────────
+
+local function detailed(cfg) return cfg.detail == "always" or Compat.ModifierDown(cfg.detail) end
+
+local function build(answer, profile, detail)
+    local ctx = NS.Context.Get()
+    return NS.TipView.Build(answer, { cfg = profile.summary, list = NS.StatLists.For(ctx), ctx = ctx, detail = detail,
+                                      source = profile.upgrade.source, size = Compat.TooltipTextSize() }) or false
+end
+
+local function viewOf(answer, profile)
+    if moved(profile) then drop() end
+    local have = views[answer]
+    if not have then
+        have = {}
+        views[answer] = have
+    end
+    local detail = detailed(profile.summary)
+    local which = detail and "full" or "plain"
+    if have[which] == nil then have[which] = build(answer, profile, detail) end
+    return have[which]
+end
+
+-- NS.Answer.For, timed while a capture runs.
+local function ask(link)
+    local Perf = NS.Perf
+    local t0 = Perf.on and debugprofilestop()
+    local answer, why = NS.Answer.For(link)
+    if t0 then Perf.Note("itemAnswer", debugprofilestop() - t0, "itemTip") end
+    return answer, why
+end
+
+-- ── An item still loading ─────────────────────────────────────────────────────────────────────
+
+local retry
+
+local function wait(tip, link)
+    local one = waiting[tip]
+    if not one or one.link ~= link then
+        one = { link = link, tries = 0, armed = one and one.armed }
+        waiting[tip] = one
+    end
+    if one.armed or one.tries >= TRIES then return end
+    one.tries, one.armed = one.tries + 1, true
+    NS.addon:ScheduleTimer(retry, WAIT, tip)
+end
+
+--- Write the block for `link` on `tip`. Answers whether it did.
+local function write(tip, link)
+    local answer, why = ask(link)
+    if why == "pending" then wait(tip, link) end
+    if not answer then return false end
+    local view = viewOf(answer, NS.db.profile)
+    if not view or not NS.TipBlock.Draw(tip, view) then return false end
+    block:Mark(tip, link)
+    counters.drawn = counters.drawn + 1
+    return true
+end
+
+local function mayWrite(tip)
+    return NS.MayShow() and NS.db.profile.summary.enabled and TB.Writable(tip)
+end
+
+retry = function(tip)
+    local one = waiting[tip]
+    if not one then return end
+    one.armed = false
+    if not mayWrite(tip) or Compat.InCombatLockdown() then return end
+    if Compat.ShownLink(tip) ~= one.link or block:Marked(tip, one.link) then return end
+    if block:Guard(write, tip, one.link) then tip:Show() end
+end
+
+-- ── The hook ──────────────────────────────────────────────────────────────────────────────────
+
+local function fill(tip, data)
+    local link = Compat.TooltipLink(data)
+    if not link or block:Marked(tip, link) then return false end
+    return write(tip, link)
+end
+
+local function covered(tip) return rawequal(tip, GameTooltip) or rawequal(tip, ItemRefTooltip) end
+
+local function onItem(tip, data)
+    if not covered(tip) or not mayWrite(tip) then return end
+    block:Guard(fill, tip, data)
+end
+
+-- ── The key ───────────────────────────────────────────────────────────────────────────────────
+
+local function fillAgain(tip)
+    if tip == nil or not TB.Writable(tip) or Compat.RefillsItself(tip) then return end
+    if Compat.ShownLink(tip) then Compat.RefreshTooltip(tip) end
+end
+
+function NS.addon:OnDetailKey(_, pressed)
+    if not hooked or not NS.MayShow() or Compat.InCombatLockdown() then return end
+    local cfg = NS.db.profile.summary
+    if not cfg.enabled or Compat.IsSecret(pressed) or type(pressed) ~= "string" then return end
+    if pressed:sub(2):lower() ~= cfg.detail then return end                      -- "LSHIFT", "RCTRL"
+    fillAgain(GameTooltip)
+    fillAgain(ItemRefTooltip)
+end
+
+-- ── Up and down ───────────────────────────────────────────────────────────────────────────────
+
+-- The table of the client's strings costs a few milliseconds once, so it is made before the first hover needs it. Some
+-- of its words are fetched, and are asked for again a little later.
+local function warm(times)
+    if NS.LineText.Refresh() and times < WARM_TIMES then NS.addon:ScheduleTimer(warm, WARM_AGAIN, times + 1) end
+end
+
+--- For the diagnostics report and the suites.
+function ItemTip.Counters() return hooked, counters.drawn end
+
+NS.STAND_UP[#NS.STAND_UP + 1] = function()
+    if not block then return end
+    hooked = TB.HookType("Item", onItem)
+    if hooked then NS.addon:ScheduleTimer(warm, WARM_AFTER, 1) end
+end
+
+NS.STAND_DOWN[#NS.STAND_DOWN + 1] = function()
+    drop()
+    waiting = setmetatable({}, weak)
+    if not hooked then return end
+    TB.UnhookType("Item", onItem)
+    hooked = false
+    block:ReleaseAll()
+end
+
+NS.FEATURE_EVENTS[#NS.FEATURE_EVENTS + 1] = { "MODIFIER_STATE_CHANGED", "OnDetailKey" }
+
+-- A few words carry their color in them (Gain and lose).
+if NS.Skin.OnLooksChanged then NS.Skin.OnLooksChanged(drop) end

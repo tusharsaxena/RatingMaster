@@ -45,6 +45,8 @@ core\Compat.lua
 core\CompatStats.lua
 # LOAD-BEARING: adds the Pawn, talent tree and role reads to NS.Compat, resolved at FILE SCOPE.
 core\CompatPawn.lua
+# LOAD-BEARING: adds the tooltip, key and number-text reads to NS.Compat, resolved at FILE SCOPE.
+core\CompatTooltip.lua
 # LOAD-BEARING: NS.MediaFont, which core\Constants.lua resolves FONT_MONO from at FILE SCOPE.
 core\MediaSetup.lua
 # LOAD-BEARING: NS.Constants (the brand, the logos), read at FILE SCOPE by the setup files below.
@@ -83,6 +85,8 @@ defaults\Formulas_Forever.lua
 defaults\Talents_Forever.lua
 # Conventional: data, read at CALL time by modules\Comparer.lua.
 defaults\Proficiency.lua
+# Conventional: data and its lookup, read at CALL time by modules\ItemTip.lua.
+defaults\StatLists.lua
 
 # Modules
 # LOAD-BEARING: NS.LineText, read at FILE SCOPE by modules\Reader.lua.
@@ -99,6 +103,14 @@ modules\Comparer.lua
 modules\Score.lua
 # LOAD-BEARING: NS.Answer; adds its row to NS.STAND_DOWN at FILE SCOPE.
 modules\Answer.lua
+# LOAD-BEARING: NS.TipText, read at FILE SCOPE by modules\TipView.lua; reads NS.Compat and NS.L at FILE SCOPE.
+modules\TipText.lua
+# LOAD-BEARING: NS.TipView; reads NS.TipText and NS.L at FILE SCOPE.
+modules\TipView.lua
+# LOAD-BEARING: NS.TipBlock.Block, read at FILE SCOPE by modules\ItemTip.lua; reads NS.Perf at FILE SCOPE.
+modules\TipBlock.lua
+# LOAD-BEARING: NS.ItemTip; adds its rows to NS.FEATURE_EVENTS, NS.STAND_UP and NS.STAND_DOWN at FILE SCOPE.
+modules\ItemTip.lua
 # Conventional: the report's sections, read at RUN time by core\DebugLogSetup.lua's descriptor.
 modules\Diagnostics.lua
 # LOAD-BEARING: `/rtm probe`; adds its combat row to NS.FEATURE_EVENTS and NS.STAND_DOWN at FILE SCOPE.

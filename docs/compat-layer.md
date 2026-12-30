@@ -1,7 +1,7 @@
 # Compat layer — Ka0s Rating Master
 
 Every client call this addon makes outside LibKa0s's majors goes through `NS.Compat`
-(`core/Compat.lua`, `core/CompatStats.lua` and `core/CompatPawn.lua`, compat).
+(`core/Compat.lua`, `core/CompatStats.lua`, `core/CompatPawn.lua` and `core/CompatTooltip.lua`, compat).
 
 ## The rules
 
@@ -73,6 +73,18 @@ scale, tree and role come from LibKa0s-Verdict-1.0's reads.
 
 `PawnGetItemData` fills a hidden tooltip of its own, and item callbacks run on that one too. A tooltip callback that
 reaches it must guard against meeting itself.
+
+## The tooltip itself (`core/CompatTooltip.lua`)
+
+| Member | Answers |
+|---|---|
+| `TooltipLink(data)` | the full link of the item a tooltip was filled with, by its guid, else its hyperlink; nil when hidden |
+| `ShownLink(tip)` | the link of the item on show; nil while the tooltip is hidden |
+| `RefillsItself(tip)` | whether the tooltip's owner has an `UpdateTooltip`, which the client calls about five times a second |
+| `RefreshTooltip(tip)` | whether the client could be asked to fill it again; out of combat only |
+| `ModifierDown(key)` | whether `shift`, `ctrl` or `alt` is held |
+| `GroupDigits(n)` | a whole number in the client's grouping |
+| `TooltipTextSize()` | the size of the tooltip's text; 12 when it cannot be told |
 
 ## What is assumed
 

@@ -21,7 +21,7 @@ local _, NS = ...
 --   perPoint = { [name] = { [key] = n } } what one more point gives, by a client function's name; the
 --                                         converter's stand-in while that function answers secrets
 --   healthPerStamina, healthFactor, dodgePerAgility, manaPerSpirit, healthPerSpirit, masteryFactor
---   talents = { raises = { [what] = factor }, turns = { row and its percentage } }
+--   talents = { raises = { [what] = factor }, by = { [what] = "talents" | "race" }, turns = { row and its percentage } }
 --   skills = { [input key] = true }       the weapon skills of the weapons you wear
 --   worn = { [slot] = link }
 --   partial                               a value has never been read outside combat, or not at all
@@ -52,7 +52,7 @@ local FOREVER = { "forever" }
 local FIRST_SLOT, LAST_SLOT = 1, 19
 local WEAPON_SLOTS = { 16, 17, 18 }
 
-local ctx = { attributes = {}, ratings = {}, perPoint = {}, talents = { raises = {}, turns = {} }, skills = {}, worn = {} }
+local ctx = { attributes = {}, ratings = {}, perPoint = {}, talents = { raises = {}, by = {}, turns = {} }, skills = {}, worn = {} }
 for name in pairs(BY_STAT) do ctx.perPoint[name] = {} end
 
 local stale, changed = true, true        -- the values, and what the signature is made of
@@ -137,9 +137,12 @@ local function rankOf(row, ranks)
     return row.class == ctx.class and ranks[row.spell] or nil
 end
 
+-- What the player is told raised it: a talent counts before a trait of your race.
+local function whose(row, already) return (row.class or already == "talents") and "talents" or "race" end
+
 -- The talent and racial rows that are yours. Answers them as text for the signature.
 local function readTalents()
-    local raises, turns, said = {}, {}, {}
+    local raises, by, turns, said = {}, {}, {}, {}
     local ranks = ctx.formulas and Compat.TalentRanks() or {}
     for _, row in ipairs(ctx.formulas and NS.Talents_Forever.ROWS or {}) do
         local rank = rankOf(row, ranks)
@@ -148,12 +151,13 @@ local function readTalents()
             said[#said + 1] = row.spell .. "=" .. rank
             if row.raises then
                 raises[row.raises] = (raises[row.raises] or 1) * (1 + percent / 100)
+                by[row.raises] = whose(row, by[row.raises])
             else
                 turns[#turns + 1] = { row = row, percent = percent }
             end
         end
     end
-    ctx.talents = { raises = raises, turns = turns }
+    ctx.talents = { raises = raises, by = by, turns = turns }
     return table.concat(said, ",")
 end
 

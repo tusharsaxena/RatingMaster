@@ -19,6 +19,23 @@ NS.defaults = {
         -- The upgrade figure (modules/Score.lua): where it comes from (auto, pawn, weights, off), and your own
         -- weights, { [Context.Get().build] = { [Score.Keys() key] = n } }. Written whole, never in place.
         upgrade = { source = "auto", weights = {} },
+        -- The block under an item's text (modules/TipView.lua).
+        summary = {
+            enabled = true,
+            layout = "table",        -- table, bars, gain
+            show = "both",           -- the table's figures: both, change, total
+            detail = "shift",        -- what brings full detail: shift, ctrl, alt, always
+            decimals = 2,            -- of a percentage
+            heading = true,          -- the addon's name over the block
+            badge = true,            -- the upgrade figure
+            hideUnchanged = false,
+            estimates = true,        -- mark a figure from a published formula with ~
+            uncounted = true,        -- say what was not counted, in full detail
+            worn = false,            -- the totals of an item you are wearing
+        },
+        -- Your own lists of results, { [Context.Get().build] = { { key, when }, ... } }; a build without one has the
+        -- default (defaults/StatLists.lua). Written whole, never in place.
+        stats = { lists = {} },
     },
     global = {
         schemaVersion = 0,             -- raised by the migration runner (core/Database.lua)

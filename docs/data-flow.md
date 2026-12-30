@@ -15,15 +15,16 @@
 | `PLAYER_REGEN_DISABLED` | `addon:OnEnterCombat`, `addon:OnProbeCombat` | Combat ends test mode; an armed probe reads the fight |
 | `PLAYER_ENTERING_WORLD`, `PLAYER_EQUIPMENT_CHANGED`, `PLAYER_LEVEL_UP`, `PLAYER_LEVEL_CHANGED`, `PLAYER_TALENT_UPDATE`, `PLAYER_SPECIALIZATION_CHANGED`, `TRAIT_CONFIG_UPDATED`, `ACTIVE_COMBAT_CONFIG_CHANGED`, `PLAYER_ROLES_ASSIGNED` | `addon:OnCharacterChanged` | Read the character again, and drop what was worked out for the old one |
 | `UNIT_STATS`, `COMBAT_RATING_UPDATE`, `MASTERY_UPDATE`, `PLAYER_REGEN_ENABLED` | `addon:OnCharacterValues` | Read the character's numbers again at the next new item; `UNIT_STATS` for another unit is passed over |
+| `MODIFIER_STATE_CHANGED` | `addon:OnDetailKey` | Full detail on a tooltip that does not refill itself |
 | `MODIFIER_STATE_CHANGED` | the probe's own target | Only while `/rtm probe shift` is armed |
 
-All but the last are registered from `NS.FEATURE_EVENTS` by the stand-up and dropped by the stand-down, which also
+All but the probe's are registered from `NS.FEATURE_EVENTS` by the stand-up and dropped by the stand-down, which also
 disarms the probe. The character's events only set a mark: nothing is read until an item needs it.
 
 ## The stand-down
 
 Writing `enabled = false`, or a perf capture's hold, runs `NS.StandDown`: test mode ended, the skin picker
-closed, every event, timer and bus registration dropped. The stand-up replays the bus record and
+closed, the tooltip hook taken off and its kept blocks dropped, every event, timer and bus registration dropped. The stand-up replays the bus record and
 re-registers from current state (slash-commands-§7).
 
 ## General visibility
@@ -121,6 +122,23 @@ what is not gear). It is the one call the tooltip needs.
 - What you wear is read once and shared by every item compared with it. After 500 items the store starts afresh.
 - If only the figure is missing, the rest is answered without it and made again at the next ask, ten times at most.
 - The weights are compared as a table, by identity. A settings write stores a new table, so never edit them in place.
+
+## The block in the tooltip
+
+An item tooltip is filled → `ItemTip` → `Answer.For(link)` → `TipView.Build` → `TipBlock.Draw`.
+
+- `ItemTip` writes on `GameTooltip` and `ItemRefTooltip` only, after `NS.MayShow()`, `summary.enabled` and the library's
+  forbidden check. Its work runs under the library's re-entry guard, since Pawn fills a hidden tooltip of its own.
+- The tooltip is marked with the link until it is cleared. The client clears and refills a bag item's about five times a
+  second, which is how a change of gear or the key for full detail shows there.
+- `TipView` is plain: it takes an answer, the settings, a stat list and a text size, and gives lines. It asks the game
+  nothing. A view is kept with its answer, one plain and one in full detail, until a `summary` setting, a list or the skin
+  changes. The settings are compared at each hover, so writing one needs no message.
+- What stands between a line's two sides is hung there by `TipBlock` at a fixed width scaled by the tooltip's text size.
+  A see-through picture in the right side keeps its room. The tooltip's width is never read, since it can be secret.
+- A rating's result is a percentage. A figure counts as changed by what is written: 0.001% is no change.
+- An item still loading is asked for again every 0.3 s, ten times at most, and out of combat its block is then added.
+- Three seconds after the start the table of the client's strings is built, so the first hover does not pay for it.
 
 ## Test mode
 

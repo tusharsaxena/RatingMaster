@@ -17,6 +17,9 @@ read_globals = {
   "Settings", "StaticPopup_Show", "YES", "NO", "GetTime",
   -- the client questions' library-absent stubs (core/Compat.lua, clients-§3)
   "WOW_PROJECT_ID", "WOW_PROJECT_MAINLINE", "WOW_PROJECT_CAMELOT",
+  -- the tooltip reads (core/CompatTooltip.lua) and the block (modules/TipBlock.lua, modules/ItemTip.lua)
+  "C_Item", "IsShiftKeyDown", "IsControlKeyDown", "IsAltKeyDown", "BreakUpLargeNumbers",
+  "GameTooltip", "ItemRefTooltip", "GameTooltipText", "CreateFont", "debugprofilestop",
 }
 
 -- The harness global is declared here, not in read_globals, so addon source cannot reach it (lint).
@@ -31,4 +34,5 @@ files["tests/"] = {
 files["core/Database.lua"] = { ignore = { "212/self" } }
 files["core/RatingMaster.lua"] = { ignore = { "212/self" } }
 files["modules/Context.lua"] = { ignore = { "212/self" } }    -- its two AceEvent methods
+files["modules/ItemTip.lua"] = { ignore = { "212/self" } }    -- its AceEvent method
 files["modules/Probe.lua"] = { ignore = { "212/self" } }      -- its two AceEvent methods

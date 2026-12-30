@@ -54,6 +54,14 @@ local function figure(out)
     out:add(TAG, "pawn: loaded=%s ready=%s", NS.Compat.PawnLoaded(), NS.Compat.PawnReady())
 end
 
+-- The block: whether its hook is on, how many it has drawn since the login, and what it draws.
+local function tooltip(out)
+    local hooked, drawn = NS.ItemTip.Counters()
+    local cfg = NS.db.profile.summary
+    out:add(TAG, "item tooltip: hooked=%s drawn=%s", hooked, drawn)
+    out:add(TAG, "block: enabled=%s layout=%s show=%s detail=%s", cfg.enabled, cfg.layout, cfg.show, cfg.detail)
+end
+
 --- The sections, in report order (read at RUN time by core/DebugLogSetup.lua's descriptor).
 function NS.Diagnostics.Sections()
     return {
@@ -62,6 +70,7 @@ function NS.Diagnostics.Sections()
         { "state", state },
         { "integrations", integrations },
         { "figure", figure },
+        { "tooltip", tooltip },
         { "skin", skin },
         { "rejected", rejected },
     }

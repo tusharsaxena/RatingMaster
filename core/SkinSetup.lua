@@ -38,8 +38,12 @@ if #NS.SKIN_OPTIONS == 0 then NS.SKIN_OPTIONS[1] = { value = DEFAULT, text = NS.
 
 -- The owner tokens (LibKa0s-Skin-1.0's owner tokens): a color of this addon's own with no library
 -- token is declared here as `rtm.<name>`, with its Ka0s Default value, never typed at a call site
--- (skinning-§9, anti-pattern #107). None yet.
-NS.SKIN_TOKENS = {}
+-- (skinning-§9, anti-pattern #107).
+NS.SKIN_TOKENS = {
+    -- A stat you gain or lose by wearing an item: the figure, its bar and the upgrade badge.
+    ["rtm.gain"] = { default = { 0.35, 0.80, 0.45, 1 }, follow = "sem.good" },
+    ["rtm.loss"] = { default = { 1.00, 0.41, 0.41, 1 }, follow = "sem.bad" },
+}
 
 --- A color token's components as a call site writes them: r, g, b for an opaque color and r, g,
 --- b, a otherwise. nil for a token the skin leaves alone. Read through NS.Skin at call time.
