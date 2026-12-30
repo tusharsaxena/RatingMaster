@@ -47,3 +47,12 @@ test("diagnostics: the integrations section names the client and the launcher", 
         assertTrue(text:find(needle, 1, true) ~= nil, "missing '" .. needle .. "' in:\n" .. text)
     end
 end)
+
+test("diagnostics: the timing section says how long the live preview took to open", function()
+    local ns = T.enableAddon()
+    -- red under: no { "timing", ... } in NS.Diagnostics.Sections
+    assertTrue(flat(ns.DebugLog:BuildDiagnostics()):find("no timed opens this session", 1, true) ~= nil, "no timing section")
+    ns.ToggleTestMode()
+    -- red under: Preview's open() with no OpenTimer, or one that is never Done
+    assertTrue(flat(ns.DebugLog:BuildDiagnostics()):find("live preview: 1x", 1, true) ~= nil, "the open was not timed")
+end)

@@ -440,3 +440,11 @@ test("weights_page: both tabs draw, and the sliders are off while Pawn or nothin
         assertTrue(g.ns.WeightsPage.Idle(), source)
     end
 end)
+
+test("settings: the fonts and the skin picker's faces are loaded in the idle slot after login", function()
+    local _, _, m = T.enableAddon()
+    local S = m.LibStub("LibKa0s-Stepper-1.0")
+    -- red under: a descriptor without `fontPreload = "idle"` or `skinPickerWarm = "idle"` (performance-§13)
+    assertEqual(S.IdleState("LibKa0s-Options.fonts"), "queued")
+    assertEqual(S.IdleState("LibKa0s-Options.skinPicker"), "queued")
+end)

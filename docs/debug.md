@@ -27,6 +27,8 @@ The sections, in order:
   figures and key. On the game's own changes: whether they are to be hidden, whether the hook is on, and how often they were
   found and hidden since the login. More found than hidden means they did not read as expected.
 - **skin**: the skin engine's version and the stored and applied choice.
+- **timing**: how often the live preview was opened, and how long the first, the last and the longest took. The settings
+  window's own opening is in it. With logging on each one also writes a `[TIMING]` line as it happens.
 - **rejected**: any event the client refused to register.
 
 The library caps the report's lines and wraps each section in a `pcall`, so a section that raises

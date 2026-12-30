@@ -83,6 +83,26 @@ local HOVER_CEILINGS = os.getenv("KA0S_KIT_CLIENT") == "forever" and {
     hover_repeat    = { bytes = 6144, api = 0 },
 }
 local hoverRows, hoverApi = dofile("tests/perf_hover.lua")(B, PB, newAddon, HOVER_CEILINGS)
+-- THE SETTINGS PAGES this addon draws itself (tests/perf_settings.lua), on an addon of their own. Measured 2026-12-30
+-- (RM-GATE) plus about 2%, by client; widgets, which no run changes, exact. The rows of Stats past the first 16 stop at 5 ms
+-- a step by the real clock, so on WoW Forever their steps vary (3 or 4), and each one asks the clock 3 times: 172 calls plus room
+-- for nine steps.
+local SETTINGS_CEILINGS = os.getenv("KA0S_KIT_CLIENT") == "forever" and {
+    statsOpen     = { bytes = 1198800, api = 106, widgets = 25 },
+    statsRows     = { bytes = 2580200, api = 200, widgets = 28 },
+    statsRedraw   = { bytes = 176400, api = 10, widgets = 7 },
+    upgradeOpen   = { bytes = 147400, api = 7, widgets = 6 },
+    weightsTab    = { bytes = 1297200, api = 10, widgets = 122 },
+    weightsRedraw = { bytes = 1355600, api = 10, widgets = 122 },
+} or {
+    statsOpen     = { bytes = 1188100, api = 104, widgets = 25 },
+    statsRows     = { bytes = 468600, api = 35, widgets = 5 },
+    statsRedraw   = { bytes = 131600, api = 8, widgets = 7 },
+    upgradeOpen   = { bytes = 140100, api = 7, widgets = 6 },
+    weightsTab    = { bytes = 831800, api = 8, widgets = 78 },
+    weightsRedraw = { bytes = 848700, api = 8, widgets = 78 },
+}
+dofile("tests/perf_settings.lua")(B, PB, newAddon, SETTINGS_CEILINGS)
 local budgetsOver = B:finish(true)
 print("")
 

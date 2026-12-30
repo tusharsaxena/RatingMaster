@@ -146,3 +146,8 @@ test("locale: every enUS key is still read by the addon's files", function()
     assertTrue(#orphans == 0, #orphans .. " enUS key(s) nothing reads:\n"
         .. table.concat(orphans, "\n", 1, math.min(#orphans, 20)))
 end)
+
+test("locale: every character the addon can put on screen is one its fonts have", function()
+    -- red under: an arrow or a check mark typed into a string, which draws as an empty box (localization-§7)
+    T.assertDisplayGlyphs{ label = "RatingMaster" }
+end)

@@ -234,6 +234,7 @@ end
 -- ── On and off ────────────────────────────────────────────────────────────────────────────────
 
 local function open()
+    local timer = NS.DebugLog:OpenTimer("live preview", frame and "transition" or "open")
     if not NS.SettingsPageShown() then
         local opened = NS.OpenOptionsPanel("summary")
         if not opened then
@@ -242,10 +243,12 @@ local function open()
             return endTestMode()
         end
     end
+    timer:Mark("settings")
     if not frame then build() end
     frame.moved = false
     NS.FadeShow(frame)
     draw()
+    timer:Done()
 end
 
 local function close()

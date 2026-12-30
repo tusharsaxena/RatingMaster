@@ -25,5 +25,5 @@ A missing tool is a recorded skip with its reason, never a pass, and a skip is n
 release gate. Each release bundle gets a hand-written `ANALYSIS.md`; `/dev-copilot:wow-automated-tests`
 runs the whole procedure.
 
-No run has been recorded yet, so there is no `RESULTS.md`; the first one is recorded when the addon is
-finished.
+The runs are in [`RESULTS.md`](RESULTS.md), newest first. A run's own `manifest.json` and `ANALYSIS.md` say what
+it was made on.

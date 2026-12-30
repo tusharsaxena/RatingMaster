@@ -75,6 +75,7 @@ function NS.Diagnostics.Sections()
         { "figure", figure },
         { "tooltip", tooltip },
         { "skin", skin },
+        { "timing", NS.DebugLog.TimingSection },             -- how long the live preview took to open (performance-§13)
         { "rejected", rejected },
     }
 end

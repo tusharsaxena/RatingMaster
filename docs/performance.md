@@ -72,6 +72,26 @@ Measured 2026-12-30, the slowest iteration divided by its hovers:
 - **With every string of the WoW Forever client**, learning them all at once takes 3.3 ms in English and 4.9 ms in
   German, the slowest of four languages. In steps the longest frame is about 1 ms. Measured by hand, 2026-12-30; the client's files are not in this repo.
 
+The settings pages this addon draws itself are in `tests/perf_settings.lua`, on a made-up mage with a weight for every stat
+that takes one, so *My weights* is as full as it gets. The other pages are rows LibKa0s draws. A first draw is held to
+50 ms, a click or a redraw to 16 ms, a step to 5 ms, and each has a ceiling on the widgets it asks for:
+
+| Scenario | One iteration | Retail | WoW Forever |
+|---|---|---|---|
+| `statsOpen` | *Stats* drawn for the first time, with the first 16 rows of its list | 2.7 ms, 25 widgets | 3.0 ms, 25 widgets |
+| `statsRows` | The other rows, by the largest step | 1.9 ms, 1 step | 4.8 ms, 3 or 4 steps |
+| `statsRedraw` | The page drawn again, as another choice in *Stats for* does | 1.3 ms, 7 widgets | 1.5 ms, 7 widgets |
+| `upgradeOpen` | *Upgrade figure* drawn for the first time, on *General* | 0.3 ms, 6 widgets | 0.3 ms, 6 widgets |
+| `weightsTab` | The click between *General* and *My weights* | 2.3 ms, 78 widgets | 4.2 ms, 122 widgets |
+| `weightsRedraw` | *My weights* drawn again, as another choice in *Weights for* does | 2.9 ms, 78 widgets | 3.2 ms, 122 widgets |
+
+Measured 2026-12-30, the slowest iteration of a few runs. AceGUI is the headless double here, so the times say little about
+the game; the widgets and the client calls are the figures to watch.
+
+In the game, the live preview's opening is timed by the debug console (`D:OpenTimer`), with the settings window's own opening as its
+first part. PREV-7 in [smoke-tests.md](smoke-tests.md) reads the line. The fonts and the skin picker's faces load in the
+library's idle slot after login (`fontPreload` and `skinPickerWarm` in `settings/OptionsSetup.lua`).
+
 The orientation table after the checks has no limits: `settingsRead`, `mayShow`, the repeat hover with capture off and on,
 the tooltip double alone (`tooltipFillOnly`), and the parts of a first hover (`itemFirstAnswer`, `characterRead`).
 

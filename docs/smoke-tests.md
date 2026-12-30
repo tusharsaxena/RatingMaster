@@ -29,7 +29,7 @@ theme below.
 | Then | LINE-3, LINE-5 | [Text on item lines](#text-on-item-lines) | Shift, the worn items, ranged-only and spell-only lines |
 | Then | GAME-2, GAME-3 | [The game's own changes](#the-games-own-changes) | Two places, the key hint |
 | Then | PANEL-1..10 | [Settings panel](#settings-panel) | The seven pages, Master controls, Reset all settings, the summary's rows, the list of stats, your own weights |
-| Then | PREV-1..6 | [The live preview](#the-live-preview) | Test mode's preview beside the settings, its samples, what it follows, its place |
+| Then | PREV-1..7 | [The live preview](#the-live-preview) | Test mode's preview beside the settings, its samples, what it follows, its place, its title bar and how fast it opens |
 | Then | STATE-1, STATE-3 | [State](#state) | Off and on again, General visibility |
 | Then | INSTALL-2 | [Install](#install) | The first-run skin picker |
 | Then | PERF-1 | [Performance](#performance) | What a hover costs in the game |
@@ -322,6 +322,13 @@ Alt-Z twice with it up → it comes back as it was, the tooltip filled.
 
 **PREV-6. The skin picker.** Client: both. `/rtm skin` → the picker alone. Press its eye → the settings open with the preview
 beside them. Close the picker → the preview goes. Pick a skin with the eye on → the preview wears it.
+
+- Result (Retail):
+- Result (WoW Forever):
+
+**PREV-7. Its title bar, and how fast it opens.** Client: both. The title reads **Rating Master · Live preview**, with no
+"Ka0s". Point at its close mark → a one-line tooltip above it. Then `/rtm debug on` and turn test mode on → the console has a
+`[TIMING] live preview (first)` line. Write its ms down (the first open aims at 50 or less, a later one at 16).
 
 - Result (Retail):
 - Result (WoW Forever):

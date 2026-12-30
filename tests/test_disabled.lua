@@ -46,6 +46,9 @@ local function bringUp()
     local skinLib = M.LibStub("LibKa0s-Skin-1.0", true)
     local retry = skinLib and skinLib.__euiEventFrame
     if retry then retry:__fire("OnEvent", "PLAYER_LOGIN") end
+    -- So does the library's idle queue on the login: the font preload is a job of its own (settings/OptionsSetup.lua).
+    local idle = M.LibStub("LibKa0s-Stepper-1.0").__idleFrame
+    if idle then idle:__fire("OnEvent", "PLAYER_ENTERING_WORLD") end
     enable()
     NS.db.profile.skin.pickerSeen = true
     NS.addon:OnEnable()

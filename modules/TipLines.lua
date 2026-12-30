@@ -112,7 +112,7 @@ end
 
 -- ── The line with it ──────────────────────────────────────────────────────────────────────────
 
-local STOPS = { ".", "。" }
+local STOPS = { ".", "。" }    -- glyph: data
 
 -- Before a sentence's own full stop, at the end of any other line.
 local function joined(text, words)

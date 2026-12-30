@@ -30,7 +30,7 @@ local Compat = NS.Compat
 
 -- ── One shape for a string and a line ─────────────────────────────────────────────────────────
 
-local NBSP, THIN = "\194\160", "\226\128\175"      -- the two unbreakable spaces, also thousands marks
+local NBSP, THIN = "\194\160", "\226\128\175"      -- the two unbreakable spaces, also thousands marks    -- glyph: data
 
 local function plain(text)
     -- Most lines are plain already.
@@ -320,7 +320,7 @@ local function capture(text, name)
 end
 
 -- What stands between two stats: the client's own "%s and %s", and the marks its enchants use in place of a word.
-local MARKS = { "/", ", ", "，", "、" }
+local MARKS = { "/", ", ", "，", "、" }    -- glyph: data
 
 local function split(text, mark)
     local out, from = {}, 1

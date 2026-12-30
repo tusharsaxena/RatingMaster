@@ -47,6 +47,9 @@ local descriptor = {
     buildMain     = function(ctx) NS.Helpers.BuildLandingPage(ctx, NS.LANDING) end,
     getLSM        = function() return LibStub("LibSharedMedia-3.0", true) end,
     scheduleTimer = function(fn, delay) return NS.addon:ScheduleTimer(fn, delay) end,
+    -- Every face loads in the idle slot after login, never in a page's or the picker's first frame (performance-§13).
+    fontPreload    = "idle",
+    skinPickerWarm = "idle",
     validate      = function() NS.ValidateSchema() end,
     onAceGUI      = function(AceGUI) NS.AceGUI = AceGUI end,
     print         = function(line) NS.Print(line) end,

@@ -33,7 +33,7 @@ Total.
 - pages: each feature page draws its tabs, every row in one of them
 - pages: General draws Master controls, Window and Skin, and no Keybindings tab
 
-### test_settings.lua (18)
+### test_settings.lua (19)
 
 - settings_every_row_applies: each row of the five pages changes the next tooltip
 - settings_every_row_offered: every default of the feature pages has its row
@@ -53,6 +53,7 @@ Total.
 - weights_import: a Pawn string fills the build shown, and the chat says what was left out
 - weights_offered: what your class can use, and anything already weighed
 - weights_page: both tabs draw, and the sliders are off while Pawn or nothing gives the figure
+- settings: the fonts and the skin picker's faces are loaded in the idle slot after login
 
 ### test_testmode.lua (5)
 
@@ -62,13 +63,14 @@ Total.
 - visibility: each of the four values answers in and out of combat
 - visibility: nothing may show while the addon is off
 
-### test_locale.lua (5)
+### test_locale.lua (6)
 
 - locale: the TOC loads one enUS file, locales/enUS.lua
 - locale: every enUS key is written once
 - locale: the scan finds routed literals in the addon's files
 - locale: enUS carries every string routed through NS.L
 - locale: every enUS key is still read by the addon's files
+- locale: every character the addon can put on screen is one its fonts have
 
 ### test_database.lua (4)
 
@@ -417,12 +419,13 @@ Total.
 - disabled 9: re-enabling restores the registration set from current state
 - disabled 10: releasing ONE hold does not resurrect an addon the other holds down
 
-### test_diagnostics.lua (4)
+### test_diagnostics.lua (5)
 
 - diagnostics: the console's title is the short brand, the report's markers the full one
 - diagnostics: the report carries this addon's sections and raises in none
 - diagnostics: stood down, the state section says so and reads nothing else
 - diagnostics: the integrations section names the client and the launcher
+- diagnostics: the timing section says how long the live preview took to open
 
 ### test_diagnostics_contract.lua (9)
 
@@ -527,9 +530,9 @@ Total.
 | test_loadorder.lua | 6 |
 | test_schema.lua | 7 |
 | test_pages.lua | 3 |
-| test_settings.lua | 18 |
+| test_settings.lua | 19 |
 | test_testmode.lua | 5 |
-| test_locale.lua | 5 |
+| test_locale.lua | 6 |
 | test_database.lua | 4 |
 | test_bus.lua | 4 |
 | test_slash.lua | 8 |
@@ -554,7 +557,7 @@ Total.
 | test_surface_parity.lua | 10 |
 | test_vendor_sync.lua | 3 |
 | test_disabled.lua | 11 |
-| test_diagnostics.lua | 4 |
+| test_diagnostics.lua | 5 |
 | test_diagnostics_contract.lua | 8 |
 | test_eol.lua | 2 |
 | test_prose.lua | 16 |
@@ -566,4 +569,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **388** |
+| **Total** | **391** |

@@ -38,8 +38,9 @@ character's values, the converter, the comparer, the upgrade figure, the kept an
 ## Settings Schema
 
 `RatingMasterDB` (AceDB) holds the profile (enabled, visibility, the fade, the skin, the upgrade figure's source and your own weights, the block's settings and your stat lists) and a global part
-(`schemaVersion`, the minimap table, the probe's records). Every write goes through `NS.SetByPath`. Every key, writer and
-migration: [schema.md](schema.md).
+(`schemaVersion`, the minimap table, the probe's records). Every setting is written through `NS.SetByPath`. The probe's records,
+`probe.main`, `probe.shift` and `probe.combat`, are written by `store` in `modules/Probe.lua` alone and nothing changes them at load.
+Every key, writer and migration: [schema.md](schema.md).
 
 ## Message Bus
 
@@ -165,14 +166,15 @@ alone, outside combat. The whole list, with every WoW Forever talent that is lef
 Frozen and generated material is out of the map and named once per directory (documentation-§3):
 `docs/audits/`, `docs/reviews/`, `docs/automated-tests/<run>/`, `docs/perf-analysis/<run>/`,
 `docs/revendor/<date>-v<tag>/`, `docs/seed-research/<date>-<flavor>/`, `docs/test-sim/<date>/`,
-`docs/settings-rework/<date>/`, `docs/superpowers/` and `docs/investigations/`. None exists yet. The spec
+`docs/settings-rework/<date>/`, `docs/superpowers/` and `docs/investigations/`. On 2026-12-30 the first and the third exist. The spec
 and the plan this addon is built from are kept outside the repo, in the collection's planning workspace.
 
 ## Documented deviations
 
 | Rule | What differs | Why | Decided | Re-check trigger |
 |---|---|---|---|---|
-| The roster (`standards/ADDONS.md` in WowAddonStandards lists every addon of the collection) | Rating Master has no row | The owner's ruling: the addon is not added to the roster until they say so | 2026-12-30 | The owner asks for the row |
+| clients-§2 | Rating Master has no row in the roster (`standards/ADDONS.md` in WowAddonStandards), so its clients are declared here and in `CLAUDE.md` alone | The owner's ruling: the addon is not added to the roster until they say so | 2026-12-30 | The owner asks for the row |
+| skinning-§6 | No HUD companion, no HUD row in Scope and no step under `skin.fullSkinReset` | The addon draws no HUD: its text is in the game's tooltips, and its one frame is the live preview on the settings window. `git grep -n "CreateFrame(" core modules settings` finds the preview's own frames and the drag list's host, all of them on the settings window | 2026-12-30 | The addon draws something of its own over the world |
 | skinning-§10 | Opening the skin picker does not start this addon's preview. Its eye does, and closing the picker puts back what the eye changed | The preview is test mode, which opens the settings window. At a first login nobody asked for that, and the addon's own surface, the game's tooltips, is there anyway. The lead's call, for the owner to confirm | 2026-12-30 | The preview can show without the settings, or the owner wants it |
 
 ### Files over the 1500-line cap
