@@ -15,13 +15,15 @@ end
 local function joined(list) return table.concat(list, "\n  ") end
 
 --- The addon's own top-level frames on screen: parented to UIParent (or to nothing) and shown.
---- A child's own shown flag outlives its hidden parent, so only the top of each tree is read.
+--- A child's own shown flag outlives its hidden parent, so only the top of each tree is read. A frame with nothing in
+--- it draws nothing: the library makes such ones to hear events and to count time.
 local function shownTop()
     local out = {}
     for _, f in ipairs(M.__shownFrames()) do
         local parent = f.GetParent and f:GetParent()
         -- The settings window is the game's: test mode opens it, and what is on it is the player's to close.
-        if f ~= M.SettingsPanel and parent == nil or parent == M.UIParent then out[f] = true end
+        local drawn = f.GetRegions == nil or f:GetRegions() ~= nil or f:GetNumChildren() > 0
+        if f ~= M.SettingsPanel and drawn and (parent == nil or parent == M.UIParent) then out[f] = true end
     end
     return out
 end
@@ -109,6 +111,8 @@ end)
 
 test("disabled 5: what was running is taken down: test mode, the skin picker, the tooltip text's yes", function()
     bringUp()
+    -- red under: a shownTop that counts the settings window, which test mode opens
+    if M.SettingsPanel then M.SettingsPanel:Hide() end
     local before = shownTop()
     NS.ToggleTestMode()
     NS.RunSkinVerb()

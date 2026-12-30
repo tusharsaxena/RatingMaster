@@ -553,3 +553,19 @@ test("reader: what is not gear, and a client without the reads, answer nothing",
     assertEqual(got, nil)
     assertEqual(Reader.Read(nil), nil)
 end)
+
+test("reader: an effect whose words never come is listed as not counted in the end", function()
+    local item = { stats = {}, lines = { "+7 Stamina", { "Equip:", TYPES.ItemSpellTriggerOnEquip } } }
+    local R = reader("forever", item).Read
+    local got, tries = nil, 0
+    while not got and tries < 50 do
+        local why
+        got, why = R(VEST)
+        tries = tries + 1
+        assertTrue(got ~= nil or why == "pending", tostring(why))
+    end
+    -- red under: a line with no words that makes the item pending each time it is read
+    assertEqual(tries, 11)
+    assertEqual(stats(got), "stamina=7")
+    assertEqual(#got.uncounted, 1)
+end)

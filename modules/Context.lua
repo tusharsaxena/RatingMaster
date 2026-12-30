@@ -240,6 +240,7 @@ local function refresh()
 end
 
 function Context.Get()
+    if NS.IsStoodDown() then Context.Invalidate() end
     if stale or changed then refresh() end
     return ctx
 end
@@ -255,7 +256,8 @@ function Context.Invalidate() stale, changed, retold = true, true, true end
 -- ── The game's events ─────────────────────────────────────────────────────────────────────────
 -- They only mark: a mark costs nothing, and the next new item reads the numbers once.
 
-function NS.addon:OnCharacterChanged(event)
+function NS.addon:OnCharacterChanged(event, unit)
+    if event == "PLAYER_SPECIALIZATION_CHANGED" and not Context.MayBeYou(unit) then return end
     stale, changed, settling = true, true, true
     if event ~= "PLAYER_EQUIPMENT_CHANGED" then retold = true end
 end

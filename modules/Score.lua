@@ -207,11 +207,15 @@ local WHOLE = { { "Ap", "attackPower", "rangedAttackPower" }, { "HitRating", "hi
                 { "AllResist", "fireResist", "natureResist", "frostResist", "shadowResist", "arcaneResist" } }
 local pawnName
 
-local function whole(left, row)
+-- What every part of the row has: the part of the points that Pawn's one name stands for.
+local function inCommon(left, row)
+    local least
     for i = 2, #row do
-        if left[row[i]] ~= left[row[2]] and Catalog.Has(row[i]) then return false end
+        local n = left[row[i]]
+        if not n and Catalog.Has(row[i]) then return nil end
+        if n and (not least or n < least) then least = n end
     end
-    return left[row[2]] ~= nil
+    return least
 end
 
 function Score.ForPawn(points)
@@ -222,13 +226,17 @@ function Score.ForPawn(points)
     local out, left = {}, {}
     for key, n in pairs(points) do left[key] = n end
     for _, row in ipairs(WHOLE) do
-        if whole(left, row) then
-            out[row[1]] = left[row[2]]
-            for i = 2, #row do left[row[i]] = nil end
+        local n = inCommon(left, row)
+        if n then
+            out[row[1]] = n
+            for i = 2, #row do
+                local rest = (left[row[i]] or n) - n
+                left[row[i]] = rest ~= 0 and rest or nil
+            end
         end
     end
     for key, n in pairs(left) do
-        if pawnName[key] then out[pawnName[key]] = n end
+        if pawnName[key] then out[pawnName[key]] = (out[pawnName[key]] or 0) + n end
     end
     return out
 end

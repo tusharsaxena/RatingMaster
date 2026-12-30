@@ -346,3 +346,32 @@ test("preview: your worn gear and your kept answers are untouched by it", functi
     assertEqual(ctx.worn[5], "mine")
     assertEqual(g.ns.Context.Get(), ctx)
 end)
+
+test("preview: another player's change of specialization does not draw it again", function()
+    local g = start(open())
+    local builds, build = 0, g.ns.ItemTip.Build
+    g.ns.ItemTip.Build = function(...) builds = builds + 1 return build(...) end
+    g.m.__fire("PLAYER_SPECIALIZATION_CHANGED", "party2")
+    g.m.__fireTimers()
+    -- red under: an OnPreviewCharacter that does not ask whose change it was
+    assertEqual(builds, 0)
+    g.m.__fire("PLAYER_SPECIALIZATION_CHANGED", "player")
+    g.m.__fireTimers()
+    assertTrue(builds > 0, "yours does")
+end)
+
+test("preview: closed with the settings gone, it is not half faded when they come back", function()
+    local g = start(open())
+    local W, f = g.m.LibStub("LibKa0s-Widgets-1.0"), panel(g)
+    W.FadeMode("live")
+    closeSettings(g)
+    -- red under: a bare Hide, which leaves the library's fade standing where it was
+    assertFalse(f:IsShown())
+    assertFalse(W.FadeIsFading(f) == true)
+    g.ns.ToggleTestMode()
+    assertTrue(shown(g), "and it opens again")
+    g.ns.ToggleTestMode()
+    W.FadeFinish()
+    assertFalse(f:IsShown(), "a close with the settings open fades out")
+    W.FadeMode(nil)
+end)
