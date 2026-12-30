@@ -43,6 +43,19 @@ These four guard every value themselves, so what they return is plain.
 | `ItemLines(link)` | the item's tooltip lines: text, right text, kind and whether the client grayed it; or nil and why |
 | `SettleStat(sum, most, own, added)` | one amount out of `GetItemStats`' and the printed one |
 
+## Your character (`core/CompatStats.lua`)
+
+These guard every value themselves too.
+
+| Member | Answers |
+|---|---|
+| `Read(kind, index, name, ...)` | one return of a client function if it is plain and of that type; nil and `"secret"` when hidden; nil when absent |
+| `WornLink(slot)` | the link worn in a slot, or nil and why |
+| `WeaponKind(link)` | the item's class and subclass |
+| `TalentRanks()` | the ranks of each talent you have points in, by spell, or nil |
+
+## What is assumed
+
 Everything assumed about `GetItemStats` is in `ItemStats` and `SettleStat`: that its keys are `ITEM_MOD_*` and
 `RESISTANCE*_NAME`, that two keys can name one amount, and that it may or may not include the enchant. The printed
 lines settle the last two item by item. An answer from P-ITEM1 or P-ITEM2 changes one of these functions.

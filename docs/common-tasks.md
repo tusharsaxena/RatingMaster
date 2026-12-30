@@ -25,6 +25,12 @@
 - Route it through `L["..."]`, the key being the English text, and add `L["..."] = true` to
   `locales/enUS.lua` in key order.
 
+## Add or refresh a WoW Forever talent
+
+- Look the talent up in the client's data at wago.tools: `SpellEffect` for what it does, `TraitDefinitionEffectPoints`
+  and `CurvePoint` for the percentage at each rank. No source, no row: list it in `docs/known-limitations.md`.
+- Add a `raises` or `turns` line to `defaults/Talents_Forever.lua`, and move `BUILD` when every row was read again.
+
 ## Add a perf bucket
 
 - Declare it in `core/PerfSetup.lua`, bracket the code in the gated shape (performance-§2), and add a

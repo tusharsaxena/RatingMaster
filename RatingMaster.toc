@@ -76,12 +76,19 @@ core\LauncherSetup.lua
 defaults\Profile.lua
 # LOAD-BEARING: NS.Catalog, read at FILE SCOPE by modules\Reader.lua; reads NS.L at FILE SCOPE.
 defaults\Catalog.lua
+# Conventional: data, read at CALL time by modules\Context.lua.
+defaults\Formulas_Forever.lua
+defaults\Talents_Forever.lua
 
 # Modules
 # LOAD-BEARING: NS.LineText, read at FILE SCOPE by modules\Reader.lua.
 modules\LineText.lua
 # LOAD-BEARING: NS.Reader; reads NS.Compat, NS.LineText and NS.Catalog at FILE SCOPE.
 modules\Reader.lua
+# LOAD-BEARING: NS.Context; adds its event rows to NS.FEATURE_EVENTS and NS.STAND_UP at FILE SCOPE.
+modules\Context.lua
+# LOAD-BEARING: NS.Converter; reads NS.Compat and NS.Catalog at FILE SCOPE.
+modules\Converter.lua
 # Conventional: the report's sections, read at RUN time by core\DebugLogSetup.lua's descriptor.
 modules\Diagnostics.lua
 # LOAD-BEARING: `/rtm probe`; adds its combat row to NS.FEATURE_EVENTS and NS.STAND_DOWN at FILE SCOPE.

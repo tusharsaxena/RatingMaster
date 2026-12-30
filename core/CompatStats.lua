@@ -177,3 +177,64 @@ function Compat.ItemLines(link)
     if waiting ~= nil and out[1] and out[1].text == waiting then return nil, "pending" end
     return out
 end
+
+-- ── Your character (modules/Context.lua, modules/Converter.lua) ─────────────────────────────────
+--
+--   Compat.Read(kind, index, name, ...)   one plain return of a client function, or nil and "secret" when
+--                                         the client hides it, nil alone when it has no such answer
+--   Compat.WornLink(slot)                 the link of what you wear there, or nil and why
+--   Compat.WeaponKind(link)               the item's class and subclass, from the link alone
+--   Compat.TalentRanks()                  { [spell] = ranks } for the talents you have points in, or nil
+
+--- @param kind string the type the return has to be
+--- @param index number which return
+function Compat.Read(kind, index, name, ...)
+    local got = answer(name, ...)
+    if not got then return nil end
+    if Compat.IsSecret(got[index]) then return nil, "secret" end
+    return plain(got[index], kind)
+end
+
+function Compat.WornLink(slot) return Compat.Read("string", 1, "GetInventoryItemLink", "player", slot) end
+
+function Compat.WeaponKind(link)
+    return Compat.Read("number", 6, "C_Item.GetItemInfoInstant", link), Compat.Read("number", 7, "C_Item.GetItemInfoInstant", link)
+end
+
+local function member(t, key, kind) return t and plain(t[key], kind) or nil end
+
+local function talentConfig()
+    local id = Compat.Read("number", 1, "C_ClassTalents.GetActiveConfigID")
+    if id then return id end
+    local group = Compat.Read("number", 1, "C_SpecializationInfo.GetActiveSpecGroup")
+    return group and Compat.Read("number", 1, "C_SpecializationInfo.GetCombatConfigIDForSpecGroup", group)
+end
+
+-- The spell and the ranks of one talent, or nil when you have no point in it.
+local function talentOf(config, node)
+    local info = Compat.Read("table", 1, "C_Traits.GetNodeInfo", config, node)
+    local ranks = member(info, "activeRank", "number") or member(info, "ranksPurchased", "number") or 0
+    if ranks <= 0 then return nil end
+    local active = member(info, "activeEntry", "table")
+    local entryID = member(active, "entryID", "number") or member(member(info, "entryIDs", "table"), 1, "number")
+    local entry = entryID and Compat.Read("table", 1, "C_Traits.GetEntryInfo", config, entryID)
+    local definitionID = member(entry, "definitionID", "number")
+    local definition = definitionID and Compat.Read("table", 1, "C_Traits.GetDefinitionInfo", definitionID)
+    return member(definition, "spellID", "number"), ranks
+end
+
+--- Walks the whole tree, so it is for a change of talents and never for each hover.
+function Compat.TalentRanks()
+    local config = talentConfig()
+    local info = config and Compat.Read("table", 1, "C_Traits.GetConfigInfo", config)
+    local trees = member(info, "treeIDs", "table")
+    if not trees then return nil end
+    local out = {}
+    for _, tree in ipairs(trees) do
+        for _, node in ipairs(Compat.Read("table", 1, "C_Traits.GetTreeNodes", tree) or {}) do
+            local spell, ranks = talentOf(config, node)
+            if spell then out[spell] = ranks end
+        end
+    end
+    return out
+end

@@ -13,10 +13,12 @@
 | Event | Handler | Why |
 |---|---|---|
 | `PLAYER_REGEN_DISABLED` | `addon:OnEnterCombat`, `addon:OnProbeCombat` | Combat ends test mode; an armed probe reads the fight |
+| `PLAYER_ENTERING_WORLD`, `PLAYER_EQUIPMENT_CHANGED`, `PLAYER_LEVEL_UP`, `PLAYER_LEVEL_CHANGED`, `PLAYER_TALENT_UPDATE`, `PLAYER_SPECIALIZATION_CHANGED`, `TRAIT_CONFIG_UPDATED`, `ACTIVE_COMBAT_CONFIG_CHANGED` | `addon:OnCharacterChanged` | Read the character again, and drop what was worked out for the old one |
+| `UNIT_STATS`, `COMBAT_RATING_UPDATE`, `MASTERY_UPDATE`, `PLAYER_REGEN_ENABLED` | `addon:OnCharacterValues` | Read the character's numbers again at the next new item |
 | `MODIFIER_STATE_CHANGED` | the probe's own target | Only while `/rtm probe shift` is armed |
 
-The first is registered from `NS.FEATURE_EVENTS` by the stand-up and dropped by the stand-down, which also
-disarms the probe.
+All but the last are registered from `NS.FEATURE_EVENTS` by the stand-up and dropped by the stand-down, which also
+disarms the probe. The character's events only set a mark: nothing is read until an item needs it.
 
 ## The stand-down
 
@@ -33,7 +35,7 @@ General visibility setting says about combat. A tooltip module asks it before it
 
 `NS.Reader.Read(link)` answers `{ link, equipLoc, classID, subClassID, stats, uncounted, set }`, or nil and why:
 `"pending"` while the client is fetching the item, `"secret"` when part of it may not be read, nothing for what is
-not gear. Nothing calls it yet.
+not gear.
 
 - `Compat.ItemStats` comes first. A stat it leaves out is read from the tooltip's lines, and `Compat.SettleStat`
   joins the two so that each stat is counted once.
@@ -45,6 +47,24 @@ not gear. Nothing calls it yet.
 - `stats` uses the catalog's keys. Hit, crit, haste and the like hold the rating on the item there; the converter turns
   them into percentages. `Catalog.INPUTS` holds the few item stats that are no result: percentages printed on the
   item, and one weapon skill each.
+
+## From numbers to results
+
+`NS.Converter.Convert(item.stats, NS.Context.Get(), opts)` answers `{ [catalogKey] = { value, estimate, from } }`.
+Nothing calls it yet.
+
+- `NS.Context` keeps one table about your character: totals, ratings, talents, worn links. A value read outside
+  combat is kept through a fight, and a secret never replaces it. Where a client function itself answers secrets in a
+  fight, `perPoint` stands in: what one more point was worth when it could last be read.
+- `NS.Context.Signature()` changes with gear, talents, specialization and level, so a result can be kept under it. It
+  also changes when a character first seen in a fight can be read properly.
+- A conversion need not be a straight line, so each is what you have with the item less what you have without it.
+  `opts.without` takes the worn item's stats off first. For a swap, convert both items `without` the worn one: the two
+  totals then differ by exactly what changes.
+- A talent that raises an attribute is applied before the attribute is converted; one that raises a whole result
+  (health, mana, block value) is applied last. `from` keeps the points printed on the item and the talent's spell.
+- `estimate` is true only for a published formula. There is none today: every number is the client's or comes from
+  Blizzard's own interface code and data.
 
 ## Test mode
 

@@ -30,4 +30,5 @@ files["tests/"] = {
 -- called with self by AceAddon and AceEvent.
 files["core/Database.lua"] = { ignore = { "212/self" } }
 files["core/RatingMaster.lua"] = { ignore = { "212/self" } }
+files["modules/Context.lua"] = { ignore = { "212/self" } }    -- its two AceEvent methods
 files["modules/Probe.lua"] = { ignore = { "212/self" } }      -- its two AceEvent methods

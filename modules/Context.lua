@@ -1,0 +1,200 @@
+local _, NS = ...
+-- modules/Context.lua — your character, as the converter needs it: what the client last said in plain numbers.
+--
+--   Context.Get() -> ctx        one table, kept and refreshed; read it, never write to it
+--   Context.Signature() -> string   changes with your gear, talents, specialization or level, and with nothing
+--                               else: a result kept under one signature holds until it changes
+--   Context.Invalidate()        read everything again on the next ask
+--
+-- ctx = {
+--   class, level                          "MAGE", 60
+--   spec, role, primary                   Retail: specialization id, "TANK", the main attribute's index
+--   formulas                              NS.Formulas_Forever on WoW Forever, nil on Retail
+--   attributes = { [key] = n }            your totals, gear and buffs included
+--   ratings = { [key] = n }               your rating points, by the catalog row that has a `rating`
+--   perPoint = { [name] = { [key] = n } } what one more point gives, by a client function's name; the
+--                                         converter's stand-in while that function answers secrets
+--   healthPerStamina, healthFactor, dodgePerAgility, manaPerSpirit, healthPerSpirit, masteryFactor
+--   talents = { raises = { [what] = factor }, turns = { row and its percentage } }
+--   skills = { [input key] = true }       the weapon skills of the weapons you wear
+--   worn = { [slot] = link }
+--   partial                               a value has never been read outside combat, or not at all
+-- }
+--
+-- SECRETS. A character's values can be secret in combat, and some answer differently there. So a value read
+-- outside combat is kept through the fight, a secret never replaces it, and leaving combat reads it again.
+
+NS.Context = {}
+local Context = NS.Context
+local Compat = NS.Compat
+
+local ATTRIBUTES = { "strength", "agility", "stamina", "intellect", "spirit" }      -- UnitStat's order
+Context.ATTRIBUTE_INDEX = {}
+for index, key in ipairs(ATTRIBUTES) do Context.ATTRIBUTE_INDEX[key] = index end
+
+local BY_STAT = {
+    GetAttackPowerForStat = { "strength", "agility" },
+    GetRangedAttackPowerForStat = { "strength", "agility" },
+    GetCritChanceFromStat = { "agility" },
+    GetSpellCritChanceFromStat = { "intellect" },
+}
+local STEP = 100                         -- points one slope is measured over, so rounding hardly shows
+local FOREVER = { "forever" }
+local FIRST_SLOT, LAST_SLOT = 1, 19
+local WEAPON_SLOTS = { 16, 17, 18 }
+
+local ctx = { attributes = {}, ratings = {}, perPoint = {}, talents = { raises = {}, turns = {} }, skills = {}, worn = {} }
+for name in pairs(BY_STAT) do ctx.perPoint[name] = {} end
+
+local stale, changed = true, true        -- the values, and what the signature is made of
+local signature
+
+-- One value into its place. A secret, or anything read in a fight, never replaces a value already there.
+local function keep(into, key, value, why)
+    local fighting = Compat.InCombatLockdown()
+    if into[key] ~= nil and (why == "secret" or fighting) then return end
+    if why == "secret" or (fighting and value ~= nil) then ctx.partial = true end
+    into[key] = value
+end
+
+local function readNumbers()
+    for index, key in ipairs(ATTRIBUTES) do
+        keep(ctx.attributes, key, Compat.Read("number", 2, "UnitStat", "player", index))
+    end
+    for _, row in ipairs(NS.Catalog.List()) do
+        if row.rating then keep(ctx.ratings, row.key, Compat.Read("number", 1, "GetCombatRating", row.rating)) end
+    end
+    keep(ctx, "healthPerStamina", Compat.Read("number", 1, "UnitHPPerStamina", "player"))
+    keep(ctx, "masteryFactor", Compat.Read("number", 2, "GetMasteryEffect"))
+    if not ctx.formulas then keep(ctx, "healthFactor", Compat.Read("number", 1, "GetUnitMaxHealthModifier", "player")) end
+end
+
+local function slope(name, key)
+    local index, have = Context.ATTRIBUTE_INDEX[key], ctx.attributes[key]
+    if not have then return nil end
+    local low, why = Compat.Read("number", 1, name, index, have)
+    local high = Compat.Read("number", 1, name, index, have + STEP)
+    if not (low and high) then return nil, why end
+    return (high - low) / STEP
+end
+
+-- A function that answers for all of an attribute you have: what one point of it is worth.
+local function share(key, unit, name)
+    local all, why = Compat.Read("number", 1, name)
+    local have = ctx.attributes[key]
+    if not (all and have and have > 0) then return nil, why end
+    return all * unit / have
+end
+
+local function readShares()
+    for name, keys in pairs(BY_STAT) do
+        for _, key in ipairs(keys) do keep(ctx.perPoint[name], key, slope(name, key)) end
+    end
+    local F = ctx.formulas
+    keep(ctx, "dodgePerAgility", share("agility", F and F.DODGE_UNIT or 1, "GetDodgeChanceFromAttribute"))
+    if not F then return end
+    keep(ctx, "manaPerSpirit", share("spirit", 5, "GetManaRegenFromSpirit"))             -- a second's worth, times 5
+    keep(ctx, "healthPerSpirit", share("spirit", 5 * F.STANDING, "GetHealthRegenFromSpirit"))
+end
+
+-- ── Who you are ───────────────────────────────────────────────────────────────────────────────
+
+local function readSpecialization()
+    if ctx.formulas then return end
+    local index = Compat.Read("number", 1, "C_SpecializationInfo.GetSpecialization")
+    if not index then return end
+    local sex = Compat.Read("number", 1, "UnitSex", "player")
+    local got = "C_SpecializationInfo.GetSpecializationInfo"
+    ctx.spec = Compat.Read("number", 1, got, index, false, false, nil, sex)
+    ctx.role = Compat.Read("string", 5, got, index, false, false, nil, sex)
+    ctx.primary = Compat.Read("number", 6, got, index, false, false, nil, sex)
+end
+
+-- The talent rows you have points in. Answers them as text for the signature.
+local function readTalents()
+    local raises, turns, said = {}, {}, {}
+    local ranks = ctx.formulas and Compat.TalentRanks() or {}
+    for _, row in ipairs(ctx.formulas and NS.Talents_Forever.ROWS or {}) do
+        local rank = row.class == ctx.class and ranks[row.spell]
+        local percent = rank and row.ranks[math.min(rank, #row.ranks)]
+        if percent then
+            said[#said + 1] = row.spell .. "=" .. rank
+            if row.raises then
+                raises[row.raises] = (raises[row.raises] or 1) * (1 + percent / 100)
+            else
+                turns[#turns + 1] = { row = row, percent = percent }
+            end
+        end
+    end
+    ctx.talents = { raises = raises, turns = turns }
+    return table.concat(said, ",")
+end
+
+local function readGear()
+    local said = {}
+    for slot = FIRST_SLOT, LAST_SLOT do
+        local link, why = Compat.WornLink(slot)
+        if why ~= "secret" then ctx.worn[slot] = link end
+        said[slot] = ctx.worn[slot] or ""
+    end
+    ctx.skills = {}
+    for _, slot in ipairs(WEAPON_SLOTS) do
+        local skill = Context.SkillOf(ctx.worn[slot])
+        if skill then ctx.skills[skill] = true end
+    end
+    return table.concat(said, "\n")
+end
+
+--- The weapon skill input a weapon uses, from its link or its class and subclass; nil for anything else and
+--- on a client without weapon skills.
+function Context.SkillOf(link, classID, subClassID)
+    local F = ctx.formulas
+    if not F then return nil end
+    if link then classID, subClassID = Compat.WeaponKind(link) end
+    return classID == F.WEAPON_CLASS and F.SKILL_OF[subClassID] or nil
+end
+
+local function refresh()
+    stale, changed = false, false
+    ctx.partial = Compat.InCombatLockdown() and ctx.partial or nil      -- a fight cannot fill a hole for good
+    ctx.formulas = Compat.ForClient(FOREVER) and NS.Formulas_Forever or nil
+    ctx.class = Compat.Read("string", 2, "UnitClass", "player") or ctx.class
+    ctx.level = Compat.Read("number", 1, "UnitLevel", "player") or ctx.level
+    readSpecialization()
+    local talents, gear = readTalents(), readGear()
+    readNumbers()
+    readShares()
+    signature = table.concat({ tostring(ctx.class), tostring(ctx.level), tostring(ctx.spec), talents, gear,
+                               ctx.partial and "partial" or "" }, "|")
+end
+
+function Context.Get()
+    if stale or changed then refresh() end
+    return ctx
+end
+
+function Context.Signature()
+    -- A context with holes in it is worth another look as soon as any value moves.
+    if changed or (stale and ctx.partial) then refresh() end
+    return signature
+end
+
+function Context.Invalidate() stale, changed = true, true end
+
+-- ── The game's events ─────────────────────────────────────────────────────────────────────────
+-- Both only mark. UNIT_STATS comes for anyone near you, and its unit can be secret, so it is not looked at:
+-- a mark costs nothing and the next new item reads the numbers once.
+
+function NS.addon:OnCharacterChanged() Context.Invalidate() end
+function NS.addon:OnCharacterValues() stale = true end
+
+for _, event in ipairs({ "PLAYER_ENTERING_WORLD", "PLAYER_EQUIPMENT_CHANGED", "PLAYER_LEVEL_UP", "PLAYER_LEVEL_CHANGED",
+                         "PLAYER_TALENT_UPDATE", "PLAYER_SPECIALIZATION_CHANGED", "TRAIT_CONFIG_UPDATED",
+                         "ACTIVE_COMBAT_CONFIG_CHANGED" }) do
+    NS.FEATURE_EVENTS[#NS.FEATURE_EVENTS + 1] = { event, "OnCharacterChanged" }
+end
+for _, event in ipairs({ "UNIT_STATS", "COMBAT_RATING_UPDATE", "MASTERY_UPDATE", "PLAYER_REGEN_ENABLED" }) do
+    NS.FEATURE_EVENTS[#NS.FEATURE_EVENTS + 1] = { event, "OnCharacterValues" }
+end
+-- Nothing was heard while the addon stood down.
+NS.STAND_UP[#NS.STAND_UP + 1] = Context.Invalidate

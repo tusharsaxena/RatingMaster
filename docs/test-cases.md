@@ -105,6 +105,42 @@ Total.
 - reader: a secret anywhere in the item stops the read without raising
 - reader: what is not gear, and a client without the reads, answer nothing
 
+### test_context.lua (6)
+
+- context: the signature follows gear, level and talents, and nothing else
+- context: asking twice reads the client once
+- context: a character first read in a fight is read again after it, and old results with it
+- context: a value a fight changes without hiding it is left as it was
+- context: standing up again reads the character afresh
+- context: Retail keeps its specialization and reads no talent table
+
+### test_converter.lua (19)
+
+- convert_spell_hit_16_is_2: 16 spell hit rating is 2%
+- convert_spell_crit_28_is_2: 28 spell crit rating is 2%, and says what it came from
+- convert_int_13_mana_202_8: 13 Intellect with a talent worth 4% is 202.8 mana
+- convert_first_20_stat_points: the first 20 give one each
+- convert_dr_marginal_retail: a rating is worth what it adds on top of yours
+- convert: a swap's two totals differ by exactly what changes
+- convert_warrior_no_mana: a class without mana gets none, from any stat
+- convert_shield_class_block_value: 1 for each 20 Strength you reach, for the shield classes
+- convert_missing_api_drops_line: no function, no line, and nothing in its place
+- convert_secret_uses_last_plain: in a fight the last plain values do the work
+- convert_low_level: a level 1 character with nothing to divide by
+- convert_client_answer_not_estimate: only a published formula carries the mark
+- convert: Agility gives crit, dodge, armor and both attack powers on WoW Forever
+- convert: Spirit's mana regen is its own result, and a talent sends part of it on while you cast
+- convert: a talent that raises a whole result raises its parts with it
+- convert: item armor is raised alone, and only for the class whose talent it is
+- convert: a printed percentage needs no conversion and joins every result it is for
+- convert: weapon skill counts for the weapon you hold, or the one you are looking at
+- convert: Retail's own rules: the main attribute alone, mastery's factor, the health factor
+
+### test_talents.lua (2)
+
+- talents: every row has its two links, its ranks and one thing it does
+- talents: no talent does the same thing twice
+
 ### test_probe.lua (21)
 
 - probe_records_all_sections: one run saves every section of the design's list
@@ -299,6 +335,9 @@ Total.
 | test_compat.lua | 5 |
 | test_catalog.lua | 3 |
 | test_reader.lua | 14 |
+| test_context.lua | 6 |
+| test_converter.lua | 19 |
+| test_talents.lua | 2 |
 | test_probe.lua | 21 |
 | test_launcher.lua | 5 |
 | test_skinsetup.lua | 5 |
@@ -318,4 +357,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **188** |
+| **Total** | **215** |

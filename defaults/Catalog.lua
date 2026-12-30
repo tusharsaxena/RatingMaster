@@ -12,9 +12,11 @@ local _, NS = ...
 --   lines    more client strings a tooltip line can be written with (modules/LineText.lua derives the
 --            usual ones from `stats`). A string that holds two numbers is { name, which number }
 --   school   the client strings naming a resistance's school
+--   rating   the client's rating index (CR_* in Blizzard's PaperDollFrame.lua, the same on both clients): the
+--            item's points are rating, and a client function says what percentage they are worth
 --
--- In an ITEM's stats a hit, crit, haste or defense row holds the rating or skill points the item gives;
--- in a RESULT it holds what those give (modules/Converter.lua). One key, two units, on purpose: the
+-- In an ITEM's stats a row with a `rating` holds the rating points the item gives; in a RESULT it holds
+-- the percentage those are worth (modules/Converter.lua). One key, two units, on purpose: the
 -- result of 16 `spellHit` is 2% `spellHit`.
 --
 -- The GetItemStats keys and the TOOLTIP_ITEM_STAT_* names are the client's own GlobalStrings, WoW Forever
@@ -69,14 +71,16 @@ row("physical", "rangedAttackPower", "number", L["Ranged attack power"],
     { "ITEM_MOD_ATTACK_POWER_SHORT", "ITEM_MOD_RANGED_ATTACK_POWER_SHORT" },
     { lines = { "TOOLTIP_ITEM_STAT_ATTACK_POWER_INCREASE", "TOOLTIP_ITEM_STAT_RANGED_ATTACK_POWER_INCREASE" } })
 row("physical", "hit", "percent", L["Hit"], { "ITEM_MOD_HIT_RATING_SHORT", "ITEM_MOD_HIT_MELEE_RATING_SHORT" },
-    { clients = FOREVER })
-row("physical", "crit", "percent", L["Crit"], { "ITEM_MOD_CRIT_RATING_SHORT", "ITEM_MOD_CRIT_MELEE_RATING_SHORT" })
+    { clients = FOREVER, rating = 6 })
+row("physical", "crit", "percent", L["Crit"], { "ITEM_MOD_CRIT_RATING_SHORT", "ITEM_MOD_CRIT_MELEE_RATING_SHORT" },
+    { rating = 9 })
 row("physical", "rangedHit", "percent", L["Ranged hit"],
-    { "ITEM_MOD_HIT_RATING_SHORT", "ITEM_MOD_HIT_RANGED_RATING_SHORT" }, { clients = FOREVER })
+    { "ITEM_MOD_HIT_RATING_SHORT", "ITEM_MOD_HIT_RANGED_RATING_SHORT" }, { clients = FOREVER, rating = 7 })
 row("physical", "rangedCrit", "percent", L["Ranged crit"],
-    { "ITEM_MOD_CRIT_RATING_SHORT", "ITEM_MOD_CRIT_RANGED_RATING_SHORT" }, { clients = FOREVER })
-row("physical", "haste", "percent", L["Haste"], { "ITEM_MOD_HASTE_RATING_SHORT" })
-row("physical", "expertise", "percent", L["Expertise"], { "ITEM_MOD_EXPERTISE_RATING_SHORT" }, { clients = FOREVER })
+    { "ITEM_MOD_CRIT_RATING_SHORT", "ITEM_MOD_CRIT_RANGED_RATING_SHORT" }, { clients = FOREVER, rating = 10 })
+row("physical", "haste", "percent", L["Haste"], { "ITEM_MOD_HASTE_RATING_SHORT" }, { rating = 18 })
+row("physical", "expertise", "percent", L["Expertise"], { "ITEM_MOD_EXPERTISE_RATING_SHORT" },
+    { clients = FOREVER, rating = 24 })
 -- The items' own lines name a weapon kind; those are the skill inputs below.
 row("physical", "weaponSkill", "number", L["Weapon skill"], nil, { clients = FOREVER })
 row("physical", "weaponDps", "regen", L["Weapon damage per second"], { "ITEM_MOD_DAMAGE_PER_SECOND_SHORT" },
@@ -106,19 +110,23 @@ row("spell", "healing", "number", L["Healing"],
     { "ITEM_MOD_SPELL_POWER_SHORT", "ITEM_MOD_SPELL_HEALING_DONE_SHORT" },
     { clients = FOREVER, lines = { "TOOLTIP_ITEM_STAT_SPELL_POWER_INCREASE", "TOOLTIP_ITEM_STAT_SPELL_HEALING_INCREASE",
                                    { HEAL_AND_DAMAGE, 1 } } })
-row("spell", "spellHit", "percent", L["Spell hit"], { "ITEM_MOD_HIT_SPELL_RATING_SHORT" }, { clients = FOREVER })
-row("spell", "spellCrit", "percent", L["Spell crit"], { "ITEM_MOD_CRIT_SPELL_RATING_SHORT" }, { clients = FOREVER })
+row("spell", "spellHit", "percent", L["Spell hit"], { "ITEM_MOD_HIT_SPELL_RATING_SHORT" },
+    { clients = FOREVER, rating = 8 })
+row("spell", "spellCrit", "percent", L["Spell crit"], { "ITEM_MOD_CRIT_SPELL_RATING_SHORT" },
+    { clients = FOREVER, rating = 11 })
 -- The client's haste sentence names attack speed and casting speed both.
-row("spell", "spellHaste", "percent", L["Spell haste"], { "ITEM_MOD_HASTE_RATING_SHORT" }, { clients = FOREVER })
+row("spell", "spellHaste", "percent", L["Spell haste"], { "ITEM_MOD_HASTE_RATING_SHORT" },
+    { clients = FOREVER, rating = 20 })
 row("spell", "spellPenetration", "number", L["Spell penetration"], { "ITEM_MOD_SPELL_PENETRATION_SHORT" },
     { clients = FOREVER, lines = { "TOOLTIP_ITEM_STAT_SPELL_PENETRATION_INCREASE" } })
 
 -- ── Defense ───────────────────────────────────────────────────────────────────────────────────
+-- The client's own words are "Increases defense skill by": points of skill, not a rating to convert.
 row("defense", "defense", "number", L["Defense"], { "ITEM_MOD_DEFENSE_SKILL_RATING_SHORT" },
     { clients = FOREVER, lines = { "TOOLTIP_ITEM_STAT_DEFENSE_INCREASE" } })
-row("defense", "dodge", "percent", L["Dodge"], { "ITEM_MOD_DODGE_RATING_SHORT" })
-row("defense", "parry", "percent", L["Parry"], { "ITEM_MOD_PARRY_RATING_SHORT" })
-row("defense", "block", "percent", L["Block"], { "ITEM_MOD_BLOCK_RATING_SHORT" })
+row("defense", "dodge", "percent", L["Dodge"], { "ITEM_MOD_DODGE_RATING_SHORT" }, { rating = 3 })
+row("defense", "parry", "percent", L["Parry"], { "ITEM_MOD_PARRY_RATING_SHORT" }, { rating = 4 })
+row("defense", "block", "percent", L["Block"], { "ITEM_MOD_BLOCK_RATING_SHORT" }, { rating = 5 })
 row("defense", "blockValue", "number", L["Block value"], { "ITEM_MOD_BLOCK_VALUE_SHORT" },
     { clients = FOREVER, lines = { "SHIELD_BLOCK_TEMPLATE", "TOOLTIP_ITEM_STAT_BLOCK_VALUE_INCREASE" } })
 
@@ -136,11 +144,11 @@ resistance("shadowResist", L["Shadow resistance"], 5, "SHADOW")
 resistance("arcaneResist", L["Arcane resistance"], 6, "ARCANE")
 
 -- ── Retail ────────────────────────────────────────────────────────────────────────────────────
-row("retail", "mastery", "percent", L["Mastery"], { "ITEM_MOD_MASTERY_RATING_SHORT" }, { clients = RETAIL })
-row("retail", "versatility", "percent", L["Versatility"], { "ITEM_MOD_VERSATILITY" }, { clients = RETAIL })
-row("retail", "leech", "percent", L["Leech"], { "ITEM_MOD_CR_LIFESTEAL_SHORT" }, { clients = RETAIL })
-row("retail", "avoidance", "percent", L["Avoidance"], { "ITEM_MOD_CR_AVOIDANCE_SHORT" }, { clients = RETAIL })
-row("retail", "speed", "percent", L["Speed"], { "ITEM_MOD_CR_SPEED_SHORT" }, { clients = RETAIL })
+row("retail", "mastery", "percent", L["Mastery"], { "ITEM_MOD_MASTERY_RATING_SHORT" }, { clients = RETAIL, rating = 26 })
+row("retail", "versatility", "percent", L["Versatility"], { "ITEM_MOD_VERSATILITY" }, { clients = RETAIL, rating = 29 })
+row("retail", "leech", "percent", L["Leech"], { "ITEM_MOD_CR_LIFESTEAL_SHORT" }, { clients = RETAIL, rating = 17 })
+row("retail", "avoidance", "percent", L["Avoidance"], { "ITEM_MOD_CR_AVOIDANCE_SHORT" }, { clients = RETAIL, rating = 21 })
+row("retail", "speed", "percent", L["Speed"], { "ITEM_MOD_CR_SPEED_SHORT" }, { clients = RETAIL, rating = 14 })
 
 -- ── Inputs: item stats that are no result of their own ────────────────────────────────────────
 --   gives   the results it adds to

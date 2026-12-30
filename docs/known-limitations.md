@@ -1,0 +1,54 @@
+# Known limitations — Ka0s Rating Master
+
+What the addon does not do, or does not know, today. What it leaves alone on purpose is in [scope.md](scope.md).
+
+## Still being built
+
+- The addon adds nothing to a tooltip yet. The comparer and the tooltip block come next.
+- Item lines, Summary, Stats, Comparison and Upgrade figure are pages with a sentence and no settings.
+- Test mode turns on and off, and shows nothing: the live preview has not been built. The first-run skin
+  picker turns it on too, for the same nothing.
+- The logo is the collection's Ka0s shield, standing in until Rating Master has its own.
+
+## Reading an item
+
+- A stat that `GetItemStats` leaves out, on a line whose words are in none of the client's strings, is listed as
+  not counted. An effect's own description can be such a line.
+
+## Turning stats into results
+
+- What the client's conversion functions answer has not been checked in the game. The probes
+  ([forever-probes.md](forever-probes.md), [retail-probes.md](retail-probes.md)) ask them.
+- Points of Defense are shown as Defense. The dodge, parry and block they bring are not added to those results.
+- Racial traits are not counted. Three on WoW Forever raise a stat by a percentage: The Human Spirit (Spirit), a
+  gnome's Expansive Mind (mana) and a tauren's Endurance (health). Those characters see slightly low numbers.
+- Mana per 5s (not casting) is all of Spirit's regen. A talent that keeps part of it going while you cast adds that
+  part to Mana per 5s too, so the two are not meant to be added together.
+- On Retail no talent is counted unless a client function already includes it, and the parry a tank gets from
+  Strength is not shown.
+
+## Talents that are not counted on WoW Forever
+
+`defaults/Talents_Forever.lua` holds the talents that always raise a stat or turn one into another, each with its
+source. No such talent was left out for want of a source. These also touch a stat, but only some of the time or
+for one spell, so an item's worth cannot include them. All were read in build 1.60.1.71619 at
+[wago.tools](https://wago.tools/db2/Spell?build=1.60.1.71619).
+
+| Class | Talent | Why not |
+|---|---|---|
+| Druid | Heart of the Wild, its Stamina and Strength | In Bear Form or Cat Form alone. Its Intellect is counted |
+| Druid | Thick Hide, Moonkin Form | Armor in a form alone |
+| Druid | Predatory Strikes | Attack power in a form, from your level and not from a stat |
+| Hunter | Spirit Bond | Health regen while your pet is out |
+| Hunter | Rapid Recuperation, Resourcefulness | Mana regen for a few seconds |
+| Mage | Arcane Blast | Spell damage from Intellect, for a few seconds after each cast |
+| Mage | Arcane Wrath | One spell's own damage, from mana |
+| Mage | Frost Warding, Arcane Shielding | They strengthen armor spells |
+| Priest | Spirit Tap, Dark Inspiration | Spirit for a while |
+| Priest | Inspiration, Improved Inner Fire | Armor from a spell |
+| Shaman | Ancestral Healing | Armor for a while |
+| Shaman | Improved Stormstrike | Mana regen for a while |
+| Warlock | Demonic Knowledge | Spell damage from your level, with a demon out |
+| Warlock | Soul Harvest, Demonic Aegis | Mana regen for a while; stronger armor spells |
+
+Warriors and rogues have none. Talents that add a flat amount, such as 5% crit, do not change what an item is worth.

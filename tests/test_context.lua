@@ -1,0 +1,83 @@
+-- tests/test_context.lua — modules/Context.lua: when your character is read again, and what a kept result is
+-- good for. The character is tests/character.lua's.
+local T = _G.RTM_TEST
+local test, assertEqual, assertTrue = T.test, T.assertEqual, T.assertTrue
+local character = dofile("tests/character.lua")
+
+test("context: the signature follows gear, level and talents, and nothing else", function()
+    local ns, m, who = character("forever", {})
+    local first = ns.Context.Signature()
+    who.stats[4] = 500
+    m.__fire("UNIT_STATS", "player")
+    assertEqual(ns.Context.Signature(), first, "a buff does not empty the kept results")
+    assertEqual(ns.Context.Get().attributes.intellect, 500)
+    local seen = { [first] = true }
+    local function moved(what, event)
+        m.__fire(event)
+        local now = ns.Context.Signature()
+        assertTrue(not seen[now], what .. " did not change it")
+        seen[now] = true
+    end
+    who.links[5] = "|Hitem:19682|h"
+    moved("gear", "PLAYER_EQUIPMENT_CHANGED")
+    who.level = 61
+    moved("level", "PLAYER_LEVEL_UP")
+    who.talents = { [11232] = 1 }
+    moved("a talent", "TRAIT_CONFIG_UPDATED")
+    who.talents = { [11232] = 2 }
+    moved("its next rank", "TRAIT_CONFIG_UPDATED")
+end)
+
+test("context: asking twice reads the client once", function()
+    local reads = 0
+    local ns = character("forever", { change = function(m)
+        local real = m.UnitStat
+        m.UnitStat = function(...) reads = reads + 1; return real(...) end
+    end })
+    ns.Context.Get()
+    local after = reads
+    ns.Context.Get()
+    ns.Context.Signature()
+    assertTrue(after > 0)
+    assertEqual(reads, after)
+end)
+
+test("context: a character first read in a fight is read again after it, and old results with it", function()
+    local ns, m, who = character("forever", { fighting = true, hide = T.secret, change = T.installSecretValue })
+    assertEqual(ns.Context.Get().attributes.intellect, nil)
+    assertEqual(ns.Context.Get().partial, true)
+    local during = ns.Context.Signature()
+    who.fighting, who.hide = false, function(value) return value end
+    m.__fire("PLAYER_REGEN_ENABLED")
+    assertTrue(ns.Context.Signature() ~= during, "the holes are filled, so what was kept is not good")
+    assertEqual(ns.Context.Get().partial, nil)
+    assertEqual(ns.Context.Get().attributes.intellect, 200)
+end)
+
+test("context: a value a fight changes without hiding it is left as it was", function()
+    local ns, m, who = character("forever", {})
+    local before = ns.Context.Get().healthPerSpirit
+    who.fighting = true
+    m.GetHealthRegenFromSpirit = function() return 0 end
+    m.__fire("UNIT_STATS", "player")
+    assertEqual(ns.Context.Get().healthPerSpirit, before)
+end)
+
+test("context: standing up again reads the character afresh", function()
+    local ns, _, who = character("forever", {})
+    local first = ns.Context.Signature()
+    ns.SetByPath("enabled", false)
+    who.links[1] = "|Hitem:1|h"
+    ns.SetByPath("enabled", true)
+    assertTrue(ns.Context.Signature() ~= first)
+end)
+
+test("context: Retail keeps its specialization and reads no talent table", function()
+    local ns = character("retail", { spec = 63, role = "DAMAGER", primary = 4, talents = { [11232] = 5 } })
+    local ctx = ns.Context.Get()
+    assertEqual(ctx.formulas, nil)
+    assertEqual(ctx.spec, 63)
+    assertEqual(ctx.primary, 4)
+    assertEqual(ctx.talents.raises.intellect, nil)
+    assertTrue(ns.Context.Signature():find("63", 1, true) ~= nil)
+end)
