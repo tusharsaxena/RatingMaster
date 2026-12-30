@@ -112,6 +112,10 @@ local function readUse(read, line)
     return not more
 end
 
+local function readEffect(read, kind, line)
+    if kind ~= "use" or not readUse(read, line) then note(read, kind, line) end
+end
+
 local function readLine(read, line)
     local speed = line.right and LineText.Speed(line.right)
     if speed then read.own.weaponSpeed = speed end
@@ -119,8 +123,7 @@ local function readLine(read, line)
     local trigger, rest = LineText.Trigger(line.text)
     if rest == "" then read.pending = true end             -- the effect's words are still on their way
     local kind = trigger or line.kind
-    if kind == "use" and readUse(read, line) then return end
-    if kind == "use" or kind == "proc" then return note(read, kind, line) end
+    if kind == "use" or kind == "proc" then return readEffect(read, kind, line) end
     if line.gray or kind == "off" then return idle(read, line) end
     local gives = LineText.Match(line.text)
     if gives then
