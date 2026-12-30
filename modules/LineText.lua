@@ -227,6 +227,14 @@ local function learnMain(key, plus)
     if plus and name and name ~= "" then learn(key, "SPEC_FRAME_PRIMARY_STAT", plus, 1, 1, name) end
 end
 
+local function learnSchools(row)
+    local single = row.school and global("ITEM_RESIST_SINGLE")
+    for _, school in ipairs(single and row.school or {}) do
+        local name = global(school)
+        if name then learn(row.key, row.school[1], single, 1, 1, name) end
+    end
+end
+
 local function learnRow(row)
     local plus = global("TOOLTIP_ITEM_STAT_FORMAT")            -- "%c%s %s": sign, amount, the stat's name
     if row.main then learnMain(row.key, plus) end
@@ -241,11 +249,7 @@ local function learnRow(row)
         if type(line) == "table" then learnNamed(row.key, line[1], line[2]) else learnNamed(row.key, line, 1) end
     end
     for _, spell in ipairs(row.spells or {}) do learnSpell(row.key, spell) end
-    local single = row.school and global("ITEM_RESIST_SINGLE")
-    for _, school in ipairs(single and row.school or {}) do
-        local name = global(school)
-        if name then learn(row.key, row.school[1], single, 1, 1, name) end
-    end
+    learnSchools(row)
 end
 
 -- A weapon's extra elemental damage is inside its damage per second already: known, and no stat.
