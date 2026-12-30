@@ -108,6 +108,26 @@ test("lines_max_two: two results at most, in your order, and full detail shows t
     assertTrue(hover(g, "item")[2]:find("dodge", 1, true) ~= nil, "your list edited shows on the next hover")
 end)
 
+test("lines: many results go on rows of their own, none wider than a line of two", function()
+    local agility = { ITEM_MOD_AGILITY_SHORT = 10 }
+    local all, g = one("+10 Agility", agility, { class = "HUNTER" }, "forever", true)
+    local rows = 0
+    for row in (all .. "\n"):gmatch("(.-)\n") do
+        rows = rows + 1
+        assertTrue(#row <= 60, #row .. ": " .. row)
+        assertTrue(rows == 1 or row:find("^    [+]") ~= nil, row)
+    end
+    assertEqual(rows, 2)
+    g.keys.shift = false
+    assertEqual(hover(g, "item")[2], "+10 Agility (+20 ranged attack power, +0.50% ranged crit)")
+    -- A sentence longer than a row is wrapped by the game, and so is what follows it.
+    local long = "Equip: " .. ("word "):rep(12) .. "+10 Agility"
+    local texts = g.ns.TipLines.Build({ item = { lines = { [long] = g.ns.Answer.For("item").item.lines["+10 Agility"] } },
+        result = g.ns.Answer.For("item").result }, { list = g.ns.StatLists.For(g.ns.Context.Get()), ctx = g.ns.Context.Get(),
+        detail = true, most = 2, decimals = 2 })
+    assertTrue(texts[long]:find("dodge", 1, true) ~= nil and not texts[long]:find("\n", 1, true), texts[long])
+end)
+
 test("lines_idempotent: a line is written once, however often the tooltip is told of", function()
     local g = open({ vest = vest() })
     local first = table.concat(hover(g, "vest"), "\n")

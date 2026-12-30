@@ -31,6 +31,7 @@ local BADGE = { char = 6.6, pad = 8, gap = 12 }
 local PER_LINE = 40                                     -- letters on one line of Gain and lose
 local INDENT = "    "
 local MOST_UNCOUNTED = 6
+local UNCHANGED = L["No change in the stats you show"]
 local FOOT = { talents = L["%s, with your talents"], race = L["%s, with your race's trait"] }
 
 -- ── Room ──────────────────────────────────────────────────────────────────────────────────────
@@ -48,7 +49,7 @@ local function blank(width)
     return blanks[width]
 end
 
-local function letters(text) return select(2, text:gsub("[^\128-\191]", "")) end
+local letters = Text.Letters
 
 local function geometryAt(size)
     local scale, out = size / BASE, { scale = size / BASE }
@@ -90,7 +91,8 @@ local function changeOf(run, key, row)
     return marked(run, text, row), Text.Tone(key, way), way
 end
 
--- Whether a result has anything to say: in a column its total or its change is more than nothing once written.
+-- Whether a result has anything to say: in a column its total or its change is more than nothing once written. One that
+-- is there and stays as it is leaves `run.unchanged` set, whether it is shown or not.
 local function speaks(run, key)
     local still = true
     for _, column in ipairs(run.columns) do
@@ -102,7 +104,9 @@ local function speaks(run, key)
             still = still and nothing
         end
     end
-    return not still and not (run.cfg.hideUnchanged and run.mode ~= "worn")
+    if still then return false end
+    run.unchanged = true
+    return not run.cfg.hideUnchanged or run.mode == "worn"
 end
 
 -- The results to show, in your order.
@@ -262,7 +266,7 @@ function LAYOUT.gain(run, keys)
     group(run, L["Gain"], "rtm.gain", gains)
     group(run, L["Lose"], "rtm.loss", losses)
     group(run, L["Other"], "gtip.muted", others)
-    if not (gains[1] or losses[1] or others[1]) then note(run, L["Nothing changes"]) end
+    if not (gains[1] or losses[1] or others[1]) then note(run, UNCHANGED) end
     for _, key in ipairs(keys) do source(run, key, label(key)) end
 end
 
@@ -354,7 +358,11 @@ end
 
 local function body(run, comparison)
     against(run, comparison)
-    if run.keys[1] then layoutOf(run)(run, run.keys) else note(run, L["None of the stats you show is on these items"]) end
+    if run.keys[1] then
+        layoutOf(run)(run, run.keys)
+    else
+        note(run, run.unchanged and UNCHANGED or L["None of the stats you show is on these items"])
+    end
     uncounted(run)
     if run.estimated then note(run, L["~ worked out from a published formula, not by the game"]) end
 end

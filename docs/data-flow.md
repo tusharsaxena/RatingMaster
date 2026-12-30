@@ -133,7 +133,7 @@ An item tooltip is filled → `ItemTip` → `Answer.For(link)` → `TipLines.Bui
 - A line gets its share of `answer.result`, the numbers the block shows. An item's own Intellect and its enchant's then add up
   to the block's figure.
 - Results come in the order of your stat list: the *always* ones, at most `lines.most`, and in full detail the *shift*
-  ones too and no limit. What the line prints itself is left out. A rating is said as its percentage alone, with no
+  ones too and no limit, on rows of about 60 letters, so the tooltip gets no wider than for two results. What the line prints itself is left out. A rating is said as its percentage alone, with no
   name when the line has no other number.
 - A line whose words are in no client string is still written after when `GetItemStats` has one stat of that very
   amount left over, and no other line or stat could be meant.
@@ -155,7 +155,10 @@ An item tooltip is filled → `ItemTip` → `Answer.For(link)` → `TipView.Buil
 - What stands between a line's two sides is hung there by `TipBlock` at a fixed width scaled by the tooltip's text size.
   A see-through picture in the right side keeps its room. The tooltip's width is never read, since it can be secret.
 - A rating's result is a percentage. A figure counts as changed by what is written: 0.001% is no change.
-- An item still loading is asked for again every 0.3 s, ten times at most, and out of combat its block is then added.
+- An item still loading is asked for again every 0.3 s, ten times at most for each fill, and out of combat its block is
+  then added.
+- The key refills a tooltip the client does not refill itself, unless its owner wrote on it by hand (Taint Notes in
+  [ARCHITECTURE.md](ARCHITECTURE.md)).
 - Three seconds after the start the table of the client's strings is built, so the first hover does not pay for it.
 
 ## The game's own changes

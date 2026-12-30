@@ -79,8 +79,26 @@ local function nameless(line, items)
     return #NS.LineText.Numbers(line.words) == 1
 end
 
+-- The game writes a stat's line on one row, however long, and the tooltip grows to fit. So a row that is full ends here.
+-- What follows a sentence longer than a row is wrapped by the game along with it.
+local ROW, NEXT = 60, "\n    "                          -- letters: a line with two results still fits on one row
+
+local function inRows(text, parts)
+    local used = Text.Letters(text) + 2                   -- with " ("
+    local whole, out = used > ROW, ""
+    for i, part in ipairs(parts) do
+        local more = Text.Letters(part) + 1                                   -- with its comma, or the bracket
+        local full = i > 1 and not whole and used + 1 + more > ROW
+        if i > 1 then
+            out, used = out .. (full and "," .. NEXT or ", "), full and #NEXT - 1 or used + 1
+        end
+        out, used = out .. part, used + more
+    end
+    return out
+end
+
 -- "+203 mana, +0.23% spell crit", or nil when there is nothing to say.
-local function wordsOf(line, items, opts)
+local function wordsOf(text, line, items, opts)
     if not items[1] then return nil end
     if nameless(line, items) then return items[1].text end
     local out = {}
@@ -88,7 +106,7 @@ local function wordsOf(line, items, opts)
         if i > opts.most and not opts.detail then break end
         out[i] = L["%s %s"]:format(item.text, Text.Word(item.key))
     end
-    return table.concat(out, ", ")
+    return inRows(text, out)
 end
 
 -- ── The line with it ──────────────────────────────────────────────────────────────────────────
@@ -109,7 +127,7 @@ function TipLines.Build(answer, opts)
     for text, line in pairs(answer.item.lines or {}) do
         local points = pointsOf(line)
         local items = next(points) and itemsOf(points, resultOf(line, points, answer, opts.ctx), opts)
-        local words = items and wordsOf(line, items, opts)
+        local words = items and wordsOf(text, line, items, opts)
         if words then out[text] = joined(text, Text.Colored(color, "gtip.title", "(" .. words .. ")")) end
     end
     return next(out) and out or nil

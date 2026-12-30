@@ -218,7 +218,7 @@ Total.
 - lists: Retail follows the main attribute, and the class before a specialization is chosen
 - lists: your own order and choice are used, with what it does not name added after it
 
-### test_item_tip.lua (26)
+### test_item_tip.lua (30)
 
 - tip_table_rows: each stat has its total and its change, in your list's order
 - tip: the figures shown, the heading, the badge and unchanged stats follow the settings
@@ -227,6 +227,7 @@ Total.
 - tip_bars_scaled_per_stat: a bar is a share of its own stat, left for less and right for more
 - tip: a layout with fewer parts leaves none of the last one's on show
 - tip_gain_lose: what you gain and what you lose are sentences
+- tip: with unchanged stats hidden, a copy of what you wear has no change, not no stats
 - tip_two_columns_any_layout: two rings are always one table of two changes
 - tip: with a figure for each, the better swap is named
 - tip: a two-hander is against both hands
@@ -236,6 +237,7 @@ Total.
 - tip_estimate_footnote_only_when_shown: the mark and its footnote come together
 - tip_item_not_loaded: no block, then one of its own accord once the item is there
 - tip: an item that never loads is given up, and a tooltip that moved on is left alone
+- tip: a link opened again is asked for afresh, however often it was asked for before
 - tip_gear_change_drops_cache: the next fill is against what you wear now
 - tip: your list edited, or the skin changed, shows on the next fill
 - tip: the same fill twice writes one block, and a repeat hover makes no garbage of ours
@@ -244,14 +246,17 @@ Total.
 - tip: a link the game hides is left alone
 - tip_disabled_writes_nothing: with the block off, the addon off or both on again
 - tip: the key refills a tooltip nobody else refills, out of combat alone
+- tip: the key leaves a tooltip alone when its owner wrote on it after the game, or we have nothing to say
+- tip: the key works under another addon's lines, and on a block that came late
 - tip: the client's words are made ready before the first hover
 - tip: on Retail the block shows Retail's stats
 
-### test_tip_lines.lua (16)
+### test_tip_lines.lua (17)
 
 - lines_vest: each stat says what it gives, and the rest of the vest is as the game wrote it
 - lines: the text is in the skin's yellow, and the line keeps its own color after it
 - lines_max_two: two results at most, in your order, and full detail shows them all
+- lines: many results go on rows of their own, none wider than a line of two
 - lines_idempotent: a line is written once, however often the tooltip is told of
 - lines_unknown_left_alone: words of no client string, use effects and grayed lines
 - lines: a number is only taken for the game's when no other line could mean it
@@ -483,8 +488,8 @@ Total.
 | test_score.lua | 13 |
 | test_answer.lua | 12 |
 | test_stat_lists.lua | 5 |
-| test_item_tip.lua | 26 |
-| test_tip_lines.lua | 16 |
+| test_item_tip.lua | 30 |
+| test_tip_lines.lua | 17 |
 | test_tip_compare.lua | 9 |
 | test_talents.lua | 2 |
 | test_probe.lua | 21 |
@@ -506,4 +511,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **336** |
+| **Total** | **341** |

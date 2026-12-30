@@ -6,6 +6,7 @@ local _, NS = ...
 --   TipText.Tone(key, way)                 the color token of a change
 --   TipText.Word(key)                      a result inside a sentence: "+203 mana"
 --   TipText.Plain(n)                       a number of points: "16", "13.4"
+--   TipText.Letters(text)                  how many letters it has, not bytes
 --   TipText.Colored(color, token, text)    the text in a token's color, as a part of a line; `color` is NS.SkinColor's like
 --   TipText.Against(comparison), .Best(comparison), .Column(slot), .Note(note), .Badge(comparison, source)
 --
@@ -52,6 +53,8 @@ function TipText.Plain(n)
     if math.abs(n - near) < 0.05 then return Compat.GroupDigits(near) end
     return ("%.1f"):format(n)
 end
+
+function TipText.Letters(text) return select(2, text:gsub("[^\128-\191]", "")) end
 
 function TipText.Colored(color, token, text)
     local r, g, b = color(token)

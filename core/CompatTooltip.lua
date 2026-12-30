@@ -6,6 +6,8 @@ local _, NS = ...
 --   Compat.ShownLink(tip)           the same, asked of the tooltip itself: nil while it is hidden
 --   Compat.LineOf(fontString)       the text of one line, or nil when it is hidden or there is none
 --   Compat.RefillsItself(tip)       whether the client fills this tooltip again by itself, about five times a second
+--   Compat.HookFilled(tip, fn)      fn(tip, pieces) after every fill of the client's, all callbacks done; `pieces` when
+--                                   its owner builds the tooltip bit by bit. A post-hook, never taken off again
 --   Compat.RefreshTooltip(tip)      has the client fill it again; whether it could be asked
 --   Compat.ModifierDown(key)        "shift" | "ctrl" | "alt"
 --   Compat.GroupDigits(n)           a whole number in the client's own grouping ("12,345")
@@ -50,6 +52,15 @@ end
 function Compat.RefillsItself(tip)
     local ok, owner = pcall(tip.GetOwner, tip)
     return ok and type(owner) == "table" and type(owner.UpdateTooltip) == "function"
+end
+
+-- Every SetHyperlink, SetBagItem and the like ends in ProcessInfo (TooltipDataHandler.lua, the same on both clients).
+function Compat.HookFilled(tip, fn)
+    if type(tip) ~= "table" or type(tip.ProcessInfo) ~= "function" or not hooksecurefunc then return false end
+    hooksecurefunc(tip, "ProcessInfo", function(_, info)
+        fn(tip, not Compat.IsSecret(info) and type(info) == "table" and info.append == true)
+    end)
+    return true
 end
 
 -- Blizzard's code run from ours, so it is asked for out of combat alone (docs/ARCHITECTURE.md, Taint Notes).

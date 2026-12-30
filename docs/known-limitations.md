@@ -27,6 +27,9 @@ What the addon does not do, or does not know, today. What it leaves alone on pur
 - The worn-item tooltips beside the main one, and other addons' tooltips, get no block.
 - An item that finishes loading in a fight gets its block the next time the tooltip is filled.
 - In a fight, the key for full detail does nothing to a tooltip opened from a chat link until it is opened again.
+- Some addons write lines of their own on the game's tooltip after the item, such as a row of Ka0s Loot History or a
+  gear cell of Ka0s Better Who. Pressing or letting go of the key over one changes nothing, since filling it again
+  would wipe those lines. Hold the key before you hover.
 
 ## The game's own changes
 

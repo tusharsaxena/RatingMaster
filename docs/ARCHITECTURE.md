@@ -74,6 +74,9 @@ Two things run outside that callback, both out of combat alone and both on the g
 - When the key for full detail moves over a tooltip whose owner has no `UpdateTooltip` (a chat link), the client is
   asked to fill it again (`RefreshData`, under `pcall`). Blizzard's fill then runs from our code and what it writes is
   tainted until the next hover fills it afresh. A bag or character sheet item is never asked: the client refills it itself.
+  Filling again wipes the lines an owner added by hand after `SetHyperlink`, so it is asked only for an item there is an
+  answer for, on a tooltip with exactly the lines the client's own fill left. A post-hook on the two tooltips' `ProcessInfo`
+  (`Compat.HookFilled`), put on once, counts them after every addon's callback. It reads the count and writes nothing.
 
 The game's own changes under a worn item are written after that item's callback, so they are reached by a post-hook
 (`hooksecurefunc`) on `TooltipComparisonManager.SetItemTooltip`, put on once. No Blizzard function is replaced or called,

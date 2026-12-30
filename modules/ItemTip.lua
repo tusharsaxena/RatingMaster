@@ -21,7 +21,8 @@ local _, NS = ...
 -- our own code, out of combat alone, and never fills the tooltip again.
 --
 -- THE KEY for full detail. A tooltip that fills itself again needs nothing. For any other the client is asked to, out
--- of combat (Compat.RefreshTooltip; docs/ARCHITECTURE.md, Taint Notes).
+-- of combat (Compat.RefreshTooltip; docs/ARCHITECTURE.md, Taint Notes). That wipes what its owner wrote on it by hand, so
+-- it is asked only when the tooltip has as many lines as the client's own fill left, and there is something to say.
 
 NS.ItemTip = {}
 local ItemTip = NS.ItemTip
@@ -36,7 +37,9 @@ local WARM_AFTER, WARM_AGAIN, WARM_TIMES = 3, 2, 3       -- seconds after the st
 local weak = { __mode = "k" }
 local views = setmetatable({}, weak)                     -- [answer] = { plain, full }, each { block = view|false, lines }
 local waiting = setmetatable({}, weak)                   -- [tooltip] = { link, tries, armed }
-local hooked = false
+local filled = setmetatable({}, weak)                    -- [tooltip] = its lines once the client had filled it
+local answered = setmetatable({}, weak)                  -- [tooltip] = the link there was an answer for
+local hooked, watched = false, false
 local counters = { drawn = 0, written = 0 }
 
 -- ── The settings, compared ────────────────────────────────────────────────────────────────────
@@ -131,6 +134,7 @@ local function write(tip, link)
     local main = covered(tip)
     local answer, why = ask(link)
     if why == "pending" and main then wait(tip, link) end
+    if main then answered[tip] = answer and link or nil end
     if not answer then return false end
     local view = viewsOf(answer, NS.db.profile)
     -- The item's lines before the block's, so that only what the game wrote is read.
@@ -149,7 +153,10 @@ retry = function(tip)
     one.armed = false
     if not mayWrite(tip) or Compat.InCombatLockdown() then return end
     if Compat.ShownLink(tip) ~= one.link or block:Marked(tip, one.link) then return end
-    if block:Guard(write, tip, one.link) then tip:Show() end
+    local untouched = filled[tip] ~= nil and filled[tip] == TB.NumLines(tip)
+    if not block:Guard(write, tip, one.link) then return end
+    if untouched then filled[tip] = TB.NumLines(tip) end               -- the lines just added are ours
+    tip:Show()
 end
 
 -- ── The hook ──────────────────────────────────────────────────────────────────────────────────
@@ -157,6 +164,7 @@ end
 local function fill(tip, data)
     local link = Compat.TooltipLink(data)
     if not link or block:Marked(tip, link) then return false end
+    if waiting[tip] then waiting[tip].tries = 0 end                    -- a new fill is a new hover
     return write(tip, link)
 end
 
@@ -167,9 +175,15 @@ end
 
 -- ── The key ───────────────────────────────────────────────────────────────────────────────────
 
+local function onFilled(tip, pieces)
+    if hooked then filled[tip] = not pieces and TB.NumLines(tip) or nil end
+end
+
 local function fillAgain(tip)
     if tip == nil or not TB.Writable(tip) or Compat.RefillsItself(tip) then return end
-    if Compat.ShownLink(tip) then Compat.RefreshTooltip(tip) end
+    if not filled[tip] or filled[tip] ~= TB.NumLines(tip) then return end
+    local link = Compat.ShownLink(tip)
+    if link and answered[tip] == link then Compat.RefreshTooltip(tip) end
 end
 
 function NS.addon:OnDetailKey(_, pressed)
@@ -196,11 +210,15 @@ NS.STAND_UP[#NS.STAND_UP + 1] = function()
     if not block then return end
     hooked = TB.HookType("Item", onItem)
     if hooked then NS.addon:ScheduleTimer(warm, WARM_AFTER, 1) end
+    if watched then return end                                         -- these hooks stay, and do nothing while it is down
+    watched = true
+    Compat.HookFilled(GameTooltip, onFilled)
+    Compat.HookFilled(ItemRefTooltip, onFilled)
 end
 
 NS.STAND_DOWN[#NS.STAND_DOWN + 1] = function()
     drop()
-    waiting = setmetatable({}, weak)
+    waiting, filled, answered = setmetatable({}, weak), setmetatable({}, weak), setmetatable({}, weak)
     if not hooked then return end
     TB.UnhookType("Item", onItem)
     hooked = false

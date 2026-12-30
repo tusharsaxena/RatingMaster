@@ -82,6 +82,7 @@ reaches it must guard against meeting itself.
 | `ShownLink(tip)` | the link of the item on show; nil while the tooltip is hidden |
 | `LineOf(fontString)` | the text of one line; nil when it is hidden |
 | `RefillsItself(tip)` | whether the tooltip's owner has an `UpdateTooltip`, which the client calls about five times a second |
+| `HookFilled(tip, fn)` | whether `fn(tip, pieces)` could be put after every fill of the client's, its callbacks done; `pieces` when the owner builds the tooltip bit by bit |
 | `RefreshTooltip(tip)` | whether the client could be asked to fill it again; out of combat only |
 | `ModifierDown(key)` | whether `shift`, `ctrl` or `alt` is held |
 | `GroupDigits(n)` | a whole number in the client's grouping |

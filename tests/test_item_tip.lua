@@ -190,7 +190,25 @@ test("tip_gain_lose: what you gain and what you lose are sentences", function()
     assertTrue(not has(g, "health"), "a stat that stays is not in it")
     g.stock.same = { g.stock.old[1] }
     g.tips.show(g.tip, "same")
-    assertTrue(has(g, "Nothing changes"), all(g))
+    assertTrue(has(g, "No change in the stats you show"), all(g))
+end)
+
+test("tip: with unchanged stats hidden, a copy of what you wear has no change, not no stats", function()
+    for _, layout in ipairs({ "table", "bars", "gain" }) do
+        local g = open()
+        g.cfg.layout, g.cfg.hideUnchanged = layout, true
+        g.stock.same = { g.stock.old[1] }
+        g.tips.show(g.tip, "same")
+        assertTrue(has(g, "No change in the stats you show"), all(g))
+        assertTrue(not has(g, "None of the stats you show is on these items"), all(g))
+        local ctx, only = g.ns.Context.Get(), {}
+        for i, entry in ipairs(g.ns.StatLists.For(ctx)) do
+            only[i] = { key = entry.key, when = entry.key == "dodge" and "always" or "never" }
+        end
+        g.ns.db.profile.stats.lists = { [ctx.build] = only }
+        g.tips.show(g.tip, "same")
+        assertTrue(has(g, "None of the stats you show is on these items"), all(g))
+    end
 end)
 
 test("tip_two_columns_any_layout: two rings are always one table of two changes", function()
@@ -324,6 +342,20 @@ test("tip: an item that never loads is given up, and a tooltip that moved on is 
     assertEqual(#g.tip.lines, lines)
 end)
 
+test("tip: a link opened again is asked for afresh, however often it was asked for before", function()
+    local g = open()
+    local chat = g.tips.tooltip("ItemRefTooltip")
+    g.stock.old.unloaded = true
+    g.tips.show(chat, "new")
+    for _ = 1, 30 do g.m.__fireTimers() end
+    assertEqual(#g.m.__timers(), 0)
+    chat:Hide()
+    g.tips.show(chat, "new")
+    g.stock.old.unloaded = nil
+    g.m.__fireTimers()
+    assertTrue(has(g, "Rating Master", chat), all(g, chat))
+end)
+
 test("tip_gear_change_drops_cache: the next fill is against what you wear now", function()
     local g = open()
     g.tips.show(g.tip, "new")
@@ -443,6 +475,54 @@ test("tip: the key refills a tooltip nobody else refills, out of combat alone", 
     g.tip.owner = { UpdateTooltip = function() end }
     press("RSHIFT", 1)
     assertEqual(g.tip.refreshes, 2, "a bag's button does it by itself")
+end)
+
+test("tip: the key leaves a tooltip alone when its owner wrote on it after the game, or we have nothing to say", function()
+    local g = open()
+    local function press(down) g.keys.shift = down == 1 g.m.__fire("MODIFIER_STATE_CHANGED", "LSHIFT", down) end
+    g.tips.show(g.tip, "new")
+    g.tip:AddLine("Shift-click to link")
+    press(1)
+    assertEqual(g.tip.refreshes, 0, "red under: the owner's line is wiped")
+    assertTrue(has(g, "Shift-click to link"), all(g))
+    press(0)
+    g.tips.show(g.tip, "bag")
+    press(1)
+    assertEqual(g.tip.refreshes, 0, "nothing of ours could change")
+    press(0)
+    -- Built in pieces: what was written between them is in no list of the client's.
+    g.tips.show(g.tip, "new")
+    g.m.__fireHooks({ target = g.tip, name = "ProcessInfo" }, g.tip, { append = true })
+    press(1)
+    assertEqual(g.tip.refreshes, 0)
+    press(0)
+    g.tips.show(g.tip, "new")
+    press(1)
+    assertEqual(g.tip.refreshes, 1, "and the next one works again")
+end)
+
+test("tip: the key works under another addon's lines, and on a block that came late", function()
+    local g = open()
+    local function press(down) g.keys.shift = down == 1 g.m.__fire("MODIFIER_STATE_CHANGED", "LSHIFT", down) end
+    -- Another addon's callback, after this one's: the client runs it again with every fill.
+    g.m.TooltipDataProcessor.AddTooltipPostCall(0, function(tip) tip:AddLine("Another addon") end)
+    g.tips.show(g.tip, "new")
+    press(1)
+    assertEqual(g.tip.refreshes, 1)
+    assertTrue(has(g, "full detail") and has(g, "Another addon"), all(g))
+    press(0)
+    for _, late in ipairs({ false, true }) do
+        local h = open()
+        h.stock.new.unloaded = true
+        h.tips.show(h.tip, "new")
+        if late then h.tip:AddLine("Its owner's") end
+        h.stock.new.unloaded = nil
+        h.m.__fireTimers()
+        assertTrue(has(h, "Rating Master"), all(h))
+        h.keys.shift = true
+        h.m.__fire("MODIFIER_STATE_CHANGED", "LSHIFT", 1)
+        assertEqual(h.tip.refreshes, late and 0 or 1)
+    end
 end)
 
 test("tip: the client's words are made ready before the first hover", function()

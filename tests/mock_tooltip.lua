@@ -3,9 +3,11 @@
 --
 --   local Tip = dofile("tests/mock_tooltip.lua")
 --   character(client, { change = function(m) tips = Tip.install(m) end })
---   local tip = tips.tooltip("GameTooltip")     a named tooltip, a global as the client's
+--   local tip = tips.tooltip("GameTooltip")     a named tooltip, a global as the client's. The game's own two are there
+--                                               from the start, since a hook is put on them then
 --   tips.show(tip, link)                        cleared, shown, its lines written, then every Item callback. The lines are
 --                                               "Item" and tips.lines[link]'s: strings, or tables whose first is the text
+--                                               and the post-hooks on its ProcessInfo
 --   tips.repost(tip, link)                      the callbacks again without a clear
 --   tips.texts(tip)                             its lines, "left | right"
 --   tips.hung(tip)                              the font strings and textures on show, each { kind, line, side, ... }
@@ -108,11 +110,15 @@ function Tip.install(m)
     m.CreateFont = function(name) m[name] = newFont(name) return m[name] end
     m.GameTooltipText = LINE_FONT
 
-    function h.tooltip(name)
+    local own = {}
+    local function make(name)
         local tip = newTooltip(m, name)
+        tip.ProcessInfo = function() end
         function tip:RefreshData() self.refreshes = self.refreshes + 1 h.show(self, self.link) end
         return tip
     end
+    for _, name in ipairs({ "GameTooltip", "ItemRefTooltip" }) do own[name] = make(name) end
+    function h.tooltip(name) return own[name] or make(name) end
     function h.repost(tip, link, data)
         for _, fn in ipairs(posts) do fn(tip, data or { type = 0, id = 1, hyperlink = link }) end
     end
@@ -123,6 +129,7 @@ function Tip.install(m)
         tip:AddLine("Item")
         for _, line in ipairs(h.lines[link] or {}) do tip:AddLine(type(line) == "table" and rawget(line, 1) or line) end
         h.repost(tip, link, data)
+        m.__fireHooks({ target = tip, name = "ProcessInfo" }, tip, { getterName = "GetHyperlink" })
     end
     function h.texts(tip)
         local out = {}
