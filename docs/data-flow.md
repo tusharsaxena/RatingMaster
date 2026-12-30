@@ -12,9 +12,11 @@
 
 | Event | Handler | Why |
 |---|---|---|
-| `PLAYER_REGEN_DISABLED` | `addon:OnEnterCombat` | Combat ends test mode |
+| `PLAYER_REGEN_DISABLED` | `addon:OnEnterCombat`, `addon:OnProbeCombat` | Combat ends test mode; an armed probe reads the fight |
+| `MODIFIER_STATE_CHANGED` | the probe's own target | Only while `/rtm probe shift` is armed |
 
-Every event is registered from `NS.FEATURE_EVENTS` by the stand-up and dropped by the stand-down.
+The first is registered from `NS.FEATURE_EVENTS` by the stand-up and dropped by the stand-down, which also
+disarms the probe.
 
 ## The stand-down
 

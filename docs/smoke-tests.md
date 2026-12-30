@@ -14,7 +14,7 @@ record each on its own `Result:` line.
 | ID range | Theme | What it covers |
 |---|---|---|
 | INSTALL-1..2 | [Install](#install) | Load, reload, the logo, the first-run skin picker |
-| SLASH-1..2 | [Slash](#slash) | `/rtm` and `/ratingmaster`, `/rm` left to Range Master |
+| SLASH-1..3 | [Slash](#slash) | `/rtm` and `/ratingmaster`, `/rm` left to Range Master, `/rtm probe` |
 | PANEL-1..3 | [Settings panel](#settings-panel) | The seven pages, Master controls, Reset all settings |
 | STATE-1..2 | [State](#state) | Off and on again, test mode and combat |
 | LAUNCH-1 | [Launcher](#launcher) | The minimap button and its menu |
@@ -48,6 +48,12 @@ line starting with a cyan `[RTM]`. Type `/rtm` alone → the settings open.
 
 **SLASH-2. `/rm` stays Range Master's.** Client: both. With Ka0s Range Master enabled too, type `/rm` → Range
 Master answers. With it disabled, type `/rm` → Rating Master does not answer.
+
+- Result (Retail):
+- Result (WoW Forever):
+
+**SLASH-3. The probe.** Client: both. Follow the steps at the top of [forever-probes.md](forever-probes.md) or
+[retail-probes.md](retail-probes.md) → every step prints the line it names, with no Lua error.
 
 - Result (Retail):
 - Result (WoW Forever):

@@ -36,6 +36,7 @@ through `T.newAddon`, `T.bootAddon` or `T.enableAddon`, each over a fresh mock.
 | `test_slash` | `NS.COMMANDS`, the reserved verbs, `slash_rtm_registered`, `slash_rm_not_registered` |
 | `test_compat` | the client key per profile, the combat read, the secret guard |
 | `test_launcher` | the logo files, the broker object and its two-entry menu |
+| `test_probe` | `/rtm probe` and its two other forms: what is saved, what is refused, no secret stored |
 | `test_skinsetup` | the skin owner, the picker's preview, `/rtm skin` |
 | `test_perf` | the harness is wired and no bucket is declared without a case that reaches it |
 | `test_surface_parity` | every degradation stub against the live surface (testing-§8) |

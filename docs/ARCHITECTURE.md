@@ -23,13 +23,13 @@ The infrastructure files started as Ka0s Better Who's, cut down to an addon with
 ## Module Map
 
 `core/` holds the setup files, the addon object, the store and Compat; `modules/` the diagnostics
-sections; `settings/` the schema, the slash dispatcher and the pages; `defaults/` the one defaults tree;
+sections and the in-game probe; `settings/` the schema, the slash dispatcher and the pages; `defaults/` the one defaults tree;
 `locales/` the enUS strings. Load order and every file's job: [module-map.md](module-map.md).
 
 ## Settings Schema
 
 `RatingMasterDB` (AceDB) holds the profile (enabled, visibility, the fade and the skin) and a global part
-(`schemaVersion`, the minimap table). Every write goes through `NS.SetByPath`. Every key, writer and
+(`schemaVersion`, the minimap table, the probe's records). Every write goes through `NS.SetByPath`. Every key, writer and
 migration: [schema.md](schema.md).
 
 ## Message Bus
@@ -40,18 +40,20 @@ strict, so a misspelled constant raises.
 
 ## Slash Commands
 
-`/rtm` and `/ratingmaster`, over one LibKa0s-Slash-1.0 dispatcher with fifteen verbs. Never `/rm`, which is
+`/rtm` and `/ratingmaster`, over one LibKa0s-Slash-1.0 dispatcher with sixteen verbs. Never `/rm`, which is
 Ka0s Range Master's. Verbs: [slash-dispatch.md](slash-dispatch.md).
 
 ## Event Subscriptions
 
-`PLAYER_REGEN_DISABLED` alone, through `NS.FEATURE_EVENTS`: combat ends test mode. The stand-down drops it
-and the stand-up re-registers it (slash-commands-§7). The lifecycle and the latch:
+`PLAYER_REGEN_DISABLED` alone, through `NS.FEATURE_EVENTS`: combat ends test mode, and starts the probe's combat
+check when one is armed. The stand-down drops it and the stand-up re-registers it (slash-commands-§7).
+`MODIFIER_STATE_CHANGED` is heard only while `/rtm probe shift` waits for its two key presses. The lifecycle and the latch:
 [data-flow.md](data-flow.md).
 
 ## Taint Notes
 
-Nothing secure, and nothing hooks a Blizzard function. The settings panel and Reset all settings refuse in
+Nothing secure, and nothing hooks a Blizzard function. `/rtm probe shift` adds one item callback through
+`TooltipDataProcessor`, which stays for the session, writes nothing to a tooltip and does nothing unless armed. The settings panel and Reset all settings refuse in
 combat through the library (options-ui-§2).
 
 ## Known Limitations
@@ -83,11 +85,11 @@ combat through the library (options-ui-§2).
 | `debug.md` | Present | The diagnostics dump is a debug surface (debug-logging-§14) |
 | `midnight-quirks.md` | Present | Clients includes Retail; holds the vendored Retail catalog |
 | `forever-quirks.md` | Present | Clients includes Forever; holds the vendored Forever catalog |
-| `slash-dispatch.md` | Present | Eight verbs or more in `NS.COMMANDS` (15 on 2026-12-30) |
+| `slash-dispatch.md` | Present | Eight verbs or more in `NS.COMMANDS` (16 on 2026-12-30) |
 | `profiles.md` | Present | The Profiles page ships in the options UI |
-| `compat-layer.md` | Present | `core/Compat.lua` holds more than three function members (6 on 2026-12-30) |
+| `compat-layer.md` | Present | `core/Compat.lua` holds more than three function members (10 with `core/CompatStats.lua` on 2026-12-30) |
 | `perf-analysis/README.md` | Present | The performance harness is wired (`core/PerfSetup.lua`) |
-| `forever-probes.md` | Not applicable | No WoW Forever probe is written yet; RM-PROBE adds the stat functions' |
+| `forever-probes.md` | Present | The stat functions, items and tooltips are unmeasured on WoW Forever |
 | `message-bus.md` | Not applicable | One message, not more than ten |
 | `known-limitations.md` | Not applicable | Known Limitations is under 60 lines |
 | `taint.md` | Not applicable | Taint Notes is under 60 lines |
@@ -105,7 +107,9 @@ combat through the library (options-ui-§2).
 
 ### Addon-specific (documentation-§3, Tier 3)
 
-None yet.
+| Doc | Covers |
+|---|---|
+| `retail-probes.md` | `forever-probes.md`'s twin: the same in-game check and its steps on Retail |
 
 Frozen and generated material is out of the map and named once per directory (documentation-§3):
 `docs/audits/`, `docs/reviews/`, `docs/automated-tests/<run>/`, `docs/perf-analysis/<run>/`,

@@ -8,6 +8,7 @@ Every non-vendored file, in TOC load order (`RatingMaster.toc`). The folder orde
 | `locales/enUS.lua` | `NS.L` and its key-on-miss fallback; every routed string |
 | `core/Namespace.lua` | Version, chat prefix, `NS.Print`'s early form, the LibKa0s-missing line |
 | `core/Compat.lua` | The client questions, the secret guard and the combat read |
+| `core/CompatStats.lua` | The stat, item and tooltip reads, each safe where the client lacks the function |
 | `core/MediaSetup.lua` | `NS.Icon` and `NS.MediaFont` over LibKa0s-Media-1.0 |
 | `core/Constants.lua` | Brand, fonts, logo paths, the minimap row's path |
 | `core/State.lua` | Session-only state: the debug flag and test mode |
@@ -24,6 +25,8 @@ Every non-vendored file, in TOC load order (`RatingMaster.toc`). The folder orde
 | `core/LauncherSetup.lua` | LibKa0s-Launcher-1.0: the broker object and the minimap button |
 | `defaults/Profile.lua` | The defaults tree, the only place a default is written |
 | `modules/Diagnostics.lua` | This addon's sections of the diagnostics report |
+| `modules/Probe.lua` | `/rtm probe`, `probe combat`, `probe shift`: arming, cleaning values, saving |
+| `modules/ProbeSections.lua` | What the probe reads: talents, functions, sheet, items, comparison, strings |
 | `settings/Schema.lua` | The schema instance and the one write seam |
 | `settings/Slash.lua` | `NS.COMMANDS` and the dispatcher |
 | `settings/OptionsSetup.lua` | LibKa0s-Options-1.0's instance and the landing page |

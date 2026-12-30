@@ -81,6 +81,25 @@ Total.
 - compat: the combat read answers a plain boolean, and the API's absence answers no
 - compat: the guard tells a secret from a plain value
 
+### test_probe.lua (16)
+
+- probe_records_all_sections: one run saves every section of the design's list
+- probe: the read-out is a console report with one pointer, and leaves logging off
+- probe_missing_api_is_absent: a client with none of it still saves a whole record
+- probe: a function that raises is saved as its error, and the rest still run
+- probe_secret_never_stored: a secret becomes the word, wherever it sits
+- probe: a number the saved file cannot hold is written as a word, and no function gets in
+- probe_refused_in_combat: every form refuses on one line and saves nothing
+- probe: an unknown word answers the usage line
+- probe: only the newest five runs are kept
+- probe combat: one fight is read twice, as kinds only, and it disarms
+- probe combat: a fight that ends too soon says so and waits for the next
+- probe shift: two presses record whether the open tooltip was filled again
+- probe shift: another key, a release and a tooltip that is not an item are ignored
+- probe shift: a client with no tooltip callback says so and saves that answer
+- probe: turning the addon off drops an armed check
+- probe: without LibKa0s it still saves, and the read-out goes to chat
+
 ### test_launcher.lua (5)
 
 - launcher: the object is the brand, the 128 px logo, registered once OnEnable runs
@@ -249,6 +268,7 @@ Total.
 | test_bus.lua | 3 |
 | test_slash.lua | 8 |
 | test_compat.lua | 4 |
+| test_probe.lua | 16 |
 | test_launcher.lua | 5 |
 | test_skinsetup.lua | 5 |
 | test_perf.lua | 2 |
@@ -267,4 +287,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **149** |
+| **Total** | **165** |

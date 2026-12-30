@@ -41,6 +41,8 @@ locales\enUS.lua
 core\Namespace.lua
 # LOAD-BEARING: NS.Compat, the client questions and the secret guard; before every file that asks the client.
 core\Compat.lua
+# LOAD-BEARING: adds the stat, item and tooltip reads to NS.Compat, resolved at FILE SCOPE.
+core\CompatStats.lua
 # LOAD-BEARING: NS.MediaFont, which core\Constants.lua resolves FONT_MONO from at FILE SCOPE.
 core\MediaSetup.lua
 # LOAD-BEARING: NS.Constants (the brand, the logos), read at FILE SCOPE by the setup files below.
@@ -76,6 +78,10 @@ defaults\Profile.lua
 # Modules
 # Conventional: the report's sections, read at RUN time by core\DebugLogSetup.lua's descriptor.
 modules\Diagnostics.lua
+# LOAD-BEARING: `/rtm probe`; adds its combat row to NS.FEATURE_EVENTS and NS.STAND_DOWN at FILE SCOPE.
+modules\Probe.lua
+# LOAD-BEARING: what the probe reads; adds to NS.Probe (modules\Probe.lua) at FILE SCOPE.
+modules\ProbeSections.lua
 
 # Settings (last -- depend on everything above)
 # LOAD-BEARING: NS.Schema, NS.SchemaRuntime and NS.SetByPath, read at FILE SCOPE by the files below.

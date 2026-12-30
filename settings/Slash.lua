@@ -63,6 +63,8 @@ NS.COMMANDS = {
                                                                   function() NS.DebugLog:RunDiagnostics() end},
     {"perf",        L["Measure performance \226\128\148 try `/rtm perf` for the workflow"],
                                                                   function(rest) runPerf(rest) end},
+    {"probe",       L["Record what this client answers \226\128\148 also `/rtm probe combat` and `/rtm probe shift`"],
+                                                                  function(rest) NS.Probe.Verb(rest) end},
     {"version",     L["Print the addon version"],                 function() cli:CliVersion() end},
 }
 

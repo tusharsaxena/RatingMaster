@@ -14,7 +14,7 @@ globals = {
 read_globals = {
   "_G", "LibStub",
   "InCombatLockdown", "C_AddOns", "issecretvalue",
-  "Settings", "StaticPopup_Show", "YES", "NO",
+  "Settings", "StaticPopup_Show", "YES", "NO", "GetTime",
   -- the client questions' library-absent stubs (core/Compat.lua, clients-§3)
   "WOW_PROJECT_ID", "WOW_PROJECT_MAINLINE", "WOW_PROJECT_CAMELOT",
 }
@@ -30,3 +30,4 @@ files["tests/"] = {
 -- called with self by AceAddon and AceEvent.
 files["core/Database.lua"] = { ignore = { "212/self" } }
 files["core/RatingMaster.lua"] = { ignore = { "212/self" } }
+files["modules/Probe.lua"] = { ignore = { "212/self" } }      -- its two AceEvent methods

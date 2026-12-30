@@ -126,6 +126,7 @@ Kit.run{
         "test_bus",
         "test_slash",
         "test_compat",
+        "test_probe",
         "test_launcher",
         "test_skinsetup",
         "test_perf",
