@@ -1,0 +1,7 @@
+Review of milestone 1 (RM-SCAF, RM-PROBE): five low findings, all confirmed and fixed in this commit.
+1. core/CompatStats.lua: Compat.Call moved returns when nils sat between them. Fixed; the pcall status is a separate argument.
+2. modules/ProbeSections.lua: only the first worn item's comparison was saved. Fixed; method 0 also saves `more`, one per additional item.
+3. modules/Probe.lua: a shift record did not name its item. Fixed; each press saves guid, link, id and onWorn, and a press on the wrong kind of item is refused with a chat line. An item the client does not name is accepted as unknown.
+4. modules/Probe.lua: one raising read lost the combat record. Fixed; each part runs under pcall, and the check disarms after the save.
+5. tests/test_probe.lua: the talent reads never ran. Fixed; the test client has a talent tree and one row is asserted.
+Gate: 171 passed, 0 failed, 1 declared skip on Retail and Forever; luacheck 0 warnings, 0 errors. Nothing checked in game.
