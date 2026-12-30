@@ -1,0 +1,57 @@
+# Testing — Ka0s Rating Master
+
+## The headless suite
+
+```sh
+lua tests/run.lua                               # the Retail profile (the default)
+KA0S_KIT_CLIENT=forever lua tests/run.lua       # the WoW Forever profile
+lua tests/run.lua --list                        # the case inventory, written to docs/test-cases.md
+```
+
+Rating Master ships on Retail and WoW Forever, so **both profiles are the commit gate** (clients-§6):
+each run must end with 0 failed. Long runs go through the bounded runner,
+`~/.claude/dev-copilot/bin/ka0s-bounded lua tests/run.lua`.
+
+The harness is the vendored LibKa0s testkit in `tests/_kit/` (from LibKa0s v1.149.0; never edited: a
+kit problem is fixed upstream and re-vendored). `tests/run.lua` loads `libs/LibKa0s/LibKa0s.xml`'s
+files and the TOC's files into one shared mocked environment (over `tests/wow_mock.lua`, a thin
+extender of the kit's base mock), runs `OnInitialize`, and declares every suite: the addon's own under
+`tests/` and the kit's (`test_diagnostics_contract`, `test_eol`, `test_prose`, `test_layout_cap`,
+`test_lizard_sighted`, `test_skin_values`, `test_skin_switch`, `test_client_globals`,
+`test_toc_paths`, `test_foreverdb_loads`) by directory. `test_prose`'s per-file, per-word waivers live
+in `tests/prose_waivers.lua`, each with its reason.
+
+A case that needs its own addon (its own slash tables, a reset profile) builds one
+through `T.newAddon`, `T.bootAddon` or `T.enableAddon`, each over a fresh mock.
+
+| Suite | Covers |
+|---|---|
+| `test_loadorder` | the runner's load lists, the TOC's dual-client shape, the client read in Compat alone |
+| `test_schema` | the frameless Master controls, every row against the defaults tree, the write seam, the minimap inversion, Reset all in combat |
+| `test_pages` | the seven pages in order, each shell drawn, no row that does nothing |
+| `test_testmode` | test mode's one switch and its message, General visibility in and out of combat |
+| `test_locale` | enUS carries every routed key and nothing else |
+| `test_database` | the migration runner, the store's own name, the per-client default skin |
+| `test_bus` | the message catalog |
+| `test_slash` | `NS.COMMANDS`, the reserved verbs, `slash_rtm_registered`, `slash_rm_not_registered` |
+| `test_compat` | the client key per profile, the combat read, the secret guard |
+| `test_launcher` | the logo files, the broker object and its two-entry menu |
+| `test_skinsetup` | the skin owner, the picker's preview, `/rtm skin` |
+| `test_perf` | the harness is wired and no bucket is declared without a case that reaches it |
+| `test_surface_parity` | every degradation stub against the live surface (testing-§8) |
+| `test_vendor_sync` | `libs/LibKa0s/` and `tests/_kit/` byte-identical to the tag (testing-§11) |
+| `test_disabled` | slash-commands-§7's ten steps |
+| `test_diagnostics` | this addon's report sections |
+
+## Lint
+
+```sh
+~/.claude/dev-copilot/bin/ka0s-bounded luacheck .
+```
+
+0 warnings and 0 errors is the gate. `.luacheckrc` names every global the addon reads or writes.
+
+## The automated-test record
+
+`tests/_kit/run-automated-tests.sh` runs lint, tests, perf and complexity and writes a bundle under
+`docs/automated-tests/`. See [automated-tests/README.md](automated-tests/README.md).
