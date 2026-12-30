@@ -138,7 +138,11 @@ else
         set          = function(path, v) return NS.SetByPath(path, v) end,
         findRow      = function(path) return NS.FindSchemaRow(path) end,
         applyDefault = function(row) return NS.ApplyDefault(row) end,
-        allRows      = function() return NS.Schema end,
+        allRows      = function() return NS.OfferedRows() end,
+        -- A `map` is a table of tables, which the library's formatter has no words for.
+        format       = function(row, value)
+            return row and row.type == "map" and NS.ShownValue(row, value) or SlashLib.FormatValue(row, value)
+        end,
         groupKey     = function(row) return row.page end,
         bulkBegin    = NS.SchemaRuntime.BulkBegin,
         bulkEnd      = NS.SchemaRuntime.BulkEnd,

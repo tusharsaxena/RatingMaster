@@ -133,6 +133,13 @@ settings\Slash.lua
 settings\OptionsSetup.lua
 # LOAD-BEARING: registers FIRST among the pages, because page order is registration order.
 settings\General.lua
+# LOAD-BEARING: NS.Builds, called at FILE SCOPE by settings\StatsPage.lua and settings\WeightsPage.lua.
+settings\Builds.lua
+# LOAD-BEARING: the feature pages' rows and NS.WEIGHTS_TAB, read at FILE SCOPE by settings\Pages.lua.
+settings\PageRows.lua
+# LOAD-BEARING: NS.StatsPage and NS.WeightsPage, read at FILE SCOPE by settings\Pages.lua.
+settings\StatsPage.lua
+settings\WeightsPage.lua
 # LOAD-BEARING: the five feature pages, between General and Profiles.
 settings\Pages.lua
 # LOAD-BEARING: registers LAST, so Profiles is the last subcategory (options-ui-§3).

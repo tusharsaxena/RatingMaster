@@ -17,7 +17,8 @@ end
 local function settings(out)
     -- get(row) is handed the row: read its path.
     out:nonDefaults(NS.Schema, function(row) return NS.GetSetting(row.path) end,
-        function(row) return row.default end, nil, { always = { "enabled", "skin.source", "skin.skin" } })
+        function(row) return row.default end,
+        function(row, value) return type(value) == "table" and NS.ShownValue(row, value) or value end, { always = { "enabled", "skin.source", "skin.skin" } })
 end
 
 local function state(out)

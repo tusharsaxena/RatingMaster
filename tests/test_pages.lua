@@ -25,31 +25,20 @@ test("pages: the panel lists the seven pages in the design's order", function()
     assertEqual(table.concat(names, "|"), "General|Item lines|Summary|Stats|Comparison|Upgrade figure|Profiles")
 end)
 
-test("pages: a shell carries no row, so no setting sits there doing nothing", function()
+test("pages: each feature page draws its tabs, every row in one of them", function()
+    local want = { upgrade = "General|My weights" }
     for _, page in ipairs(NS.FEATURE_PAGES) do
-        assertEqual(#NS.SchemaForPage(page.key), 0, page.key)
-    end
-end)
-
-test("pages: each feature page draws one tab, its sentence and the line saying it is empty", function()
-    local lines, real = {}, NS.Helpers.TextRow
-    NS.Helpers.TextRow = function(ctx, text, opts)
-        lines[#lines + 1] = text
-        return real(ctx, text, opts)
-    end
-    local ok, err = pcall(function()
-        for _, page in ipairs(NS.FEATURE_PAGES) do
-            local before = #lines
-            local ctx = showPage(page.key)
-            -- red under: a page registered with no renderer, or a tab with no body
-            assertEqual(ctx.activeTab, "General", page.key)
-            assertEqual(lines[before + 1], page.about, page.key)
-            assertEqual(#lines, before + 2, page.key .. " says there is nothing to set yet")
-            hidePage(ctx)
+        local ctx, tabs, groups = showPage(page.key), {}, {}
+        for _, b in ipairs(ctx.__tabLayout.buttons) do
+            b:__fire("OnClick")
+            tabs[#tabs + 1], groups[ctx.activeTab] = ctx.activeTab, true
         end
-    end)
-    NS.Helpers.TextRow = real
-    if not ok then error(err, 0) end
+        hidePage(ctx)
+        -- red under: a group no tab is keyed by, or a page registered with no renderer
+        assertEqual(table.concat(tabs, "|"), want[page.key] or "General", page.key)
+        assertTrue(#NS.SchemaForPage(page.key) > 0, page.key .. " has rows")
+        for _, row in ipairs(NS.SchemaForPage(page.key)) do assertTrue(groups[row.group], row.path) end
+    end
 end)
 
 test("pages: General draws Master controls, Window and Skin, and no Keybindings tab", function()

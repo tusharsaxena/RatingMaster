@@ -119,7 +119,7 @@ Kit.run{
     suites = {
         "test_loadorder",
         "test_schema",
-        "test_pages",
+        "test_pages", "test_settings",
         "test_testmode",
         "test_locale",
         "test_database",

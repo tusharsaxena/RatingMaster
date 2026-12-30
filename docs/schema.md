@@ -11,17 +11,17 @@
 | `visibility` | `"always"` | the General visibility row (`always`, `inCombat`, `outOfCombat`, `never`) |
 | `general.fade`, `general.fadeIn`, `general.fadeOut` | `true`, `0.2`, `0.2` | the Window tab |
 | `general.toolScale` | `1` | the Window tab's tool-window size |
-| `upgrade.source` | `"auto"` | nothing yet: `auto`, `pawn`, `weights` or `off` |
-| `upgrade.weights` | `{}` | nothing yet: `{ [build] = { [weight] = n } }`, the build being `MAGE:63` (specialization), `MAGE:2` (talent tree) or `MAGE`; written whole, never in place |
-| `lines.enabled`, `lines.most` | `true`, `2` | nothing yet: whether an item's own lines get text, and how many results at most without full detail |
-| `compare.hideGame` | `true` | nothing yet: whether the game's own changes are taken off the worn items' tooltips; no effect while `summary.enabled` is off |
-| `summary.enabled` | `true` | nothing yet: whether the block is drawn |
-| `summary.layout`, `summary.show` | `"table"`, `"both"` | nothing yet: `table`, `bars` or `gain`; `both`, `change` or `total` |
-| `summary.detail` | `"shift"` | nothing yet: `shift`, `ctrl`, `alt` or `always`; for the item's lines too |
-| `summary.decimals` | `2` | nothing yet: of a percentage, on the item's lines too |
-| `summary.heading`, `summary.badge`, `summary.estimates`, `summary.uncounted` | `true` | nothing yet: the addon's name, the upgrade figure, the `~`, the list of what was not counted |
-| `summary.hideUnchanged`, `summary.worn` | `false` | nothing yet: leave out stats that stay; show the totals of an item you wear |
-| `stats.lists` | `{}` | nothing yet: `{ [build] = { { key, when }, ... } }`, `when` being `always`, `shift` or `never`; written whole, never in place. A build without one has `defaults/StatLists.lua`'s |
+| `upgrade.source` | `"auto"` | the Upgrade figure page: `auto`, `pawn`, `weights` or `off` |
+| `upgrade.weights` | `{}` | the My weights tab (Upgrade figure): `{ [build] = { [weight] = n } }`, the build being `MAGE:63` (specialization), `MAGE:2` (talent tree) or `MAGE`; written whole, never in place |
+| `lines.enabled`, `lines.most` | `true`, `2` | the Item lines page: whether an item's own lines get text, and how many results at most without full detail |
+| `compare.hideGame` | `true` | the Comparison page: whether the game's own changes are taken off the worn items' tooltips; no effect while `summary.enabled` is off |
+| `summary.enabled` | `true` | the Summary page: whether the block is drawn |
+| `summary.layout`, `summary.show` | `"table"`, `"both"` | the Summary page: `table`, `bars` or `gain`; `both`, `change` or `total` |
+| `summary.detail` | `"shift"` | the Summary page: `shift`, `ctrl`, `alt` or `always`; for the item's lines too |
+| `summary.decimals` | `2` | the Summary page: of a percentage, on the item's lines too |
+| `summary.heading`, `summary.badge`, `summary.estimates`, `summary.uncounted` | `true` | the Summary page: the addon's name, the upgrade figure, the `~`, the list of what was not counted |
+| `summary.hideUnchanged`, `summary.worn` | `false` | the Summary and the Comparison page: leave out stats that stay; show the totals of an item you wear |
+| `stats.lists` | `{}` | the Stats page: `{ [build] = { { key, when }, ... } }`, `when` being `always`, `shift` or `never`; written whole, never in place. A build without one has `defaults/StatLists.lua`'s |
 | `skin.*` | the library's per-client default | the Skin tab and the first-run picker |
 
 ## Session-only state

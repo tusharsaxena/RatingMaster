@@ -6,7 +6,8 @@ What the addon does not do, or does not know, today. What it leaves alone on pur
 
 - The look of the text on item lines and of the block has only been checked against a stand-in tooltip. The widths of its columns are guesses for text of
   size 12, scaled with yours, because the tooltip's own width may not be read.
-- Item lines, Summary, Stats, Comparison and Upgrade figure are pages with a sentence and no settings.
+- No number is worked out from a published formula today, so none has a ~ and Mark estimates with ~ changes nothing yet.
+- The settings pages have no live preview yet. Hover an item to see a change.
 - Test mode turns on and off, and shows nothing: the live preview has not been built. The first-run skin
   picker turns it on too, for the same nothing.
 - The logo is the collection's Ka0s shield, standing in until Rating Master has its own.
@@ -38,6 +39,12 @@ What the addon does not do, or does not know, today. What it leaves alone on pur
 - A little room may be left where the lines were, since a tooltip cannot give a line back.
 - They go for every item compared, also one the block has nothing to say about or that is still loading.
 - They stay while the block is switched off, and beside other addons' tooltips.
+
+## The settings
+
+- The Stats and Upgrade figure pages offer the builds of the class you are playing. Another class's lists and weights in the
+  same profile are kept, and only Defaults on the page reaches them.
+- Change your talents or specialization with one of those two pages open, and it follows the next time you open it.
 
 ## Reading an item
 

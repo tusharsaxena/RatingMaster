@@ -15,7 +15,7 @@ record each on its own `Result:` line.
 |---|---|---|
 | INSTALL-1..2 | [Install](#install) | Load, reload, the logo, the first-run skin picker |
 | SLASH-1..3 | [Slash](#slash) | `/rtm` and `/ratingmaster`, `/rm` left to Range Master, `/rtm probe` |
-| PANEL-1..3 | [Settings panel](#settings-panel) | The seven pages, Master controls, Reset all settings |
+| PANEL-1..10 | [Settings panel](#settings-panel) | The seven pages, Master controls, Reset all settings, the summary's rows, the list of stats, your own weights |
 | TIP-1..9 | [The tooltip block](#the-tooltip-block) | The table, the badge, Shift, two places, other addons, loading, combat |
 | LINE-1..4 | [Text on item lines](#text-on-item-lines) | What a stat gives, Shift, the worn items, another language |
 | GAME-1..4 | [The game's own changes](#the-games-own-changes) | Gone under the worn item, two places, the key hint, a fight |
@@ -64,8 +64,8 @@ Master answers. With it disabled, type `/rm` → Rating Master does not answer.
 ## Settings panel
 
 **PANEL-1. The seven pages.** Client: both. Open the settings → under Ka0s Rating Master: General, Item lines,
-Summary, Stats, Comparison, Upgrade figure, Profiles, in that order. Open each of the middle five → one
-sentence about the page, and one saying there is nothing to set yet.
+Summary, Stats, Comparison, Upgrade figure, Profiles, in that order. Open each one → its
+controls are there, nothing runs into anything else or past the right edge, and no Lua error.
 
 - Result (Retail):
 - Result (WoW Forever):
@@ -79,6 +79,54 @@ tabs are Master controls, Window and Skin.
 
 **PANEL-3. Reset all settings.** Client: both. Set General visibility to Never, press Reset all settings and
 confirm → it reads Always again.
+
+- Result (Retail):
+- Result (WoW Forever):
+
+**PANEL-4. Item lines.** Client: both. Hover an item with Agility or Intellect. Set Maximum results on a line to 1 → one
+result in yellow after the stat. Untick Show text on item lines → none, and the slider goes gray.
+
+- Result (Retail):
+- Result (WoW Forever):
+
+**PANEL-5. The summary's rows.** Client: both. On Summary, change Layout, Show, Full detail and Decimals and tick or untick
+each box under What it shows, hovering an item after each → the block follows at once. With Layout on Bars, Show is gray.
+Untick Show the summary → the block is gone, the other rows go gray and the game's own lines come back under the worn item.
+
+- Result (Retail):
+- Result (WoW Forever):
+
+**PANEL-6. The list of stats.** Client: both. On Stats, Stats for names your build with "(chosen for you)". Scroll to the
+bottom → every row is drawn. Drag the third stat to the top by its handle → it lands there, and it is the first row of the
+block. Set it to Never → its row dims and the block leaves it out. Set Full detail to Alt on Summary and come back → the
+menus say With Alt.
+
+- Result (Retail):
+- Result (WoW Forever):
+
+**PANEL-7. Back to the automatic list.** Client: both. After PANEL-6 press Back to the automatic list… → it asks, naming your
+build. No → nothing changes. Press it again, Yes → the first order is back and the button is gray.
+
+- Result (Retail):
+- Result (WoW Forever):
+
+**PANEL-8. Another build.** Client: both. Pick another build under Stats for and change a row → your own tooltip stays as it
+was. Close the settings, change your specialization or talents to that build, and open Stats → it is the one chosen for you,
+with the change in it.
+
+- Result (Retail):
+- Result (WoW Forever):
+
+**PANEL-9. Comparison.** Client: both. Tick Show on items you wear and hover a worn item on the character sheet → its
+totals. Untick Hide the game's own comparison lines → they are back under the worn item, beside the next item you hover.
+
+- Result (Retail):
+- Result (WoW Forever):
+
+**PANEL-10. Your own weights.** Client: both. On Upgrade figure set Source to My weights → the line under it says there is no
+figure yet. On My weights give your main attribute a weight of 1 and hover an item → the badge has a percentage. Paste a
+Pawn string and press Enter → chat names the scale and what was left out, and the sliders show it. Clear these weights… asks,
+and Yes sets them back to 0. With Source on Pawn the sliders are gray.
 
 - Result (Retail):
 - Result (WoW Forever):

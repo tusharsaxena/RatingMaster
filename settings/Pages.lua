@@ -1,49 +1,73 @@
 local _, NS = ...
--- settings/Pages.lua — the five feature pages between General and Profiles: Item lines, Summary,
--- Stats, Comparison and Upgrade figure. Each is a shell: one tab saying what the page will hold, with
--- no setting that does nothing.
+-- settings/Pages.lua — the five feature pages between General and Profiles: Item lines, Summary, Stats, Comparison and
+-- Upgrade figure. The rows are settings/PageRows.lua's.
 --
 -- LOAD-BEARING: after settings/General.lua and before settings/Profiles.lua, because page order is
--- registration order.
-local H = NS.Helpers
-local L = NS.L
+-- registration order; after settings/PageRows.lua, settings/StatsPage.lua and settings/WeightsPage.lua, which it reads.
 
---- The feature pages in the order the panel lists them: the page key (its rows' `page`), its name and
---- the sentence its one tab shows.
-NS.FEATURE_PAGES = {
-    { key = "lines",      name = L["Item lines"],
-      about = L["Text after a stat on the item's own lines."] },
-    { key = "summary",    name = L["Summary"],
-      about = L["The block at the bottom of an item tooltip."] },
-    { key = "stats",      name = L["Stats"],
-      about = L["Which stats appear, in which order, and when."] },
-    { key = "comparison", name = L["Comparison"],
-      about = L["What an item is compared against."] },
-    { key = "upgrade",    name = L["Upgrade figure"],
-      about = L["The figure that says how much better or worse an item is."] },
-}
+local H, L = NS.Helpers, NS.L
+local GENERAL = L["General"]
 
-local function renderShell(page)
-    return function(ctx)
-        H.TextRow(ctx, page.about)
-        H.TextRow(ctx, L["There is nothing to set here in this version yet."])
-    end
+local drawn = {}           -- page key -> { ctx, build }: the page, and whose build it was drawn for
+
+-- Defaults on a page that holds something you made asks first.
+local function asking(name, key, text)
+    local ask = NS.Builds.Question(name, key, text, function() H.RestoreDefaults(key, drawn[key].ctx) end)
+    return function() ask() end
 end
 
+local function linesNote(ctx)
+    H.TextRow(ctx, L["The key for full detail, the decimals and the ~ are set once, under Summary > General."])
+end
+
+--- The feature pages in the order the panel lists them: the page key (its rows' `page`), its name, the Defaults
+--- button's tooltip, what is drawn after a tab's rows, and its own Defaults where it asks first.
+NS.FEATURE_PAGES = {
+    { key = "lines", name = L["Item lines"], after = { [GENERAL] = linesNote },
+      tip = L["Reset every setting on this page to its default."] },
+    { key = "summary", name = L["Summary"], tip = L["Reset every setting on this page to its default."] },
+    { key = "stats", name = L["Stats"], after = { [GENERAL] = NS.StatsPage.Render }, before = NS.StatsPage.Cancel,
+      tip = L["Go back to the automatic list for every build. Asks first."],
+      defaults = asking("RATINGMASTER_STATS_DEFAULTS", "stats",
+          L["Go back to the automatic list of stats for every build on this profile? Every list you changed is lost."]) },
+    { key = "comparison", name = L["Comparison"], tip = L["Reset every setting on this page to its default."] },
+    { key = "upgrade", name = L["Upgrade figure"],
+      after = { [GENERAL] = NS.WeightsPage.Status, [NS.WEIGHTS_TAB] = NS.WeightsPage.Render },
+      tip = L["Reset the source, and set every weight of every build back to 0. Asks first."],
+      defaults = asking("RATINGMASTER_UPGRADE_DEFAULTS", "upgrade",
+          L["Reset the Upgrade figure page? Every weight you set, for every build on this profile, is lost."]) },
+}
+
 local function builder(page)
-    local tabs = { tabs = { { key = "General", label = L["General"], render = renderShell(page) } } }
     return function(mainCategory)
         local ctx = H.CreatePanel("RatingMaster" .. page.key .. "Panel", page.name, {
-            pageKey = page.key, defaultsButton = false,
+            pageKey = page.key, defaultsButton = true, defaultsTooltip = page.tip,
         })
+        local mine = { ctx = ctx }
+        drawn[page.key] = mine
+        ctx.panel.defaultsOnClick = page.defaults or function() H.RestoreDefaults(page.key, ctx) end
         H.SetRenderer(ctx, function(c)
+            if page.before then page.before() end
             H.ClearScroll(c)
-            H.RenderTabbedSchema(c, page.key, nil, nil, tabs)
+            mine.build = NS.Context.Get().build
+            H.RenderTabbedSchema(c, page.key, page.after)
         end)
+        -- Your talents or specialization may have changed since it was drawn. Only the pages about a build ask.
+        if page.defaults then
+            ctx.panel:HookScript("OnShow", function()
+                if mine.build and mine.build ~= NS.Context.Get().build then H.RefreshPanel(ctx, true) end
+            end)
+        end
         return Settings.RegisterCanvasLayoutSubcategory(mainCategory, ctx.panel, page.name)
     end
 end
 
 for _, page in ipairs(NS.FEATURE_PAGES) do
     NS.RegisterOptionsPage(page.key, page.name, builder(page))
+end
+
+-- Whether the game's own lines can be hidden is known once the tooltip is hooked, which may be after the page was drawn.
+NS.STAND_UP[#NS.STAND_UP + 1] = function()
+    local page = drawn.comparison
+    if page and page.build then H.RefreshPanel(page.ctx, true) end
 end

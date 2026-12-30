@@ -184,14 +184,25 @@ NS.__schemaLib = SchemaLib   -- the surface-parity case reads the stub through t
 
 local MINIMAP_PATH = NS.Constants.MINIMAP_PATH
 
--- A value as the `[Set]` line shows it (run only while logging is on): a list written out, else the library's own.
+-- One entry of a table: a table inside it is told by its size.
+local function shownEntry(v)
+    if type(v) ~= "table" then return NS.SafeToString(v) end
+    local n = 0
+    for _ in pairs(v) do n = n + 1 end
+    return ("%d entries"):format(n)
+end
+
+-- A value as the `[Set]` line shows it (run only while logging is on), and as `/rtm get` shows a `map`: a table written
+-- out, else the library's own.
 local function shownValue(_, value)
     if type(value) ~= "table" then return nil end
     local parts = {}
-    for k, v in pairs(value) do parts[#parts + 1] = type(k) == "number" and NS.SafeToString(v) or k .. "=" .. NS.SafeToString(v) end
+    for k, v in pairs(value) do parts[#parts + 1] = type(k) == "number" and shownEntry(v) or k .. "=" .. shownEntry(v) end
     if not value[1] then table.sort(parts) end
     return parts[1] and table.concat(parts, ", ") or "none"
 end
+
+NS.ShownValue = shownValue
 
 local S = SchemaLib:New({
     rows = NS.Schema,
@@ -232,14 +243,20 @@ function NS.GetSetting(path)
     return SchemaLib.Read(NS.defaults.profile, parts, 1)
 end
 
---- The rows one settings page renders, in declaration order.
-function NS.SchemaForPage(pageKey)
+-- A row with an `offered` function is there only while that answers true: a setting this client can do nothing with.
+local function offered(row) return row.offered == nil or row.offered() == true end
+
+--- The rows a player can set here, in declaration order; one page's with `pageKey`.
+function NS.OfferedRows(pageKey)
     local out = {}
     for _, row in ipairs(NS.Schema) do
-        if row.page == pageKey then out[#out + 1] = row end
+        if (pageKey == nil or row.page == pageKey) and offered(row) then out[#out + 1] = row end
     end
     return out
 end
+
+--- The rows one settings page renders.
+function NS.SchemaForPage(pageKey) return NS.OfferedRows(pageKey) end
 
 --- The global reset is a profile reset (options-ui-§12), counted for its one [Set] line.
 function NS.ResetProfileCounted(db)

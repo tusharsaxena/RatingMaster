@@ -4,11 +4,11 @@
 |---|---|
 | Ka0s Rating Master (landing) | The logo, the tagline and the slash commands |
 | General | Master controls, the tool windows' fade and size, and the skin |
-| Item lines | Text after a stat on the item's own lines (a shell) |
-| Summary | The block at the bottom of an item tooltip (a shell) |
-| Stats | Which stats appear, in which order, and when (a shell) |
-| Comparison | What an item is compared against (a shell) |
-| Upgrade figure | The figure that says how much better or worse an item is (a shell) |
+| Item lines | Whether an item's own lines get text, and how much |
+| Summary | The block at the bottom of an item tooltip: how it looks and what it shows |
+| Stats | Which stats appear, in which order, and when, for each build of your class |
+| Comparison | The items you wear: their own totals, and the game's own comparison lines |
+| Upgrade figure | Where the figure comes from, and your own weights |
 | Profiles | AceDB profiles |
 
 ## The tree
@@ -20,8 +20,35 @@
     position, because the addon has no frame.
   - *Window*: the fade and size of the library's own windows (options-ui-§24).
   - *Skin*: the Appearance tab (source, skin, scope, font, texture, outline).
-- **Item lines, Summary, Stats, Comparison, Upgrade figure**: one *General* tab each, with a sentence saying
-  what the page is for and that there is nothing to set yet (`settings/Pages.lua`).
+- **Item lines** (*General*): Show text on item lines, Maximum results on a line, and a sentence saying where the key,
+  the decimals and the ~ are set.
+- **Summary** (*General*)
+  - Show the summary, on its own at the top.
+  - Look: Layout, Show, Full detail, Decimals.
+  - What it shows: Heading, Upgrade figure, Hide stats that do not change, Mark estimates with ~, Say what is not counted.
+- **Stats** (*General*): Stats for, Back to the automatic list…, and the list, a row per stat this client has: a handle,
+  the name, where it comes from, and Always, With Shift or Never. The middle one says the key set as Full detail.
+- **Comparison** (*General*): Show on items you wear, Hide the game's own comparison lines. The second is there once the
+  tooltip is hooked and the client has the lines (`NS.TipCompare.Available()`), so not after a login with the addon off
+  until it is turned on.
+- **Upgrade figure**
+  - *General*: Source, and a line saying where the figure comes from right now.
+  - *My weights*: Weights for, Clear these weights…, Import a Pawn string, and a slider per stat, in sections. Stats your
+    class cannot use are left out until they have a weight.
 - **Profiles**: AceDBOptions.
 
 There is no Keybindings tab: the addon binds no key.
+
+## How the feature pages work
+
+- The rows are in `settings/PageRows.lua`, the pages in `settings/Pages.lua`, the two bodies in `settings/StatsPage.lua`
+  and `settings/WeightsPage.lua`, and the builds both of them offer in `settings/Builds.lua`.
+- The tooltip reads its settings at each hover, so no row has an `onChange`.
+- A row that would do nothing right now is disabled, and its tooltip ends in the row it needs. Hide the game's own
+  comparison lines is one: with the summary off, those lines are all there is, so they stay.
+- `stats.lists` and `upgrade.weights` are `map` rows with no control of their own. Each edit writes a new table through
+  `NS.SetByPath`. The first edit of a list stores all of it; going back takes it out, so the build follows the automatic
+  list of whatever version it runs.
+- Going back, clearing the weights, and Defaults on Stats and Upgrade figure ask first, and refuse in a fight both when
+  pressed and when answered.
+- The Stats rows are kept for the session. The first 16 are drawn at once and the rest a few a frame.

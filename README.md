@@ -5,13 +5,13 @@
 <br>
 [![License](https://img.shields.io/badge/License-MIT-orange)](LICENSE)
 [![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)](https://github.com/tusharsaxena/WowAddonStandards)
-[![Tests](https://img.shields.io/badge/Tests-336%2F336_passing-green)](docs/testing.md)
+[![Tests](https://img.shields.io/badge/Tests-360%2F360_passing-green)](docs/testing.md)
 
 An item says +13 Intellect. Rating Master tells you what that means for the character
 you're playing, right in the item's tooltip, and what you'd gain or lose by wearing it.
 
 Version 0.1.0 is still in development. The notes on an item's own lines and the comparison under
-them are in. Settings for all of it come next.
+them are in. So are the settings for all of it.
 
 Supports Retail and WoW Forever.
 
@@ -41,12 +41,17 @@ same thing twice. The rest of that tooltip stays.
 
 ### Settings
 
-Everything is under **Settings → AddOns → Ka0s Rating Master**. The General page works now: turn the addon
-off, hide the minimap button, or pick a skin. **General visibility** decides when tooltips get the extra
-text, such as only out of combat.
+Everything is under **Settings → AddOns → Ka0s Rating Master**, and a change shows on the next item you hover.
 
-Item lines, Summary, Stats, Comparison and Upgrade figure are there so you can see where things are going.
-They have nothing to set yet.
+- **General**: turn the addon off, hide the minimap button, or pick a skin. **General visibility** decides when tooltips
+  get the extra text, such as only out of combat.
+- **Item lines**: the notes on an item's own lines, and how many results fit on one.
+- **Summary**: the block under the item. Pick a table, bars or two short lists, the key for full detail, and what the block
+  says.
+- **Stats**: drag the stats into your order and set each one to Always, With Shift or Never. You start with a list for your
+  class and talents, and one button takes you back to it.
+- **Comparison**: totals for items you're wearing, and whether the game's own comparison lines stay hidden.
+- **Upgrade figure**: take it from Pawn or from your own weights. You can paste a Pawn string to fill those in.
 
 ### Minimap button
 
@@ -62,7 +67,7 @@ neither has an answer, the line is left out.
 
 | Question | Answer |
 | -------- | ------ |
-| Why does an item I'm wearing show nothing? | There is nothing to compare it with. Hover an item you aren't wearing. |
+| Why does an item I'm wearing show nothing? | There is nothing to compare it with. Turn on **Show on items you wear** on the Comparison page to see its totals. |
 | Why `/rtm` and not `/rm`? | `/rm` already opens Ka0s Range Master, and one addon shouldn't take another's command. |
 | Does it work with Pawn? | Yes. Rating Master leaves Pawn's lines alone and uses its scores to say how big an upgrade is. |
 

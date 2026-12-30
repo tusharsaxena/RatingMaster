@@ -3,10 +3,11 @@
 ## Add a setting
 
 - Add its default to `defaults/Profile.lua`.
-- Register its row in the page file (`settings/General.lua`, or the page's shell in `settings/Pages.lua`)
-  with a `group`, a `label` and a `desc`.
+- Register its row in the page file (`settings/General.lua`, or `settings/PageRows.lua` for the feature pages)
+  with a `group`, a `label` and a `desc`. The `desc` says the default, and the row it needs if it can be idle.
 - Give it an `onChange` if something must react, and add the reaction to the module it belongs to.
-- Run `lua tests/run.lua`: `test_schema` holds every row to the defaults tree.
+- For a feature page, add the value and the hover that show it to `CASES` in `tests/test_settings.lua`.
+- Run `lua tests/run.lua`: `test_schema` holds every row to the defaults tree, `test_settings` to a change in the tooltip.
 
 ## Add a slash verb
 

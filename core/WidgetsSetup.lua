@@ -1,6 +1,6 @@
 local addonName, NS = ...
--- core/WidgetsSetup.lua — this addon's fade config, handed to LibKa0s-Widgets-1.0's fader
--- (standalone-windows, *Fading in and out*).
+-- core/WidgetsSetup.lua — LibKa0s-Widgets-1.0: the fade config its fader reads (standalone-windows, *Fading in and
+-- out*), and the drag list the Stats page is made of.
 
 local W = LibStub and LibStub("LibKa0s-Widgets-1.0", true)
 
@@ -14,3 +14,18 @@ function NS.RegisterFadeConfig()
         return p and p.general or nil
     end)
 end
+
+--- LibKa0s-Widgets-1.0's drag list over `parent`, this addon named as its owner; nil without the library.
+--- @param parent table
+--- @param opts table  W.ReorderPool's
+--- @return table|nil
+function NS.MakeReorderPool(parent, opts)
+    if not (W and type(W.ReorderPool) == "function") then return nil end
+    local own = {}
+    for k, v in pairs(opts) do own[k] = v end
+    own.owner = addonName
+    return W.ReorderPool(parent, own)
+end
+
+--- The room a drag list's handle takes at the left of a row.
+function NS.ReorderGutter() return W and W.ROW_BOX and W.ROW_BOX.HANDLE_W or 0 end

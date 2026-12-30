@@ -20,6 +20,7 @@ read_globals = {
   -- the tooltip reads (core/CompatTooltip.lua) and the block (modules/TipBlock.lua, modules/ItemTip.lua)
   "C_Item", "IsShiftKeyDown", "IsControlKeyDown", "IsAltKeyDown", "BreakUpLargeNumbers",
   "GameTooltip", "ItemRefTooltip", "GameTooltipText", "CreateFont", "debugprofilestop",
+  "CreateFrame",                 -- the drag list's host (settings/StatsPage.lua)
   -- the game's own comparison (core/CompatCompare.lua)
   "TooltipComparisonManager", "C_TooltipComparison", "hooksecurefunc",
   "ITEM_DELTA_DESCRIPTION", "ITEM_DELTA_MULTIPLE_COMPARISON_DESCRIPTION",

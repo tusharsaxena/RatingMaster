@@ -19,7 +19,7 @@ Every non-vendored file, in TOC load order (`RatingMaster.toc`). The folder orde
 | `core/CoreSetup.lua` | LibKa0s-Core-1.0: the printer, the SafeRegister family, the window edge, the close button |
 | `core/SkinSetup.lua` | The skin owner: the stored choice, the picker, the `skin` verb, the gain and loss colors |
 | `core/Bus.lua` | `NS.MSG` (strict) and the bus targets |
-| `core/WidgetsSetup.lua` | LibKa0s-Widgets-1.0: the fade the library's windows read |
+| `core/WidgetsSetup.lua` | LibKa0s-Widgets-1.0: the fade the library's windows read, and the drag list |
 | `core/LifecycleSetup.lua` | LibKa0s-Lifecycle-1.0: the holds (`disabled`, `perf`) |
 | `core/PerfSetup.lua` | LibKa0s-Perf-1.0: `/rtm perf` and its three buckets |
 | `core/DebugLogSetup.lua` | LibKa0s-DebugLog-1.0: the console and `/rtm diagnostics` |
@@ -52,7 +52,11 @@ Every non-vendored file, in TOC load order (`RatingMaster.toc`). The folder orde
 | `settings/Slash.lua` | `NS.COMMANDS` and the dispatcher |
 | `settings/OptionsSetup.lua` | LibKa0s-Options-1.0's instance and the landing page |
 | `settings/General.lua` | The General page: Master controls, Window, Skin |
-| `settings/Pages.lua` | The five feature pages, shells for now |
+| `settings/Builds.lua` | The builds of your class, the line of a page that picks one, and the question before something you made is lost |
+| `settings/PageRows.lua` | The rows of the five feature pages |
+| `settings/StatsPage.lua` | The Stats page: the drag list, its edits and the way back to the automatic list |
+| `settings/WeightsPage.lua` | The My weights tab, the Pawn import, and the line saying where the figure comes from |
+| `settings/Pages.lua` | The five feature pages: their tabs, their Defaults, and a redraw when your build changed |
 | `settings/Profiles.lua` | The Profiles page (AceDBOptions) |
 
 ## Per-client features

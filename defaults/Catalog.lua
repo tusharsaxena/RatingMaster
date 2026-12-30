@@ -31,6 +31,11 @@ local FOREVER = { "forever" }
 local RETAIL = { "retail" }
 
 Catalog.GROUPS = { "attributes", "basics", "physical", "spell", "defense", "retail" }
+-- What the settings pages call them.
+Catalog.GROUP_LABEL = {
+    attributes = L["Attributes"], basics = L["Health, mana and armor"], physical = L["Physical attacks"],
+    spell = L["Spells"], defense = L["Defenses"], retail = L["Secondary stats"],
+}
 
 local rows = {}
 Catalog.ROWS = rows

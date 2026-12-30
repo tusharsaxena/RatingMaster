@@ -27,12 +27,30 @@ Total.
 - schema: the reset-all veto keeps the minimap row and every profile row out of the walk
 - schema: Reset all settings refuses in combat on the press and on the accept, through the library
 
-### test_pages.lua (4)
+### test_pages.lua (3)
 
 - pages: the panel lists the seven pages in the design's order
-- pages: a shell carries no row, so no setting sits there doing nothing
-- pages: each feature page draws one tab, its sentence and the line saying it is empty
+- pages: each feature page draws its tabs, every row in one of them
 - pages: General draws Master controls, Window and Skin, and no Keybindings tab
+
+### test_settings.lua (16)
+
+- settings_every_row_applies: each row of the five pages changes the next tooltip
+- settings_every_row_offered: every default of the feature pages has its row
+- settings_choices_drawn: each choice of a dropdown is one the tooltip knows
+- settings_game_lines_offer: no switch where the client's changes cannot be reached
+- settings_pages_say: the pages draw with the block off, and a row that does nothing then is disabled
+- settings_maps_listed: the list and the weights read as words in chat
+- stats_edit_forks_list: an edit writes your own list whole, for that build alone
+- stats_edit_applies: a stat set to Never leaves the next tooltip, and its row dims
+- stats_reset_follows_class: the automatic list is the build's own again, after a question
+- stats_other_build: a list for another build of your class leaves yours alone
+- stats_defaults_ask: the Defaults of Stats and Upgrade figure ask first, and not in a fight
+- stats_list_drawn: every stat has a row once the build is done, a drop moves one, and a render keeps the rows
+- weights_written_whole: a weight goes into a new table and moves the figure
+- weights_import: a Pawn string fills the build shown, and the chat says what was left out
+- weights_offered: what your class can use, and anything already weighed
+- weights_page: both tabs draw, and the sliders are off while Pawn or nothing gives the figure
 
 ### test_testmode.lua (5)
 
@@ -477,7 +495,8 @@ Total.
 |-------|------:|
 | test_loadorder.lua | 6 |
 | test_schema.lua | 7 |
-| test_pages.lua | 4 |
+| test_pages.lua | 3 |
+| test_settings.lua | 16 |
 | test_testmode.lua | 5 |
 | test_locale.lua | 5 |
 | test_database.lua | 4 |
@@ -515,4 +534,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **345** |
+| **Total** | **360** |

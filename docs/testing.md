@@ -28,7 +28,8 @@ through `T.newAddon`, `T.bootAddon` or `T.enableAddon`, each over a fresh mock.
 |---|---|
 | `test_loadorder` | the runner's load lists, the TOC's dual-client shape, the client read in Compat alone |
 | `test_schema` | the frameless Master controls, every row against the defaults tree, the write seam, the minimap inversion, Reset all in combat |
-| `test_pages` | the seven pages in order, each shell drawn, no row that does nothing |
+| `test_pages` | the seven pages in order, each tab drawn, every row in one of them |
+| `test_settings` | each row of the feature pages changes the next tooltip, the list of stats and your weights, the questions before something you made is lost |
 | `test_testmode` | test mode's one switch and its message, General visibility in and out of combat |
 | `test_locale` | enUS carries every routed key and nothing else |
 | `test_database` | the migration runner, the store's own name, the per-client default skin |

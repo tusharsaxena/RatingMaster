@@ -15,7 +15,8 @@ reader (RM-READ) can say what an item's stats are, the converter (RM-CONV) what 
 comparer (RM-COMP) what a swap would change, and the score (RM-SCORE) how big an upgrade that is. `NS.Answer` runs all
 four for a link and keeps the result. The block (RM-BLOCK) draws it under an item's text, and
 `modules/TipLines.lua` (RM-LINES) writes what each stat is worth after it, on the item's own lines.
-`modules/TipCompare.lua` (RM-HIDE) takes the game's own changes off the worn items' tooltips.
+`modules/TipCompare.lua` (RM-HIDE) takes the game's own changes off the worn items' tooltips. The settings pages (RM-SET)
+choose all of it ([settings-panel.md](settings-panel.md)).
 
 It is an Ace3 addon (AceAddon, AceDB, AceConsole, AceEvent, AceTimer) on LibKa0s v1.149.0, vendored
 into `libs/LibKa0s/`, each major reached through a `core/*Setup.lua` descriptor with a degradation stub
