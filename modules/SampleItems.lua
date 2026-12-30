@@ -198,6 +198,6 @@ function SampleItems.Answer(key, profile)
     local ctx, worn = wearing(run, def)
     local item = def.is and worn[def.is] or itemOf(run, def)
     local cfg, example = scoring(run, profile.upgrade)
-    local answer = NS.Answer.Make(item, worn, ctx, function(one, off) return (NS.Score.Upgrade(one, off, cfg, ctx)) end)
+    local answer = NS.Answer.Make(item, worn, ctx, function(one, off) return (NS.Score.Upgrade(one, off, cfg, ctx, true)) end)
     return answer, example and answer.comparison.mode ~= "worn"
 end

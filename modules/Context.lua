@@ -229,6 +229,12 @@ local function readWho()
     parts = { tostring(ctx.class), tostring(ctx.level), tostring(ctx.build), tostring(ctx.role), tostring(ctx.dualWield), talents, gear, "", "" }
 end
 
+-- For the debug log, and written there only when it changes.
+local function tell()
+    NS.DebugChanged("char", "Char", "read %s, level %s: %s", ctx.build, ctx.level,
+        ctx.partial and "some of it could not be read yet" or "all of it could be read")
+end
+
 -- Who you are is read again only when that changed: the talent walk is far dearer than the numbers.
 local function refresh()
     ctx.partial = Compat.InCombatLockdown() and ctx.partial or nil      -- a fight cannot fill a hole for good
@@ -237,9 +243,11 @@ local function refresh()
     readShares()
     sign()
     stale, changed = false, false
+    tell()
 end
 
 function Context.Get()
+    if NS.IsStoodDown() then Context.Invalidate() end
     if stale or changed then refresh() end
     return ctx
 end
@@ -255,7 +263,8 @@ function Context.Invalidate() stale, changed, retold = true, true, true end
 -- ── The game's events ─────────────────────────────────────────────────────────────────────────
 -- They only mark: a mark costs nothing, and the next new item reads the numbers once.
 
-function NS.addon:OnCharacterChanged(event)
+function NS.addon:OnCharacterChanged(event, unit)
+    if event == "PLAYER_SPECIALIZATION_CHANGED" and not Context.MayBeYou(unit) then return end
     stale, changed, settling = true, true, true
     if event ~= "PLAYER_EQUIPMENT_CHANGED" then retold = true end
 end

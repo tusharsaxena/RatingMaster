@@ -140,7 +140,7 @@ alone, outside combat. The whole list, with every WoW Forever talent that is lef
 | `forever-quirks.md` | Present | Clients includes Forever; holds the vendored Forever catalog |
 | `slash-dispatch.md` | Present | Eight verbs or more in `NS.COMMANDS` (16 on 2026-12-30) |
 | `profiles.md` | Present | The Profiles page ships in the options UI |
-| `compat-layer.md` | Present | `core/Compat.lua` holds more than three function members (49 with `core/CompatStats.lua`, `core/CompatPawn.lua`, `core/CompatTooltip.lua` and `core/CompatCompare.lua` on 2026-12-30) |
+| `compat-layer.md` | Present | `core/Compat.lua` holds more than three function members (51 with `core/CompatStats.lua`, `core/CompatPawn.lua`, `core/CompatTooltip.lua` and `core/CompatCompare.lua` on 2026-12-30) |
 | `perf-analysis/README.md` | Present | The performance harness is wired (`core/PerfSetup.lua`) |
 | `forever-probes.md` | Present | The stat functions, items and tooltips are unmeasured on WoW Forever |
 | `known-limitations.md` | Present | Known Limitations, with its table of left-out talents, is over 60 lines |
@@ -167,7 +167,7 @@ alone, outside combat. The whole list, with every WoW Forever talent that is lef
 Frozen and generated material is out of the map and named once per directory (documentation-§3):
 `docs/audits/`, `docs/reviews/`, `docs/automated-tests/<run>/`, `docs/perf-analysis/<run>/`,
 `docs/revendor/<date>-v<tag>/`, `docs/seed-research/<date>-<flavor>/`, `docs/test-sim/<date>/`,
-`docs/settings-rework/<date>/`, `docs/superpowers/` and `docs/investigations/`. On 2026-12-30 the first and the third exist. The spec
+`docs/settings-rework/<date>/`, `docs/superpowers/` and `docs/investigations/`. The spec
 and the plan this addon is built from are kept outside the repo, in the collection's planning workspace.
 
 ## Documented deviations
@@ -176,7 +176,8 @@ and the plan this addon is built from are kept outside the repo, in the collecti
 |---|---|---|---|---|
 | clients-§2 | Rating Master has no row in the roster (`standards/ADDONS.md` in WowAddonStandards), so its clients are declared here and in `CLAUDE.md` alone | The owner's ruling: the addon is not added to the roster until they say so | 2026-12-30 | The owner asks for the row |
 | skinning-§6 | No HUD companion, no HUD row in Scope and no step under `skin.fullSkinReset` | The addon draws no HUD: its text is in the game's tooltips, and its one frame is the live preview on the settings window. `git grep -n "CreateFrame(" core modules settings` finds the preview's own frames and the drag list's host, all of them on the settings window | 2026-12-30 | The addon draws something of its own over the world |
-| skinning-§10 | Opening the skin picker does not start this addon's preview. Its eye does, and closing the picker puts back what the eye changed | The preview is test mode, which opens the settings window. At a first login nobody asked for that, and the addon's own surface, the game's tooltips, is there anyway. The lead's call, for the owner to confirm | 2026-12-30 | The preview can show without the settings, or the owner wants it |
+| skinning-§10 | Opening the skin picker does not start this addon's preview. Its eye does, and closing the picker puts back what the eye changed | The preview is test mode, which opens the settings window. At a first login nobody asked for that, and the addon's own surface, the game's tooltips, is there anyway. The owner confirmed it on 2026-12-30 | 2026-12-30 | The preview can show without the settings, or the owner wants it |
+| standalone-windows (*Title-bar controls*) | The live preview has a close mark alone, though it is the addon's only window | It is a child of the settings window, closes with it and keeps no place, so a settings mark would open what is open already and a fold would be of no use. The owner confirmed it on 2026-12-30 | 2026-12-30 | The preview can stand without the settings |
 
 ### Files over the 1500-line cap
 

@@ -8,6 +8,28 @@ LibKa0s-DebugLog-1.0's console (`core/DebugLogSetup.lua`). `/rtm debug` toggles 
 Lines are tag-first: `[Set]` (the write seam), `[Test]` (test mode), `[Init]` (start-up), `[Migrate]`, `[Bus]`, plus the library's own `[Cmd]`, `[Cfg]`,
 `[Launcher]` and `[Lifecycle]` lines.
 
+### The core flow
+
+A tooltip is filled about five times a second, so these are written only when they say something else than the last line of
+their kind (`NS.DebugChanged`). With logging off nothing is built for them. A hidden value is named and never shown.
+
+| Tag | Where | What it says |
+|---|---|---|
+| `[Tip]` | `modules/ItemTip.lua` | why the item tooltip or a chat link's has no block: the item or one you wear is still loading, the game hides a value, it is not something you wear, your class can never use it, you wear it and the block is off for that, the block is switched off, General visibility hides it, the block and the text on the lines are both off, the tooltip may not be written on or does not say which item it shows. A block that is drawn makes the same reason news again. And of an item still loading: that it is no longer waited for, that it was given up after ten tries, or that it is not asked for in combat |
+| `[Char]` | `modules/Context.lua` | your class and specialization or tree, your level, and whether some of it could not be read yet |
+| `[Score]` | `modules/Score.lua` | where the upgrade figure comes from (Pawn, your own weights, nothing, or nothing yet while Pawn starts up) and what the setting asks for. The live preview's samples write none |
+| `[Compare]` | `modules/TipCompare.lua` | the game's own changes were found under a worn item and left there: no blank line above them, the client did not say what they are, or they do not read as it answered. Kept apart for the first and the second worn item |
+| `[Init]` | `modules/ItemTip.lua` | whether Pawn and RatingBuster are loaded. Said at the start and held until logging is turned on (`NS.DebugAtEnable`) |
+| `[Compat]` | `core/Compat*.lua` | an error caught in a call to the game or to Pawn: what was called and what it said, once for each distinct error (`Compat.Try`) |
+
+## Not traced on purpose
+
+| Element | Why | Ruled |
+|---|---|---|
+| Each hover that drew its block | it would be a line for every item you point at; the diagnostics report counts them | 2026-12-30 (owner's ruling) |
+| Each step of learning the client's words | a few rows a frame for some seconds after the login, all alike | 2026-12-30 (owner's ruling) |
+| The live preview's redraws | the result is on the screen, and a change of a setting has its `[Set]` line | 2026-12-30 (owner's ruling) |
+
 ## The diagnostics report
 
 `/rtm diagnostics` and `/rtm debug diagnostics` are the same report (debug-logging-§14). Each run

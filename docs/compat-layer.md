@@ -18,6 +18,7 @@ Every client call this addon makes outside LibKa0s's majors goes through `NS.Com
 |---|---|---|
 | `IsForever`, `IsRetail`, `ClientKey`, `ForClient` | the client | LibKa0s-Compat-1.0, with a stub |
 | `IsSecret(value)` | whether the value is a 12.0 secret | LibKa0s-Compat-1.0, else `issecretvalue` |
+| `Try(site, fn, ...)` | `pcall`'s answer; an error also gets a `[Compat]` line naming `site`, once, while logging is on ([debug.md](debug.md)) | this addon |
 | `InCombatLockdown` | the combat lockdown | the client; no when the API is absent |
 
 ## The stat, item and tooltip reads (`core/CompatStats.lua`)
@@ -44,6 +45,7 @@ These guard every value themselves, so what they return is plain.
 | `QualityColors()` | the client's table of quality colors, or nil; a new table when the player changes a color |
 | `QualityColor(quality)` | the client's color of a quality, or nil |
 | `SettleStat(sum, most, own, added)` | one amount out of `GetItemStats`' and the printed one |
+| `UseSpell(link)` | the spell an item casts when you use it, or nil |
 | `StatsMayHoldEnchants()` | whether `GetItemStats`' numbers could have an enchant's in them: no on either client |
 | `SpellText(spell)` | a spell's description in the player's language, or nil and `"pending"` while the client fetches it |
 

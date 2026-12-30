@@ -6,7 +6,8 @@
 - **`OnInitialize` (ADDON_LOADED).** The store, the migrations, the skin, the slash commands
   (`/rtm`, `/ratingmaster`) and the settings category.
 - **`OnEnable` (PLAYER_LOGIN).** The launcher, then the latch: the `disabled` hold follows the stored
-  `enabled`. A profile that has not closed the first-run skin picker gets it here.
+  `enabled`. A profile that has not closed the first-run skin picker gets it some
+  seconds later, in the idle moment after the login (`NS.OfferSkinPicker`).
 
 ## Event subscriptions
 
@@ -173,6 +174,8 @@ An item tooltip is filled → `ItemTip` → `Answer.For(link, guid)` → `TipVie
 - `TipView` is plain: it takes an answer, the settings, a stat list and a text size, and gives lines. It asks the game
   nothing. A view is kept with its answer, one plain and one in full detail, until a `summary` setting, a list, the skin
   or the client's quality colors change. The settings and those colors are compared at each hover, so writing one needs no message.
+- What a hover reads of the settings is `NS.Live`: the General visibility and the profile's groups by reference. `NS.ReadLive`
+  makes it again on every write, before the message goes out, and when the profile changes.
 - The first line names what comes off (`TipText.Against`): *vs. Equipped* or *Best swap*, then each worn item's name in its
   quality's color. The names come with the item from `Compat.ItemFacts`. A long one goes on a row of its own.
 - What stands between a line's two sides is hung there by `TipBlock` at a fixed width scaled by the tooltip's text size.
@@ -182,7 +185,7 @@ An item tooltip is filled → `ItemTip` → `Answer.For(link, guid)` → `TipVie
   then added.
 - The key changes the block alone, so it refills nothing for an item without one. It refills a tooltip the client does
   not refill itself, unless its owner wrote on it by hand (Taint Notes in [ARCHITECTURE.md](ARCHITECTURE.md)).
-- From three seconds after the start the table of the client's strings is built, a few rows a frame and out of combat, so
+- In the idle moment after the login the table of the client's strings is built, a few rows a frame and out of combat, so
   the first hover does not pay for it. A hover that comes sooner finishes it at once.
 
 ## The game's own changes

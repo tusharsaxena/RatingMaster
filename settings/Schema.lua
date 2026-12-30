@@ -204,6 +204,18 @@ end
 
 NS.ShownValue = shownValue
 
+-- What a hover reads of the profile (options-ui-§29): the one value and the groups, by reference, so a hover walks no path.
+-- Made again after the start's migrations, on every write before its message goes out, and when the profile changes.
+NS.Live = {}
+
+function NS.ReadLive()
+    local profile = NS.db and NS.db.profile or NS.defaults.profile
+    local live = NS.Live
+    live.visibility = profile.visibility
+    live.summary, live.lines, live.compare = profile.summary, profile.lines, profile.compare
+    live.upgrade, live.stats = profile.upgrade, profile.stats
+end
+
 local S = SchemaLib:New({
     rows = NS.Schema,
     -- The composed Master-controls rows the host verbs write (options-ui-§1, route (a)).
@@ -216,6 +228,7 @@ local S = SchemaLib:New({
     end,
     -- A write through `writeThrough` on a hollow load still reaches its reaction.
     announce = function(row, path)
+        NS.ReadLive()
         if row.writeThrough and NS.MasterReactions and NS.MasterReactions[row.path] then
             NS.MasterReactions[row.path]()
         end
@@ -233,7 +246,6 @@ NS.RegisterSchemaRows = S.AddRows
 NS.FindSchemaRow      = S.FindRow
 NS.SetByPath          = S.Set          -- THE single write seam (architecture-§5)
 NS.ApplyDefault       = S.ApplyDefault
-NS.ResolvePath        = SchemaLib.Read
 
 --- A setting's current value, falling back to the defaults tree before the store exists.
 function NS.GetSetting(path)

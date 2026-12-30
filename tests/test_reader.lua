@@ -205,6 +205,34 @@ test("reader_use_effect_uncounted: use, proc and unknown effects are listed and 
     assertEqual(item.uncounted[3].active, true, "a bonus you have now")
 end)
 
+test("reader_use_effect_left_over: a second use effect and a grayed one are listed as not counted", function()
+    local first, second = "Use: Increases attack power by 280 for 20 sec. (2 Min Cooldown)", "Use: Increases attack power by 90 for 20 sec."
+    local function readUse(...)
+        local Reader, _, _, ns = reader("forever", { use = 1, stats = {}, lines = { ... } })
+        ns.UseEffects = { forever = { [1] = "20 120 attackPower" } }
+        return Reader.Read(VEST)
+    end
+    local item = readUse({ first, TYPES.ItemSpellTriggerOnUse }, { second, TYPES.ItemSpellTriggerOnUse })
+    assertEqual(item.use and item.use.stats.attackPower, 280, "the first is the one that counts")
+    -- red under: a readUse that answers true once it has one, so nobody lists the next
+    assertEqual(uncounted(item), "use: " .. second)
+    item = readUse({ first, TYPES.ItemSpellTriggerOnUse, nil, GRAY })
+    assertEqual(item.use, nil, "it does nothing for you")
+    -- red under: a readUse that answers true for a grayed line
+    assertEqual(uncounted(item), "use: " .. first)
+end)
+
+test("reader_gray_exactly: only a line in a dark gray is off, not one in a color near it", function()
+    local function gives(r, g, b)
+        return stats(read("forever", { lines = { { "+5 Stamina", 0, nil, { r = r, g = g, b = b } } } }))
+    end
+    assertEqual(gives(0.5, 0.5, 0.5), "")
+    -- red under: an isGray that leaves out one of its three questions
+    assertEqual(gives(0.5, 0.5, 0.1), "stamina=5", "olive")
+    assertEqual(gives(0.1, 0.5, 0.5), "stamina=5", "teal")
+    assertEqual(gives(0.8, 0.8, 0.8), "stamina=5", "too light: words the client writes in a pale gray")
+end)
+
 -- ── Items off the probe of 2026-12-30 (WoW Forever), stats and lines as the client gave them ──────
 
 test("reader_enchant_two_stats: an enchant that names two stats counts both, beside the item's own", function()
@@ -539,6 +567,10 @@ test("reader: an item made for other classes is barred, and one for yours is not
     assertEqual(barred(0, 1, 0.125, 0.125), true)
     assertEqual(barred(0, 1, 1, 1), nil, "it names your class")
     assertEqual(barred(5, 1, 0.125, 0.125), nil, "a level you will reach")
+    -- red under: an isRed that leaves out one of its three questions
+    assertEqual(barred(0, 0.5, 0.125, 0.125), nil, "a dark red")
+    assertEqual(barred(0, 1, 0.5, 0.125), nil, "orange")
+    assertEqual(barred(0, 1, 0.125, 0.5), nil, "pink")
 end)
 
 test("reader: what is not gear, and a client without the reads, answer nothing", function()
@@ -552,4 +584,21 @@ test("reader: what is not gear, and a client without the reads, answer nothing",
     assertTrue(ok, tostring(got))
     assertEqual(got, nil)
     assertEqual(Reader.Read(nil), nil)
+end)
+
+test("reader: an effect whose words never come is listed as not counted in the end", function()
+    local item = { stats = {}, lines = { "+7 Stamina", { "Equip:", TYPES.ItemSpellTriggerOnEquip } } }
+    local R, _, m = reader("forever", item)
+    m.__now = 100
+    for _ = 1, 50 do
+        local got, why = R.Read(VEST)
+        -- red under: a wait that counts reads, which a bag's fills use up in two seconds
+        assertTrue(got == nil and why == "pending", tostring(why))
+    end
+    m.__now = 103
+    local got = R.Read(VEST)
+    -- red under: a line with no words that makes the item pending each time it is read
+    assertEqual(stats(got), "stamina=7")
+    assertEqual(#got.uncounted, 1)
+    assertTrue(got.wordless)
 end)

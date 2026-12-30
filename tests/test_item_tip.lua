@@ -135,6 +135,21 @@ test("tip: the badge says the figure, and stays when the heading is off", functi
     assertEqual(badge().words.text, "Upgrade 30.0%", "and it comes back")
 end)
 
+test("tip_badge_room: with the heading off, the first row keeps the badge's room free at its right", function()
+    local g = open()
+    g.ns.db.profile.upgrade.weights = { [g.ns.Context.Get().build] = { intellect = 1 } }
+    g.tips.show(g.tip, "new")
+    local room = g.tip.lines[row(g, "Rating Master").at].right
+    assertTrue(type(room) == "string" and room ~= "", "precondition: the heading keeps it")
+    g.ns.SetByPath("summary.heading", false)
+    g.tips.show(g.tip, "new")
+    -- red under: a Build that gives the first row no badgeRoom, so the badge lies over the item's name
+    assertEqual(g.tip.lines[row(g, "vs. Equipped  old").at].right, room)
+    g.ns.SetByPath("summary.badge", false)
+    g.tips.show(g.tip, "new")
+    assertEqual(g.tip.lines[row(g, "vs. Equipped  old").at].right, nil, "no badge, no room")
+end)
+
 test("tip_badge_fits: the badge is Search Master's size, and its color ends where its words do", function()
     local g = open()
     g.ns.db.profile.upgrade.weights = { [g.ns.Context.Get().build] = { intellect = 1 } }
@@ -217,6 +232,21 @@ test("tip_gain_lose: what you gain and what you lose are sentences", function()
     assertTrue(has(g, "No change in the stats you show"), all(g))
 end)
 
+test("tip_gain_lose_one_side: a list of gains alone, or of losses alone, does not end in No change", function()
+    local g = open()
+    g.ns.SetByPath("summary.layout", "gain")
+    g.stock.more, g.stock.less = { { [INT] = 13, [STA] = 5, [SCRIT] = 14 } }, { { [INT] = 7, [STA] = 5, [SCRIT] = 14 } }
+    for link, amount in pairs({ more = "+45 mana", less = "-45 mana" }) do
+        g.tips.show(g.tip, link)
+        assertTrue(has(g, amount), all(g))
+        local words = {}
+        for _, r in ipairs(g.tips.hung(g.tip)) do if r.text == "Gain" or r.text == "Lose" then words[#words + 1] = r.text end end
+        assertEqual(table.concat(words, " "), link == "more" and "Gain" or "Lose")
+        -- red under: a LAYOUT.gain that asks for gains[1] alone, or for losses[1] alone, before it says No change
+        assertTrue(not has(g, "No change"), all(g))
+    end
+end)
+
 test("tip: with unchanged stats hidden, a copy of what you wear has no change, not no stats", function()
     for _, layout in ipairs({ "table", "bars", "gain" }) do
         local g = open()
@@ -259,6 +289,19 @@ test("tip: with a figure for each, the better swap is named", function()
     g.ns.Answer.Drop()
     g.tips.show(g.tip, "ring")
     assertTrue(has(g, "Best swap  Band (Ring 2)"), all(g))
+end)
+
+test("tip_badge_same_figure: two places with one figure share a badge", function()
+    local g = open({ links = { [11] = "ringA", [12] = "ringB" } })
+    g.ns.db.profile.upgrade.weights = { [g.ns.Context.Get().build] = { intellect = 1 } }
+    local function badge()
+        for _, r in ipairs(g.tips.hung(g.tip)) do if r.kind == "frame" then return r.words.text end end
+    end
+    g.stock.ringB[1] = { [INT] = 4 }
+    g.tips.show(g.tip, "ring")
+    assertTrue(has(g, "vs. Equipped  ringA, ringB"), "precondition: neither is the better one to swap\n" .. all(g))
+    -- red under: a figureOf that answers nil for two columns when neither is the best
+    assertEqual(badge(), "Upgrade 150%")
 end)
 
 test("tip: a two-hander is against both hands", function()
@@ -546,6 +589,22 @@ test("tip_disabled_writes_nothing: with the block off, the addon off or both on 
     assertEqual(select(2, all(g):gsub("Rating Master", "")), 1, "red under: hooked twice after a second start")
 end)
 
+test("tip_visibility: General visibility decides on the hover, in a fight and out of one", function()
+    local want = { always = "yes yes", inCombat = "no yes", outOfCombat = "yes no", never = "no no" }
+    local g = open()
+    for value, answer in pairs(want) do
+        assertTrue(g.ns.SetByPath("visibility", value))
+        local out = {}
+        for i, fighting in ipairs({ false, true }) do
+            g.who.fighting = fighting
+            g.tips.show(g.tip, "new")
+            out[i] = #g.tip.lines > 1 and "yes" or "no"
+        end
+        -- red under: a mayWrite in modules/ItemTip.lua that does not ask NS.MayShow
+        assertEqual(table.concat(out, " "), answer, value)
+    end
+end)
+
 -- ── The key ───────────────────────────────────────────────────────────────────────────────────
 
 test("tip: the key refills a tooltip nobody else refills, out of combat alone", function()
@@ -621,6 +680,12 @@ test("tip: the client's words are made ready before the first hover", function()
     local calls, steps = 0, 0
     g.ns.LineText.Step = function() steps = steps + 1 return steps == 3 end
     g.ns.LineText.Refresh = function() calls = calls + 1 return calls < 2 end
+    local S = g.m.LibStub("LibKa0s-Stepper-1.0")
+    -- red under: a timer from the login, which can start the work while everything else is starting (performance-§13)
+    assertEqual(S.IdleState("RatingMaster:words"), "queued")
+    for _ = 1, 3 do g.m.__fireTimers() end
+    assertEqual(steps, 0, "not before the idle moment")
+    S.RunIdle("RatingMaster:words")
     for _ = 1, 9 do g.m.__fireTimers() end
     assertEqual(steps, 3, "a few words a frame")
     assertEqual(calls, 2, "again while a word is awaited, and then no more")
@@ -652,6 +717,7 @@ test("tip: standing down stops the learning of the client's words, and standing 
     local g = open()
     local steps = 0
     g.ns.LineText.Step = function() steps = steps + 1 return false end
+    g.m.LibStub("LibKa0s-Stepper-1.0").RunIdle("RatingMaster:words")
     for _ = 1, 3 do g.m.__fireTimers() end
     assertTrue(steps > 0, "it had begun")
     g.ns.SetByPath("enabled", false)
@@ -684,4 +750,55 @@ test("tip_ratingbuster_line: with RatingBuster on, chat says once a session why 
     end
     assertEqual(said(true), 1, "red under: none, or one more each time the addon is turned on")
     assertEqual(said(false), 0)
+end)
+
+test("tip: turned off before the idle moment, nothing is learned until it is on again", function()
+    local g = open()
+    local steps = 0
+    g.ns.LineText.Step = function() steps = steps + 1 return false end
+    g.ns.SetByPath("enabled", false)
+    g.m.LibStub("LibKa0s-Stepper-1.0").RunIdle("RatingMaster:words")
+    for _ = 1, 3 do g.m.__fireTimers() end
+    -- red under: a learn that does not ask whether the addon is up, over a stepper without its `lifecycle`
+    assertEqual(steps, 0)
+    g.ns.SetByPath("enabled", true)
+    for _ = 1, 3 do g.m.__fireTimers() end
+    assertTrue(steps > 0, "the job is spent, so the start has a timer of its own")
+end)
+
+test("tip: a setting changed in any way counts for the next hover", function()
+    local g = open()
+    local ns, H = g.ns, g.ns.Helpers
+    local function shows()
+        g.tips.show(g.tip, "new")
+        return has(g, "Rating Master")
+    end
+    local function hideAll() assertTrue(ns.SetByPath("visibility", "never")) end
+    assertTrue(shows())
+    -- red under: an announce that does not call NS.ReadLive
+    hideAll()
+    assertTrue(not shows(), "a write")
+    ns.ApplyDefault(ns.FindSchemaRow("visibility"))
+    assertTrue(shows(), "a default")
+    ns.SetByPath("summary.enabled", false)
+    assertTrue(not shows(), "a write in a group")
+    -- red under: a reloadProfile that does not call NS.ReadLive
+    ns.db:SetProfile("Other")
+    assertTrue(shows(), "another profile")
+    hideAll()
+    ns.db:SetProfile("Third")
+    assertTrue(shows(), "a new one")
+    ns.db:CopyProfile("Other")
+    assertTrue(not shows(), "a copy")
+    ns.db:ResetProfile()
+    assertTrue(shows(), "a reset")
+    assertTrue(H ~= nil)
+end)
+
+test("tip: the key asks nothing of a tooltip whose owner may not be read", function()
+    local g = open()
+    local owner = setmetatable({}, { __index = function() error("forbidden", 0) end })
+    g.tip.GetOwner = function() return owner end
+    -- red under: the owner's field read outside the pcall
+    assertEqual(g.ns.Compat.RefillsItself(g.tip), true, "so it is left alone")
 end)

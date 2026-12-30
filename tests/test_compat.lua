@@ -65,6 +65,31 @@ test("compat: the guard tells a secret from a plain value", function()
     assertEqual(none, false)
 end)
 
+test("compat: a hidden value from the library's reads is no answer", function()
+    local ns, m = dofile("tests/character.lua")("forever")
+    local reads = m.LibStub("LibKa0s-Verdict-1.0").Reads
+    local tree, role = reads.PlayerTalentTree, reads.PlayerRole
+    local function ask(hide)
+        reads.PlayerTalentTree = function() return hide({ index = 2 }) end
+        reads.PlayerRole = function() return hide("TANK") end
+        local okTree, gotTree = pcall(ns.Compat.TalentTree)
+        local okRole, gotRole = pcall(ns.Compat.PlayedRole)
+        return okTree, gotTree, okRole, gotRole
+    end
+    local restore = T.installSecretValue(m)
+    local _, plainTree, _, plainRole = ask(function(value) return value end)
+    local okTree, gotTree, okRole, gotRole = ask(T.secret)
+    local treeNone, roleNone = rawequal(gotTree, nil), rawequal(gotRole, nil)
+    restore()
+    reads.PlayerTalentTree, reads.PlayerRole = tree, role
+    assertEqual(plainTree, 2, "precondition: a plain one comes through")
+    assertEqual(plainRole, "TANK")
+    -- red under: a read in core/CompatPawn.lua that does not ask Compat.IsSecret
+    assertTrue(okTree and okRole, "nothing was done to the hidden one")
+    assertTrue(treeNone, "the tree is not known")
+    assertTrue(roleNone, "nor the role")
+end)
+
 test("compat: an item's name and quality are plain or absent, and so is a quality's color", function()
     local ns, m = dofile("tests/character.lua")("retail")
     local info
@@ -92,4 +117,17 @@ test("compat: an item's name and quality are plain or absent, and so is a qualit
     assertEqual(none, nil)
     assertEqual(why, "secret")
     assertEqual(ns.Compat.QualityColor(nil), nil)
+end)
+
+test("compat: every member is named in docs/compat-layer.md", function()
+    local file = assert(io.open("docs/compat-layer.md", "rb"))
+    local page = file:read("*a")
+    file:close()
+    local missing = {}
+    for name, member in pairs(NS.Compat) do
+        if type(member) == "function" and not page:find("%f[%w]" .. name .. "%f[%W]") then missing[#missing + 1] = name end
+    end
+    table.sort(missing)
+    -- red under: a new member without its row
+    assertEqual(table.concat(missing, " "), "")
 end)

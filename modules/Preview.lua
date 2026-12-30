@@ -253,8 +253,10 @@ end
 
 local function close()
     if not frame then return end
+    NS.FadeHide(frame)
     -- With the settings gone nobody would see it fade, and it would still be fading if they came back.
-    if settingsShown() then NS.FadeHide(frame) else frame:Hide() end
+    local fader = not settingsShown() and NS.Fader(frame)
+    if fader then fader:Finish() end
 end
 
 local function later()
@@ -274,7 +276,10 @@ end
 
 function Preview.Frame() return frame end
 
-function NS.addon:OnPreviewCharacter() draw() end
+function NS.addon:OnPreviewCharacter(event, unit)
+    if event == "PLAYER_SPECIALIZATION_CHANGED" and not NS.Context.MayBeYou(unit) then return end
+    draw()
+end
 function NS.addon:OnPreviewValues(_, unit) if NS.Context.MayBeYou(unit) then soon() end end
 
 -- After modules/Context.lua's own rows for them, so your character is read again first.

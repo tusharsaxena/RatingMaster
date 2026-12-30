@@ -135,6 +135,17 @@ local function readLine(read, line)
     end
 end
 
+-- An effect whose words never come is listed as not counted in the end, like the percentages below. By the clock: a bag
+-- item is read five times a second. It ends before modules/ItemTip.lua stops asking, which is after three seconds.
+local EMPTY_WAIT = 2.5
+local since = {}                                           -- [link] = when its words were first missing
+local function stillEmpty(read)
+    if not read.pending then return false end
+    local now = GetTime()
+    since[read.link] = since[read.link] or now
+    return now - since[read.link] < EMPTY_WAIT
+end
+
 local function readLines(lines, link)
     local read = { link = link, own = {}, added = {}, idle = {}, unmatched = {}, uncounted = {}, lines = {} }
     for i = 2, #lines do                                   -- the first line is the item's name
@@ -269,10 +280,10 @@ function Reader.Read(link)
 
     local missing = LineText.Refresh()
     local read = readLines(lines or {}, link)
-    if read.pending or awaited(read, missing) then return nil, "pending" end
+    if stillEmpty(read) or awaited(read, missing) then return nil, "pending" end
     local out = join(read, stats)
     if read.set then read.set.id = facts.setID end
     return { link = link, name = facts.name, quality = facts.quality, equipLoc = facts.equipLoc, classID = facts.classID, subClassID = facts.subClassID,
              stats = out, use = read.use, uncounted = read.uncounted, set = read.set, barred = read.barred,
-             lines = read.lines }
+             lines = read.lines, wordless = read.pending }
 end

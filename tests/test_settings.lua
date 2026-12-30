@@ -193,6 +193,47 @@ test("settings_pages_say: the pages draw with the block off, and a row that does
     assertFalse(row.disabledIf(row))
 end)
 
+-- Whether each of `paths` is grayed, "yes" or "no" for one after the other.
+local function grayed(g, paths)
+    local out = {}
+    for i, path in ipairs(paths) do
+        local row = g.ns.FindSchemaRow(path)
+        out[i] = row.disabledIf(row) and "yes" or "no"
+    end
+    return table.concat(out, " ")
+end
+
+test("settings_either_part: a row that serves item lines and the summary is grayed when both are off, not one", function()
+    local g = open()
+    local shared = { "summary.detail", "summary.decimals", "summary.estimates" }
+    for _, case in ipairs({ { true, true, "no no no" }, { false, true, "no no no" }, { true, false, "no no no" }, { false, false, "yes yes yes" } }) do
+        assertTrue(g.ns.SetByPath("summary.enabled", case[1]) and g.ns.SetByPath("lines.enabled", case[2]))
+        -- red under: a bothOff that says "or"
+        assertEqual(grayed(g, shared), case[3], "summary " .. tostring(case[1]) .. ", lines " .. tostring(case[2]))
+    end
+end)
+
+test("settings_show_needs_table: Show is open for the table alone", function()
+    local g = open()
+    for layout, answer in pairs({ table = "no", bars = "yes", gain = "yes" }) do
+        assertTrue(g.ns.SetByPath("summary.layout", layout))
+        -- red under: a disabledIf that grays Show for "table", or that never looks at the layout
+        assertEqual(grayed(g, { "summary.show" }), answer, layout)
+    end
+    g.ns.SetByPath("summary.layout", "table")
+    g.ns.SetByPath("summary.enabled", false)
+    assertEqual(grayed(g, { "summary.show" }), "yes", "nothing is drawn")
+end)
+
+test("settings_source_off_grays: without a source there is no use effect to count and no figure to show", function()
+    local g = open()
+    for source, answer in pairs({ auto = "no no", pawn = "no no", weights = "no no", off = "yes yes" }) do
+        assertTrue(g.ns.SetByPath("upgrade.source", source))
+        -- red under: a disabledIf that grays the row for every source but "off"
+        assertEqual(grayed(g, { "upgrade.useEffects", "summary.badge" }), answer, source)
+    end
+end)
+
 test("settings_maps_listed: the list and the weights read as words in chat", function()
     local g = open()
     g.ns.StatsPage.SetWhen(g.ns.Builds.Own(), 1, "never")
@@ -322,6 +363,19 @@ test("stats_list_drawn: every stat has a row once the build is done, a drop move
     g.ns.SetByPath("summary.detail", "alt")
     g.ns.Helpers.RefreshScalars()
     assertEqual(S.List():RowFor(1).menu.list.shift, "With Alt")
+end)
+
+test("stats_drop_in_place: a drag that changes nothing paints the list again and writes none", function()
+    local g = pages(open())
+    show(g, "stats")
+    local list = g.ns.StatsPage.List()
+    local row = list:RowFor(1)
+    local name, before = row.name:GetText(), g.ns.db.profile.stats.lists
+    row.name:SetText("As it was dropped")
+    list.onMove(1, 1)
+    -- red under: an onMove that does not paint when StatsPage.Move answers false
+    assertEqual(list:RowFor(1).name:GetText(), name)
+    assertTrue(g.ns.db.profile.stats.lists == before, "nothing is written")
 end)
 
 -- The page's one dropdown of builds, by its label.

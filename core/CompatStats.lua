@@ -25,7 +25,7 @@ end
 
 local function pack(...) return { n = select("#", ...), ... } end
 
--- pcall's answer as Call gives it. The status is taken as an argument, never with table.remove: a list
+-- Compat.Try's answer as Call gives it. The status is taken as an argument, never with table.remove: a list
 -- with nils in it has no length to trust, and the values after one would land in the wrong place.
 local function answered(ok, ...) return ok and "ok" or "error", pack(...) end
 
@@ -33,7 +33,7 @@ local function answered(ok, ...) return ok and "ok" or "error", pack(...) end
 function Compat.Call(name, ...)
     local fn = Compat.Resolve(name)
     if type(fn) ~= "function" then return "absent" end
-    return answered(pcall(fn, ...))
+    return answered(Compat.Try(name, fn, ...))
 end
 
 local function startsWithAny(name, prefixes)
@@ -59,7 +59,7 @@ function Compat.OnTooltipItem(fn)
     local add = Compat.Resolve("TooltipDataProcessor.AddTooltipPostCall")
     local kinds = Compat.Resolve("Enum.TooltipDataType")
     if type(add) ~= "function" or type(kinds) ~= "table" or kinds.Item == nil then return false end
-    return (pcall(add, kinds.Item, fn))
+    return (Compat.Try("TooltipDataProcessor.AddTooltipPostCall", add, kinds.Item, fn))
 end
 
 -- ── What an item gives (modules/Reader.lua) ───────────────────────────────────────────────────

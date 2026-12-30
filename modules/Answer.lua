@@ -32,18 +32,23 @@ local TRIES = 10                         -- how often an answer whose figure is 
 local answers, spares, items, tries, held = {}, {}, {}, {}, 0      -- `spares` are the answers for a second copy
 local signature, source, weights, useEffects
 local listening = false
+local AGAIN = 30                         -- seconds until an item whose effect had no words is read anew
+local again                              -- when that is, while there is such an item
 
 function Answer.Drop()
     answers, spares, items, tries, held = {}, {}, {}, {}, 0
+    again = nil
 end
 
--- Pawn tells nobody when a scale is edited, but its window has to close before you look at an item again.
+-- Pawn tells nobody when a scale is edited, but its window has to close before you look at an item again. The hook cannot
+-- be taken off, so it asks whether the addon is up.
 local function listen()
-    if not listening then listening = Compat.OnPawnWindowClosed(function() Answer.Drop() end) end
+    if not listening then listening = Compat.OnPawnWindowClosed(function() if not NS.IsStoodDown() then Answer.Drop() end end) end
 end
 
 local function refresh(now)
-    local cfg = NS.db.profile.upgrade
+    if again and GetTime() >= again then Answer.Drop() end
+    local cfg = NS.Live.upgrade
     if now == signature and cfg.source == source and cfg.weights == weights and cfg.useEffects == useEffects then return end
     signature, source, weights, useEffects = now, cfg.source, cfg.weights, cfg.useEffects
     Answer.Drop()
@@ -54,6 +59,7 @@ local function itemOf(link)
     if not item then
         item, why = NS.Reader.Read(link)
         items[link] = item
+        if item and item.wordless then again = again or GetTime() + AGAIN end
     end
     return item, why
 end
@@ -87,7 +93,7 @@ local function work(link, ctx, spare)
     if not item then return nil, why end
     local worn, whyWorn = wornFor(item, ctx)
     if not worn then return nil, whyWorn end
-    local cfg, late = NS.db.profile.upgrade, nil
+    local cfg, late = NS.Live.upgrade, nil
     local made, whyNot = Answer.Make(item, worn, ctx, function(one, off)
         local upgrade, wait = NS.Score.Upgrade(one, off, cfg, ctx)
         late = late or wait

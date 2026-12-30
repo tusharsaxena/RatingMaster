@@ -202,3 +202,26 @@ test("context: a change of gear does not walk the talents again, and any other c
     Context.Get()
     assertTrue(walks > 0, "no talents may be talents that had not loaded")
 end)
+
+test("context: another player's change of specialization changes nothing", function()
+    local ns, m, who = character("forever", {})
+    ns.Context.Get()
+    local first = ns.Context.Signature()
+    who.talents = { [11232] = 1 }
+    m.__fire("PLAYER_SPECIALIZATION_CHANGED", "party2")
+    -- red under: an OnCharacterChanged that does not ask whose change it was
+    assertEqual(ns.Context.Signature(), first)
+    m.__fire("PLAYER_SPECIALIZATION_CHANGED", "player")
+    assertTrue(ns.Context.Signature() ~= first, "yours does")
+end)
+
+test("context: with the addon off, your build is read each time it is asked for", function()
+    local ns, _, who = character("retail", { class = "MAGE", primary = 4, spec = 64 })
+    assertEqual(ns.Context.Get().build, "MAGE:64")
+    ns.SetByPath("enabled", false)
+    who.spec = 63
+    -- red under: a Get that waits for an event nobody hears while the addon is off
+    assertEqual(ns.Context.Get().build, "MAGE:63")
+    ns.SetByPath("enabled", true)
+    assertEqual(ns.Context.Get().build, "MAGE:63")
+end)

@@ -13,7 +13,7 @@ local _, NS = ...
 --   Compat.OnPawnWindowClosed(fn)        fn() each time Pawn's own window closes; whether it could be asked
 --
 -- Pawn is CC BY-NC-ND: its public functions are called and none of its code is copied. Every call is under
--- pcall, so an error of Pawn's is never this addon's. Finding the scale is LibKa0s-Verdict-1.0's. The value is
+-- Compat.Try, so an error of Pawn's is never this addon's. Finding the scale is LibKa0s-Verdict-1.0's. The value is
 -- read here, because the library's own read leaves the enchant and gems out (its PawnItemValue).
 --
 -- PawnGetItemData fills a hidden tooltip of Pawn's own the first time it meets an item, and every item
@@ -28,7 +28,7 @@ local function read(name, ...)
     local lib = verdict()
     local fn = lib and lib.Reads and lib.Reads[name]
     if not fn then return nil end
-    local ok, got = pcall(fn, ...)
+    local ok, got = Compat.Try(name, fn, ...)
     if not ok or Compat.IsSecret(got) then return nil end
     return got
 end
@@ -77,5 +77,5 @@ end
 function Compat.OnPawnWindowClosed(fn)
     local window = Compat.Resolve("PawnUIFrame")
     if type(window) ~= "table" or type(window.HookScript) ~= "function" then return false end
-    return (pcall(window.HookScript, window, "OnHide", fn))
+    return (Compat.Try("PawnUIFrame.HookScript", window.HookScript, window, "OnHide", fn))
 end

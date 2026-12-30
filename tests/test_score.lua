@@ -285,3 +285,14 @@ test("score_main_attribute: a Retail gem read as every main attribute is weighed
     -- On WoW Forever each attribute does something.
     near(weighed(all, item("new", gem), { item("old", { agility = 200 }) }).percent, 48)
 end)
+
+test("score_for_pawn: points two of Pawn's parts share go over once, and what is left under its own name", function()
+    local ns = character("forever", {})
+    local out = ns.Score.ForPawn({ attackPower = 10, rangedAttackPower = 15 })
+    -- red under: each sent whole when the amounts differ, which counts 10 twice for a hunter
+    assertEqual(out.Ap, 10)
+    assertEqual(out.Rap, 5)
+    out = ns.Score.ForPawn({ attackPower = 15, rangedAttackPower = 10 })
+    assertEqual(out.Ap, 15)
+    assertEqual(out.Rap, nil)
+end)

@@ -52,7 +52,7 @@ end
 
 function Compat.ComparedOn(manager, primary)
     if Compat.IsSecret(primary) then return nil end
-    local ok, main, tip = pcall(comparedOn, manager, primary)
+    local ok, main, tip = Compat.Try("the tooltips compared", comparedOn, manager, primary)
     if not ok or not tip then return nil end
     return main, tip
 end
@@ -99,7 +99,7 @@ end
 
 function Compat.ComparisonLines(manager, primary, afresh)
     if Compat.IsSecret(primary) then return nil end
-    local ok, lines = pcall(comparisonLines, manager, primary and true or false, afresh)
+    local ok, lines = Compat.Try("the comparison's lines", comparisonLines, manager, primary and true or false, afresh)
     return ok and lines or nil
 end
 

@@ -66,6 +66,27 @@ Compat.ClientKey = CompatLib and CompatLib.ClientKey or clientKeyStub
 --- includes this client; nil means both (clients-§4). An unknown token raises on any client.
 Compat.ForClient = CompatLib and CompatLib.ForClient or forClientStub
 
+-- ── Calls that may fail ──────────────────────────────────────────────────────────────────────
+
+-- One line for each distinct error. An error's own words can hold a secret, and then they are not looked at.
+local function caught(site, err)
+  if isSecret(err) then
+    err = "an error whose words are hidden"
+  elseif type(err) ~= "string" then
+    err = "an error that is a " .. type(err)
+  end
+  NS.DebugOnce(site .. "\n" .. err, "Compat", "%s raised: %s", site, err)
+end
+
+local function answered(site, ok, ...)
+  if not ok and NS.State and NS.State.debug then caught(site, (...)) end
+  return ok, ...
+end
+
+--- pcall, with a [Compat] line for the error while logging is on. Call-time only: core/State.lua and the log load later.
+--- @param site string what is called, for the line; never something the client answered
+function Compat.Try(site, fn, ...) return answered(site, pcall(fn, ...)) end
+
 -- ── The world ────────────────────────────────────────────────────────────────────────────────
 
 --- Whether the player's combat lockdown is on. False where the API is absent.
