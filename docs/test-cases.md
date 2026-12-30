@@ -97,13 +97,14 @@ Total.
 - slash_rtm_registered: /rtm and /ratingmaster both reach the dispatcher
 - slash_rm_not_registered: /rm is left to Ka0s Range Master
 
-### test_compat.lua (5)
+### test_compat.lua (6)
 
 - compat: the client key matches the kit profile this run loads
 - compat: ForClient reads a declaration for this client, and refuses an unknown one
 - compat: the combat read answers a plain boolean, and the API's absence answers no
 - compat: Call keeps every return in its place, whatever nils sit between them
 - compat: the guard tells a secret from a plain value
+- compat: an item's name and quality are plain or absent, and so is a quality's color
 
 ### test_catalog.lua (3)
 
@@ -249,7 +250,7 @@ Total.
 - lists: Retail follows the main attribute, and the class before a specialization is chosen
 - lists: your own order and choice are used, with what it does not name added after it
 
-### test_item_tip.lua (33)
+### test_item_tip.lua (35)
 
 - tip_table_rows: each stat has its total and its change, in your list's order
 - tip: the figures shown, the heading, the badge and unchanged stats follow the settings
@@ -262,8 +263,10 @@ Total.
 - tip_two_columns_any_layout: two rings are always one table of two changes
 - tip: with a figure for each, the better swap is named
 - tip: a two-hander is against both hands
-- tip_shift_adds: the key brings the rest of your list, where each figure comes from and what was not counted
-- tip: full detail says what your talents or your race had a hand in
+- tip_vs_equipped: the worn item's name is in its quality's color, after words in the values' own
+- tip_vs_name_missing: a name or a quality the client has not got is words that are true, or a plain name
+- tip_vs_long_names: names that do not fit go on rows of their own, clear of the badge
+- tip_shift_adds: the key brings the rest of your list, under the same heads and with no line under a stat
 - tip: what is not counted is listed in full detail, and can be switched off
 - tip_estimate_footnote_only_when_shown: the mark and its footnote come together
 - tip_item_not_loaded: no block, then one of its own accord once the item is there
@@ -285,13 +288,14 @@ Total.
 - tip: on Retail the block shows Retail's stats
 - tip_ratingbuster_line: with RatingBuster on, chat says once a session why each stat is explained twice
 
-### test_tip_lines.lua (19)
+### test_tip_lines.lua (20)
 
 - lines_vest: each stat says what it gives, and the rest of the vest is as the game wrote it
 - lines: the text is in the skin's yellow, and the line keeps its own color after it
 - lines_recolored: a line another addon colored first still says what it gives, in that addon's colors
-- lines_max_two: two results at most, in your order, and full detail shows them all
-- lines: many results go on rows of their own, none wider than a line of two
+- lines_every_result: every result your list has as Always or With Shift, in your order, and none set to Never
+- lines_key_changes_nothing: whatever the full detail key is and whether it is held, the lines are the same
+- lines: many results go on rows of their own, none wider than about sixty letters
 - lines_idempotent: a line is written once, however often the tooltip is told of
 - lines_unknown_left_alone: words of no client string, use effects and grayed lines
 - lines: a number is only taken for the game's when no other line could mean it
@@ -304,7 +308,7 @@ Total.
 - lines_german_strings: a German client's lines are known by its own words
 - lines: a worn-item tooltip gets the text and no block, another addon's gets nothing
 - lines: the block and the lines have a switch each
-- lines: the key works with the block switched off, and an item still loading gets its text later
+- lines: an item still loading gets its text later, all of it
 - lines: a repeat hover makes no garbage of ours
 
 ### test_tip_compare.lua (10)
@@ -542,7 +546,7 @@ Total.
 | test_database.lua | 4 |
 | test_bus.lua | 4 |
 | test_slash.lua | 8 |
-| test_compat.lua | 5 |
+| test_compat.lua | 6 |
 | test_catalog.lua | 3 |
 | test_reader.lua | 31 |
 | test_context.lua | 13 |
@@ -551,8 +555,8 @@ Total.
 | test_score.lua | 15 |
 | test_answer.lua | 13 |
 | test_stat_lists.lua | 5 |
-| test_item_tip.lua | 33 |
-| test_tip_lines.lua | 19 |
+| test_item_tip.lua | 35 |
+| test_tip_lines.lua | 20 |
 | test_tip_compare.lua | 10 |
 | test_preview.lua | 19 |
 | test_talents.lua | 2 |
@@ -575,4 +579,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **397** |
+| **Total** | **401** |

@@ -27,9 +27,6 @@ NS.RegisterSchemaRows({
     { path = "lines.enabled", page = "lines", group = GENERAL, type = "bool", default = P.lines.enabled,
       label = L["Show text on item lines"],
       desc = L["Say what a stat gives your character right after it, on the item's own line. The items you wear get it too, beside the tooltip. Default: on."] },
-    { path = "lines.most", page = "lines", group = GENERAL, type = "number", min = 1, max = 6, step = 1,
-      default = P.lines.most, label = L["Maximum results on a line"], disabledIf = linesOff,
-      desc = L["How many results one line may show. Full detail shows them all. Default: 2. Needs Show text on item lines."] },
 })
 
 -- ── Summary ───────────────────────────────────────────────────────────────────────────────────
@@ -62,10 +59,10 @@ NS.RegisterSchemaRows({
            disabledIf = function() return blockOff() or get("summary.layout") ~= "table" end,
            values = { choice("both", L["Total and change"]), choice("change", L["Change only"]), choice("total", L["Total only"]) },
            desc = L["What the table says about each stat: what the item gives, how much that is more or less than now, or both. Default: Total and change. Needs Show the summary, and Layout set to Table."] }),
-    look({ path = "summary.detail", label = L["Full detail"], disabledIf = bothOff,
+    look({ path = "summary.detail", label = L["Full detail"], disabledIf = blockOff,
            values = { choice("shift", L["While holding Shift"]), choice("ctrl", L["While holding Ctrl"]),
                       choice("alt", L["While holding Alt"]), choice("always", L["Always"]) },
-           desc = L["When the tooltip shows every stat, where each number comes from and what is not counted. The text on item lines follows it too. Default: While holding Shift. Needs Show the summary, or Show text on item lines (Item lines > General)."] }),
+           desc = L["When the summary adds the stats set to With Shift and what is not counted. The text on item lines never waits for it. Default: While holding Shift. Needs Show the summary."] }),
     look({ path = "summary.decimals", type = "number", label = L["Decimals"], disabledIf = bothOff,
            values = { choice(0, "0"), choice(1, "1"), choice(2, "2") },
            desc = L["How many decimals a percentage has, on item lines too. Default: 2. Needs Show the summary, or Show text on item lines (Item lines > General)."] }),

@@ -193,7 +193,7 @@ function StatsPage.Cancel() if page and page.list then page.list:Cancel() end en
 function StatsPage.Render(ctx)
     drawnOn = ctx
     shown = picker:Get(stored())
-    H.TextRow(ctx, L["Drag a stat by its handle to move it, and choose when it shows. Always is every tooltip, Never is none. The one between them is full detail, set under Summary > General."],
+    H.TextRow(ctx, L["Drag a stat by its handle to move it, and choose when it shows. Always is every tooltip, Never is none. The one between them adds it to the summary in full detail, set under Summary > General; the item's own lines always show it."],
         { gapBelow = true })
     Builds.Row(ctx, {
         picker = picker, stored = stored, shown = StatsPage.Shown, press = StatsPage.AskReset,

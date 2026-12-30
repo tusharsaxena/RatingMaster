@@ -20,7 +20,7 @@ local function asking(name, key, text)
 end
 
 local function linesNote(ctx)
-    H.TextRow(ctx, L["The key for full detail and the decimals are set once, under Summary > General."])
+    H.TextRow(ctx, L["A line shows every result its stat gives you, whether or not you hold the key for full detail. Leave one out by setting it to Never on the Stats page. The decimals are set under Summary > General."])
 end
 
 --- The feature pages in the order the panel lists them: the page key (its rows' `page`), its name, the Defaults

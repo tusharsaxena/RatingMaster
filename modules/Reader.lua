@@ -2,7 +2,7 @@ local _, NS = ...
 -- modules/Reader.lua — an item link in, the item's stats and what could not be counted out (spec §4).
 --
 --   Reader.Read(link) -> Item, or nil and why
---     Item = { link, equipLoc, classID, subClassID,
+--     Item = { link, name, quality, equipLoc, classID, subClassID,   the first two nil where the client has none
 --              stats = { [catalogKey] = n },                       results' keys and Catalog.INPUTS' keys
 --              uncounted = { { kind = "use"|"proc"|"set"|"unknown", text, active } },
 --              set = { id, name, worn, total } | nil,
@@ -247,7 +247,7 @@ function Reader.Read(link)
     if read.pending or awaited(read, missing) then return nil, "pending" end
     local out = join(read, stats)
     if read.set then read.set.id = facts.setID end
-    return { link = link, equipLoc = facts.equipLoc, classID = facts.classID, subClassID = facts.subClassID,
+    return { link = link, name = facts.name, quality = facts.quality, equipLoc = facts.equipLoc, classID = facts.classID, subClassID = facts.subClassID,
              stats = out, uncounted = read.uncounted, set = read.set, barred = read.barred,
              lines = read.lines }
 end

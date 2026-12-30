@@ -39,7 +39,7 @@ Every non-vendored file, in TOC load order (`RatingMaster.toc`). The folder orde
 | `modules/Comparer.lua` | An item against what you wear in its slot: the swaps it allows and what each changes |
 | `modules/Score.lua` | The upgrade figure, from Pawn or your own weights, and the reading of a Pawn scale string |
 | `modules/Answer.lua` | A link through the whole pipeline, kept until your gear, talents, level, weights or its source change |
-| `modules/TipText.lua` | The numbers and words the tooltip is written in |
+| `modules/TipText.lua` | The numbers and words the tooltip is written in, and the names of what an item is compared with |
 | `modules/TipView.lua` | An answer made into the block's lines: three layouts, two columns, full detail, what was not counted |
 | `modules/TipLines.lua` | The text after a stat on an item's own lines |
 | `modules/TipBlock.lua` | Draws those lines on a tooltip, with the hung column, badge and bars |

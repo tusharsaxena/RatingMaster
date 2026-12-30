@@ -5,7 +5,7 @@
 <br>
 [![License](https://img.shields.io/badge/License-MIT-orange)](LICENSE)
 [![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)](https://github.com/tusharsaxena/WowAddonStandards)
-[![Tests](https://img.shields.io/badge/Tests-397%2F397_passing-green)](docs/automated-tests/RESULTS.md)
+[![Tests](https://img.shields.io/badge/Tests-401%2F401_passing-green)](docs/automated-tests/RESULTS.md)
 
 An item says +13 Intellect. Rating Master tells you what that means for the character
 you're playing, right in the item's tooltip: on WoW Forever, about 195 mana and a bit of spell crit.
@@ -33,20 +33,21 @@ and off switch.
 ### On the item's own lines
 
 A line such as `+13 Intellect` gets its worth to you in yellow after it: `+13 Intellect (+195 mana,
-+0.22% spell crit)`. A rating gets its percentage. You see two results at most, or all of them while you
-hold **Shift**. The items you wear, shown beside the one you're hovering, get the same notes.
++0.22% spell crit)`. A rating gets its percentage. Every result the stat gives you is there, with no key to hold, and
+a long list runs on to a second row. The items you wear, shown beside the one you're hovering, get the same notes.
 
-The Item lines page turns this off or changes how many results fit on a line.
+To leave a result out, set it to Never on the Stats page. The Item lines page turns the text off altogether.
 
 ### The comparison
 
-Under the item's text is a table with the item's total for each stat and how much you'd gain or lose. It says at
-the top what it's comparing with. Rings, trinkets and one-handers you can dual wield get a column for each of
-the two you wear, and a two-hander is held against both your hands together. An item your class can never
-use gets no table.
+Under the item's text is a table with the item's total for each stat and how much you'd gain or lose. At the
+top it names the item you'd be taking off, as in `vs. Equipped  Albinofur Grips`. Rings, trinkets and
+one-handers you can dual wield get a column for each of the two you wear, and once there's an upgrade figure
+for both, `Best swap` names the one to replace. A two-hander is held against both your hands together. An
+item your class can never use gets no table.
 
-Hold **Shift** and the table grows. You get every stat your class can use, where each number comes from, and
-a list of what couldn't be counted, such as a use effect or a set bonus you'd lose.
+Hold **Shift** and the table grows. You get the stats set to With Shift too, and a list of what couldn't be
+counted, such as a use effect or a set bonus you'd lose.
 
 On the Summary page you can swap the table for bars or for two short lists of gains and losses, pick
 Ctrl or Alt instead of Shift, or keep full detail on all the time. The game has its own list of
@@ -56,7 +57,8 @@ The Comparison page brings it back.
 ### Your list of stats
 
 The Stats page shows which stats the table lists and in what order. Drag a stat by its handle to move it,
-and set each one to Always, With Shift or Never. You start with a list made for your talent tree on WoW
+and set each one to Always, With Shift or Never. With Shift keeps a stat out of the table until you hold the
+key, but the item's own lines still mention it. You start with a list made for your talent tree on WoW
 Forever, or your specialization on Retail, and it changes along with you.
 
 Once you edit a list it's yours, and each build keeps its own. **Back to the automatic list…** undoes

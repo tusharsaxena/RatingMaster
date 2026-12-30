@@ -64,10 +64,11 @@ end
 
 -- ── What an item gives (modules/Reader.lua) ───────────────────────────────────────────────────
 --
---   Compat.ItemFacts(link)          { equipLoc, classID, subClassID, setID }, or nil and why:
+--   Compat.ItemFacts(link)          { name, quality, equipLoc, classID, subClassID, setID }, or nil and why:
 --                                   "pending" while the client is still fetching the item, "secret"
 --   Compat.ItemStats(link)          C_Item.GetItemStats as { [KEY] = number }, or nil without an answer
 --   Compat.ItemLines(link)          the item's tooltip as { { text, right, kind, gray, barred }, ... }, or nil and why
+--   Compat.QualityColor(quality)    the client's color of an item's quality: r, g, b, or nil
 --   Compat.SettleStat(...)          GetItemStats' number and the printed one, made into one
 --   Compat.StatsMayHoldEnchants()   whether GetItemStats' numbers could have an enchant's in them
 --   Compat.SpellText(spell)         a spell's description in the client's language, or nil and "pending"
@@ -92,8 +93,18 @@ function Compat.ItemFacts(link)
     if not info then return nil end
     if Compat.IsSecret(info[1]) then return nil, "secret" end
     if info[1] == nil then return nil, "pending" end        -- the call also asks the client to fetch it
-    return { equipLoc = plain(info[9], "string"), classID = plain(info[12], "number"),
+    local name = plain(info[1], "string")
+    return { name = name ~= "" and name or nil, quality = plain(info[3], "number"), equipLoc = plain(info[9], "string"), classID = plain(info[12], "number"),
              subClassID = plain(info[13], "number"), setID = plain(info[16], "number") }
+end
+
+function Compat.QualityColor(quality)
+    if type(quality) ~= "number" then return nil end
+    local colors = plain(ITEM_QUALITY_COLORS, "table")
+    local color = colors and plain(colors[quality], "table")
+    local r, g, b = color and plain(color.r, "number"), color and plain(color.g, "number"), color and plain(color.b, "number")
+    if r and g and b then return r, g, b end
+    return nil
 end
 
 -- Assumed: an ITEM_MOD_* or RESISTANCE*_NAME key to the amount the item prints. The full link is passed, so

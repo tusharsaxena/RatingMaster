@@ -178,11 +178,6 @@ test("preview_follows_setting: a changed option shows at once, on every row that
         -- red under: a preview drawn once, or only when it is opened
         assertTrue(text(g) ~= before, case[1] .. " = " .. tostring(case[2]) .. " changed nothing:\n" .. before)
     end
-    g.ns.SetByPath("summary.decimals", 2)
-    g.ns.Preview.Show("chest", false)
-    local before = text(g)
-    g.ns.SetByPath("lines.most", 1)
-    assertTrue(text(g) ~= before, "lines.most")
 end)
 
 test("preview: it follows your list of stats, your weights, a reset and another profile", function()
@@ -219,12 +214,12 @@ test("preview: the view buttons are Normal and your key, and go when full detail
     assertEqual(f.views.full.label:GetText(), "With Shift")
     g.ns.SetByPath("summary.detail", "ctrl")
     assertEqual(f.views.full.label:GetText(), "With Ctrl")
-    assertFalse(has(g, "full detail"))
+    assertFalse(has(g, "Not counted"))
     f.views.full:GetScript("OnClick")(f.views.full)
-    assertTrue(has(g, "full detail"), text(g))
+    assertTrue(has(g, "Not counted"), text(g))
     g.ns.SetByPath("summary.detail", "always")
     assertFalse(f.views.full:IsShown() or f.views.plain:IsShown())
-    assertTrue(has(g, "full detail"), text(g))
+    assertTrue(has(g, "Not counted"), text(g))
 end)
 
 test("preview: a new specialization or level redraws it", function()
@@ -264,11 +259,11 @@ end)
 
 -- key -> what the tooltip has to say, and in full detail.
 local STATES = {
-    chest = { "Against your worn chest", "Upgrade ", "You would lose: " },
-    ring = { "Best swap: your first ring", "Ring 2", "Ring 1" },
-    twoHand = { "Against main hand and off hand together", "Downgrade ", "damage per second" },
-    trinket = { "You wear nothing in that slot", "Empty slot", "Use: " },
-    cloak = { "Against your worn cloak", "No change", "Cloak" },
+    chest = { "vs. Equipped  Worn chest", "Upgrade ", "You would lose: " },
+    ring = { "Best swap  First worn ring", "Ring 2", "Ring 1" },
+    twoHand = { "vs. Equipped  Worn weapon, Worn off hand", "Downgrade ", "damage per second" },
+    trinket = { "vs. Equipped  Empty slot", "Empty slot", "Use: " },
+    cloak = { "vs. Equipped  Worn cloak", "No change", "Cloak" },
     worn = { "You are wearing this", "Rating Master", "Set: " },
 }
 

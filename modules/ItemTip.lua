@@ -20,9 +20,10 @@ local _, NS = ...
 -- nobody fills again, it is asked for a few times more and added to the lines there. That runs AddLine and Show from
 -- our own code, out of combat alone, and never fills the tooltip again.
 --
--- THE KEY for full detail. A tooltip that fills itself again needs nothing. For any other the client is asked to, out
--- of combat (Compat.RefreshTooltip; docs/ARCHITECTURE.md, Taint Notes). That wipes what its owner wrote on it by hand, so
--- it is asked only when the tooltip has as many lines as the client's own fill left, and there is something to say.
+-- THE KEY for full detail is the block's alone: the text on the item's lines is the same with it and without. A tooltip
+-- that fills itself again needs nothing. For any other the client is asked to, out of combat
+-- (Compat.RefreshTooltip; docs/ARCHITECTURE.md, Taint Notes). That wipes what its owner wrote on it by hand, so
+-- it is asked only when the tooltip has as many lines as the client's own fill left, and its item gets a block.
 
 NS.ItemTip = {}
 local ItemTip = NS.ItemTip
@@ -35,10 +36,10 @@ local WAIT, TRIES = 0.3, 10                              -- seconds between two 
 local WARM_AFTER, WARM_AGAIN, WARM_TIMES = 3, 2, 3       -- seconds after the start, between two tries, and how many
 
 local weak = { __mode = "k" }
-local views = setmetatable({}, weak)                     -- [answer] = { plain, full }, each { block = view|false, lines }
+local views = setmetatable({}, weak)                     -- [answer] = { lines, plain, full }, the last two blocks; false for none
 local waiting = setmetatable({}, weak)                   -- [tooltip] = { link, tries, armed }
 local filled = setmetatable({}, weak)                    -- [tooltip] = its lines once the client had filled it
-local answered = setmetatable({}, weak)                  -- [tooltip] = the link there was an answer for
+local answered = setmetatable({}, weak)                  -- [tooltip] = the link whose item gets a block
 local hooked, watched = false, false
 local counters = { drawn = 0, written = 0 }
 
@@ -69,32 +70,35 @@ local function drop() views = setmetatable({}, weak) end
 
 local function detailed(cfg) return cfg.detail == "always" or Compat.ModifierDown(cfg.detail) end
 
-local function build(answer, profile, detail)
-    local ctx, cfg = NS.Context.Get(), profile.summary
-    local list = NS.StatLists.For(ctx)
-    return {
-        block = cfg.enabled and NS.TipView.Build(answer, { cfg = cfg, list = list, ctx = ctx, detail = detail,
-            source = profile.upgrade.source, size = Compat.TooltipTextSize() }) or false,
-        lines = profile.lines.enabled and NS.TipLines.Build(answer, { list = list, ctx = ctx, detail = detail,
-            most = profile.lines.most, decimals = cfg.decimals, estimates = cfg.estimates }) or nil,
-    }
+local function blockOf(answer, profile, detail)
+    return NS.TipView.Build(answer, { cfg = profile.summary, list = NS.StatLists.For(NS.Context.Get()), detail = detail,
+        source = profile.upgrade.source, size = Compat.TooltipTextSize() }) or false
 end
 
---- What the tooltip gets for an answer: { block = TipView.Build's or false, lines = TipLines.Build's or nil }. The preview
---- (modules/Preview.lua) asks here too, so that it cannot differ.
-ItemTip.Build = build
+local function linesOf(answer, profile)
+    if not profile.lines.enabled then return false end
+    local ctx, cfg = NS.Context.Get(), profile.summary
+    return NS.TipLines.Build(answer, { list = NS.StatLists.For(ctx), ctx = ctx, decimals = cfg.decimals,
+        estimates = cfg.estimates }) or false
+end
 
+--- What the tooltip gets for an answer: TipView.Build's and TipLines.Build's, each false for none. The preview
+--- (modules/Preview.lua) asks here too, so that it cannot differ.
+--- @return table|boolean block, table|boolean lines
+function ItemTip.Build(answer, profile, detail) return blockOf(answer, profile, detail), linesOf(answer, profile) end
+
+-- ItemTip.Build's two, kept.
 local function viewsOf(answer, profile)
     if moved(profile) then drop() end
     local have = views[answer]
     if not have then
-        have = {}
+        have = { lines = linesOf(answer, profile) }
         views[answer] = have
     end
     local detail = detailed(profile.summary)
     local which = detail and "full" or "plain"
-    if have[which] == nil then have[which] = build(answer, profile, detail) end
-    return have[which]
+    if have[which] == nil then have[which] = blockOf(answer, profile, detail) end
+    return have[which], have.lines
 end
 
 -- NS.Answer.For, timed while a capture runs.
@@ -138,13 +142,14 @@ local function write(tip, link)
     local main = covered(tip)
     local answer, why = ask(link)
     if why == "pending" and main then wait(tip, link) end
-    if main then answered[tip] = answer and link or nil end
+    local profile = NS.db.profile
+    if main then answered[tip] = answer and NS.TipView.Wanted(answer, profile.summary) and link or nil end
     if not answer then return false end
-    local view = viewsOf(answer, NS.db.profile)
+    local view, lines = viewsOf(answer, profile)
     -- The item's lines before the block's, so that only what the game wrote is read.
-    local wrote = view.lines and NS.TipLines.Write(tip, view.lines) or 0
+    local wrote = lines and NS.TipLines.Write(tip, lines) or 0
     counters.written = counters.written + wrote
-    return main and drawBlock(tip, link, view.block) or wrote > 0
+    return main and drawBlock(tip, link, view) or wrote > 0
 end
 
 local function wanted(profile) return profile.summary.enabled or profile.lines.enabled end
@@ -193,7 +198,7 @@ end
 function NS.addon:OnDetailKey(_, pressed)
     if not hooked or not NS.MayShow() or Compat.InCombatLockdown() then return end
     local profile = NS.db.profile
-    if not wanted(profile) or Compat.IsSecret(pressed) or type(pressed) ~= "string" then return end
+    if not profile.summary.enabled or Compat.IsSecret(pressed) or type(pressed) ~= "string" then return end
     if pressed:sub(2):lower() ~= profile.summary.detail then return end          -- "LSHIFT", "RCTRL"
     fillAgain(GameTooltip)
     fillAgain(ItemRefTooltip)

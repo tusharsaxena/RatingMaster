@@ -6,11 +6,11 @@ local _, NS = ...
 --     ctx     Context.Get()'s
 --     opts    { without = stats,    the stats you would take off first: leave out for "on top of what I wear"
 --               item = Item }       the item itself, whose own weapon kind then counts for weapon skill
---     result  { [catalogKey] = { value, estimate, from = { { key, amount, value, spell }, ... } } }
+--     result  { [catalogKey] = { value, estimate, from = { { key, amount, value }, ... } } }
 --   Converter.HasEstimates()   whether any result can be an estimate, for the setting that marks them
 --
--- `from` names what each part came from: the item's stat (`key`), the points printed on it (`amount`), the part
--- of the value it gave, and the talent's spell where one turned it into something else. A result nothing
+-- `from` names what each part came from: the item's stat (`key`), the points printed on it (`amount`) and the part
+-- of the value it gave. A result nothing
 -- gives, or this client or class does not have, is not there.
 --
 -- NOT EVERY CONVERSION IS A STRAIGHT LINE (the first 20 Stamina, Retail's diminishing returns), so each is what
@@ -52,7 +52,7 @@ local function add(run, key, value, from, amount, talent)
     end
     row.value = row.value + value
     row.estimate = row.estimate or (talent ~= nil and talent.estimate == true)
-    row.from[#row.from + 1] = { key = from, amount = amount, value = value, spell = talent and talent.spell or nil }
+    row.from[#row.from + 1] = { key = from, amount = amount, value = value }
 end
 
 -- ── What the item prints ──────────────────────────────────────────────────────────────────────

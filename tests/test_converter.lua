@@ -154,7 +154,6 @@ test("convert: Spirit's mana regen is its own result, and a talent sends part of
     near(talented.manaRegenResting, 3)
     near(talented.spellDamage, 0.96)
     near(talented.healing, 3)
-    assertEqual(talented.healing.from[1].spell, 14901)
     assertEqual(talented.healing.from[1].key, "spirit")
 end)
 

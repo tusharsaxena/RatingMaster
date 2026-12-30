@@ -40,17 +40,19 @@ NS.addon:OnEnable()
 -- 2026-12-30, RM-VFY-M4: the preview follows your numbers too, one drawing a frame: previewValues.
 -- 2026-12-30, RM-PERF: the stat lists and the block's colors are kept, so all four fell: redraw 67100 -> 60900 bytes and
 -- 45 -> 17 calls, values 68200 -> 60900 and 72 -> 46, test mode 628500 -> 627400 and 197 -> 181.
+-- 2026-12-30, RM-FB-02: an item's line says every result of its stat where it said two (the owner's ruling), and the block
+-- names what you wear: redraw and values 60900 -> 69000 bytes, test mode 627400 -> 639600.
 NS.Context.Get()
 local api = PB.countCalls(mocks)
 local B = PB.new{ counters = { api = api.count } }
-B:transition("testModeToggle", function() NS.ToggleTestMode() end, { iters = 50, ceilings = { bytes = 627400, api = 181 } })
+B:transition("testModeToggle", function() NS.ToggleTestMode() end, { iters = 50, ceilings = { bytes = 639600, api = 181 } })
 if not NS.IsTestMode() then NS.ToggleTestMode() end
 B:frame("previewRedraw", function() NS.bus:SendMessage(NS.MSG.SETTINGS_CHANGED, "summary.layout") end,
-    { iters = 50, ceilings = { bytes = 60900, api = 17 } })
+    { iters = 50, ceilings = { bytes = 69000, api = 17 } })
 B:frame("previewValues", function()
     NS.addon:OnCharacterValues("UNIT_STATS", "player")
     NS.addon:OnPreviewCharacter()                        -- what the frame after it draws
-end, { iters = 50, ceilings = { bytes = 60900, api = 46 } })
+end, { iters = 50, ceilings = { bytes = 69000, api = 46 } })
 if NS.IsTestMode() then NS.ToggleTestMode() end
 B:frame("reportDiagnostics", function() NS.DebugLog:BuildDiagnostics() end, { iters = 20, ceilings = { bytes = 70600, api = 6 } })
 if NS.IsTestMode() then NS.ToggleTestMode() end
@@ -69,17 +71,19 @@ local function newAddon(change)
 end
 -- Measured 2026-12-30 (RM-PERF) plus about 2%, by client, since WoW Forever has twice Retail's stats and a talent walk. The
 -- first four are for all the hovers of an iteration: 8, 30 and 8. hover_repeat measured 694 bytes in 500 hovers.
+-- 2026-12-30, RM-FB-02: every result of a stat on the item's lines, so the first hover of an item writes more text: bytes up by
+-- 5 to 6% on Retail and 6 to 10% on WoW Forever, calls as they were. A repeat hover is unchanged.
 local HOVER_CEILINGS = os.getenv("KA0S_KIT_CLIENT") == "forever" and {
     words_step      = { bytes = 528200, api = 13, steps = 12 },
-    hover_first     = { bytes = 810400, api = 220 },
-    hover_bag_sweep = { bytes = 2670300, api = 850 },
-    gear_change     = { bytes = 895000, api = 1004 },
+    hover_first     = { bytes = 887200, api = 220 },
+    hover_bag_sweep = { bytes = 2958300, api = 850 },
+    gear_change     = { bytes = 970100, api = 1004 },
     hover_repeat    = { bytes = 6144, api = 0 },
 } or {
     words_step      = { bytes = 156100, api = 0, steps = 4 },
-    hover_first     = { bytes = 663500, api = 114 },
-    hover_bag_sweep = { bytes = 2051600, api = 403 },
-    gear_change     = { bytes = 734600, api = 816 },
+    hover_first     = { bytes = 706800, api = 114 },
+    hover_bag_sweep = { bytes = 2212400, api = 403 },
+    gear_change     = { bytes = 776800, api = 816 },
     hover_repeat    = { bytes = 6144, api = 0 },
 }
 local hoverRows, hoverApi = dofile("tests/perf_hover.lua")(B, PB, newAddon, HOVER_CEILINGS)

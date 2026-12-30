@@ -24,8 +24,13 @@ What the addon does not do, or does not know, today. What it leaves alone on pur
 - A line's text is found by comparing it whole, colors aside. An addon that puts an item's lines in other words before this
   one runs, as EllesmereUI's Simplified Stats does with Shorten on, keeps them as it wrote them.
 
+- Such a list can be long: ten Agility on a hunter gives six results, on two rows. Set the ones you do not want to Never on
+  the Stats page, which takes them out of the block too.
+
 ## The block
 
+- An item whose name the client has not got is called by its place, such as Ring 1, or *the item you wear*. That stays
+  until your gear changes.
 - The worn-item tooltips beside the main one, and other addons' tooltips, get no block.
 - An item that finishes loading in a fight gets its block the next time the tooltip is filled.
 - In a fight, the key for full detail does nothing to a tooltip opened from a chat link until it is opened again.

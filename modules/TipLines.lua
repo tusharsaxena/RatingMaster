@@ -2,10 +2,8 @@ local _, NS = ...
 -- modules/TipLines.lua — the text on an item's own lines: what a stat gives your character, after the stat (spec §6.1).
 --
 --   TipLines.Build(answer, opts) -> { [the line's text] = the same with what it gives }, or nil when no line gives anything
---     opts   { list       StatLists.For's: which results, in which order and when
+--     opts   { list       StatLists.For's: which results and in which order. All of them but the "never" ones
 --              ctx        Context.Get()'s
---              detail     whether full detail is on: every result, the "shift" ones too
---              most       how many results a line shows without it
 --              decimals   of a percentage
 --              estimates  whether a figure from a published formula has its ~
 --              color      fn(token) -> r, g, b; the skin's by default }
@@ -16,6 +14,8 @@ local _, NS = ...
 -- tooltip is looked up by its own text, so one the reader did not understand, or that another addon wrote, is left
 -- alone. One that another addon only gave colors (EllesmereUI's Simplified Stats) is looked up without them, and keeps
 -- them. One it put in other words is left alone. A line that was written no longer reads as it did, so it is never written twice.
+--
+-- THE KEY for full detail has no part in it: whether it is held or not, a line says the same.
 --
 -- HOW MUCH. A line's share of what the item gives (`answer.result`), so the lines and the block agree. A set
 -- bonus is no part of the item: its worth is worked out alone, on top of what you wear.
@@ -62,7 +62,7 @@ local function itemsOf(points, result, opts)
     local out = {}
     for _, entry in ipairs(opts.list) do
         local key, row = entry.key, result[entry.key]
-        local shown = row and (entry.when == "always" or (entry.when == "shift" and opts.detail))
+        local shown = row and entry.when ~= "never"
         local rating = shown and points[key] and NS.Catalog.Get(key).rating ~= nil
         if shown and (rating or not points[key]) then
             local text, way = Text.Change(key, shareOf(row, points), opts.decimals)
@@ -83,32 +83,35 @@ end
 
 -- The game writes a stat's line on one row, however long, and the tooltip grows to fit. So a row that is full ends here.
 -- What follows a sentence longer than a row is wrapped by the game along with it.
-local ROW, NEXT = 60, "\n    "                          -- letters: a line with two results still fits on one row
+local ROW, NEXT = 60, "\n    "                          -- letters: most lines with two results still fit on one row
+
+-- What the text looks like, one result or several: the one place to change it. `ends[i]` says that a row ends before
+-- part `i`. inRows counts the letters it adds: two before the first part, one after each, one between two.
+local function styled(color, parts, ends)
+    local out = parts[1]
+    for i = 2, #parts do out = out .. "," .. (ends[i] and NEXT or " ") .. parts[i] end
+    return Text.Colored(color, "gtip.title", "(" .. out .. ")")
+end
 
 local function inRows(text, parts)
     local used = Text.Letters(text) + 2                   -- with " ("
-    local whole, out = used > ROW, ""
+    local whole, ends = used > ROW, {}
     for i, part in ipairs(parts) do
         local more = Text.Letters(part) + 1                                   -- with its comma, or the bracket
         local full = i > 1 and not whole and used + 1 + more > ROW
-        if i > 1 then
-            out, used = out .. (full and "," .. NEXT or ", "), full and #NEXT - 1 or used + 1
-        end
-        out, used = out .. part, used + more
+        ends[i] = full
+        if i > 1 then used = full and #NEXT - 1 or used + 1 end
+        used = used + more
     end
-    return out
+    return ends
 end
 
--- "+203 mana, +0.23% spell crit", or nil when there is nothing to say.
-local function wordsOf(text, line, items, opts)
-    if not items[1] then return nil end
-    if nameless(line, items) then return items[1].text end
+-- "+203 mana", "+0.23% spell crit"; the one percentage alone where it needs no name.
+local function partsOf(line, items)
+    if nameless(line, items) then return { items[1].text } end
     local out = {}
-    for i, item in ipairs(items) do
-        if i > opts.most and not opts.detail then break end
-        out[i] = L["%s %s"]:format(item.text, Text.Word(item.key))
-    end
-    return inRows(text, out)
+    for i, item in ipairs(items) do out[i] = L["%s %s"]:format(item.text, Text.Word(item.key)) end
+    return out
 end
 
 -- ── The line with it ──────────────────────────────────────────────────────────────────────────
@@ -129,8 +132,10 @@ function TipLines.Build(answer, opts)
     for text, line in pairs(answer.item.lines or {}) do
         local points = pointsOf(line)
         local items = next(points) and itemsOf(points, resultOf(line, points, answer, opts.ctx), opts)
-        local words = items and wordsOf(text, line, items, opts)
-        if words then out[text] = joined(text, Text.Colored(color, "gtip.title", "(" .. words .. ")")) end
+        if items and items[1] then
+            local parts = partsOf(line, items)
+            out[text] = joined(text, styled(color, parts, inRows(text, parts)))
+        end
     end
     return next(out) and out or nil
 end

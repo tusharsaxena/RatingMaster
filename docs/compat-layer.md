@@ -38,9 +38,10 @@ These guard every value themselves, so what they return is plain.
 
 | Member | Answers |
 |---|---|
-| `ItemFacts(link)` | the equip location, class, subclass and set id, or nil and `"pending"` or `"secret"` |
+| `ItemFacts(link)` | the name, quality, equip location, class, subclass and set id, or nil and `"pending"` or `"secret"` |
 | `ItemStats(link)` | `C_Item.GetItemStats`' plain numbers by key, or nil |
 | `ItemLines(link)` | the item's tooltip lines: text, right text, kind, whether the client grayed it, and whether it names classes or races you are not; or nil and why |
+| `QualityColor(quality)` | the client's color of a quality, or nil |
 | `SettleStat(sum, most, own, added)` | one amount out of `GetItemStats`' and the printed one |
 | `StatsMayHoldEnchants()` | whether `GetItemStats`' numbers could have an enchant's in them: no on WoW Forever |
 | `SpellText(spell)` | a spell's description in the player's language, or nil and `"pending"` while the client fetches it |

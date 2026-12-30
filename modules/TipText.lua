@@ -8,7 +8,9 @@ local _, NS = ...
 --   TipText.Plain(n)                       a number of points: "16", "13.4"
 --   TipText.Letters(text)                  how many letters it has, not bytes
 --   TipText.Colored(color, token, text)    the text in a token's color, as a part of a line; `color` is NS.SkinColor's like
---   TipText.Against(comparison), .Best(comparison), .Column(slot), .Note(note), .Badge(comparison, source)
+--   TipText.Against(comparison, color)     the heading's words, and the names after them: { { text, letters }, ... }, colored;
+--                                          no names for an item you are wearing
+--   TipText.Column(slot), .Note(note), .Badge(comparison, source)
 --
 -- A whole sentence is one string to translate, so none is put together from parts.
 
@@ -100,32 +102,51 @@ function TipText.Word(key) return WORDS[key] or NS.Catalog.Get(key).label end
 
 -- ── What it is compared with ──────────────────────────────────────────────────────────────────
 
-local AGAINST = {
-    head = L["Against your worn helmet"], neck = L["Against your worn necklace"], shoulder = L["Against your worn shoulders"],
-    chest = L["Against your worn chest"], waist = L["Against your worn belt"], legs = L["Against your worn legs"],
-    feet = L["Against your worn boots"], wrist = L["Against your worn bracers"], hands = L["Against your worn gloves"],
-    finger = L["Against your worn ring"], trinket = L["Against your worn trinket"], back = L["Against your worn cloak"],
-    mainHand = L["Against your main hand"], offHand = L["Against your off hand"], ranged = L["Against your ranged slot"],
-    twoHand = L["Against your two-hander"], bothHands = L["Against main hand and off hand together"],
-}
-local BOTH = { finger = L["Against both of your rings"], trinket = L["Against both of your trinkets"],
-               weapons = L["Against both of your weapons"] }
-local BEST = { [11] = L["Best swap: your first ring"], [12] = L["Best swap: your second ring"],
-               [13] = L["Best swap: your first trinket"], [14] = L["Best swap: your second trinket"],
-               [16] = L["Best swap: your main hand"], [17] = L["Best swap: your off hand"] }
 local COLUMN = { [11] = L["Ring 1"], [12] = L["Ring 2"], [13] = L["Trinket 1"], [14] = L["Trinket 2"],
                  [16] = L["Main hand"], [17] = L["Off hand"] }
 local NOTES = { leavesOffhandEmpty = L["Leaves your off hand empty"], leavesMainhandEmpty = L["Leaves your main hand empty"],
                 weaponAgainstMainHand = L["Weapon damage and speed are against your main hand"] }
 
-function TipText.Against(comparison)
-    if comparison.mode == "worn" then return L["You are wearing this"] end
-    if comparison.mode == "empty" then return L["You wear nothing in that slot"] end
-    if comparison.mode == "pair" then
-        local best = comparison.best
-        return best and BEST[comparison.columns[best].slot] or BOTH[comparison.against]
+local HANDS = { 16, 17 }                                -- the two a two-hander takes off, in Comparer's order
+
+local function named(text, color, token)
+    return { text = color and TipText.Colored(color, token, text) or text, letters = TipText.Letters(text) }
+end
+
+-- A worn item by its name in its quality's color. Without a name it is its place, where that is known, or words that
+-- are true of any.
+local function nameOf(item, slot)
+    if not item.name then return named(COLUMN[slot] or L["the item you wear"]) end
+    return named(item.name, Compat.QualityColor, item.quality)
+end
+
+-- The one of two to swap out, with its place when both have the same name.
+local function pickOf(columns, best)
+    local column, other = columns[best], columns[3 - best]
+    local out = nameOf(column.off[1], column.slot)
+    if column.off[1].name and column.off[1].name == other.off[1].name then
+        local place = " (" .. COLUMN[column.slot] .. ")"
+        out.text, out.letters = out.text .. place, out.letters + TipText.Letters(place)
     end
-    return AGAINST[comparison.against]
+    return out
+end
+
+local function wornOf(comparison)
+    local columns, out = comparison.columns, {}
+    if comparison.mode == "pair" then
+        for i, column in ipairs(columns) do out[i] = nameOf(column.off[1], column.slot) end
+        return out
+    end
+    for i, item in ipairs(columns[1].off) do out[i] = nameOf(item, comparison.mode == "hands" and HANDS[i] or nil) end
+    return out
+end
+
+--- @return string head, table|nil names
+function TipText.Against(comparison, color)
+    if comparison.mode == "worn" then return L["You are wearing this"] end
+    if comparison.mode == "empty" then return L["vs. Equipped"], { named(L["Empty slot"], color, "gtip.muted") } end
+    if comparison.best then return L["Best swap"], { pickOf(comparison.columns, comparison.best) } end
+    return L["vs. Equipped"], wornOf(comparison)
 end
 
 function TipText.Column(slot) return COLUMN[slot] end

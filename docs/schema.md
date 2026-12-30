@@ -13,11 +13,11 @@
 | `general.toolScale` | `1` | the Window tab's tool-window size |
 | `upgrade.source` | `"auto"` | the Upgrade figure page: `auto`, `pawn`, `weights` or `off` |
 | `upgrade.weights` | `{}` | the My weights tab (Upgrade figure): `{ [build] = { [weight] = n } }`, the build being `MAGE:63` (specialization), `MAGE:2` (talent tree) or `MAGE`; written whole, never in place |
-| `lines.enabled`, `lines.most` | `true`, `2` | the Item lines page: whether an item's own lines get text, and how many results at most without full detail |
+| `lines.enabled` | `true` | the Item lines page: whether an item's own lines get text |
 | `compare.hideGame` | `true` | the Comparison page: whether the game's own changes are taken off the worn items' tooltips; no effect while `summary.enabled` is off |
 | `summary.enabled` | `true` | the Summary page: whether the block is drawn |
 | `summary.layout`, `summary.show` | `"table"`, `"both"` | the Summary page: `table`, `bars` or `gain`; `both`, `change` or `total` |
-| `summary.detail` | `"shift"` | the Summary page: `shift`, `ctrl`, `alt` or `always`; for the item's lines too |
+| `summary.detail` | `"shift"` | the Summary page: `shift`, `ctrl`, `alt` or `always`; for the block alone |
 | `summary.decimals` | `2` | the Summary page: of a percentage, on the item's lines too |
 | `summary.heading`, `summary.badge`, `summary.estimates`, `summary.uncounted` | `true` | the Summary page: the addon's name, the upgrade figure, the `~`, the list of what was not counted |
 | `summary.hideUnchanged`, `summary.worn` | `false` | the Summary and the Comparison page: leave out stats that stay; show the totals of an item you wear |

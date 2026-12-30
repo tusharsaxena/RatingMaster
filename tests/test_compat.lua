@@ -64,3 +64,32 @@ test("compat: the guard tells a secret from a plain value", function()
     assertEqual(plain, false)
     assertEqual(none, false)
 end)
+
+test("compat: an item's name and quality are plain or absent, and so is a quality's color", function()
+    local ns, m = dofile("tests/character.lua")("retail")
+    local info
+    m.C_Item = { GetItemInfo = function() return unpack(info, 1, 16) end }
+    info = { "Vest", "link", 3 }
+    local facts = ns.Compat.ItemFacts("link")
+    assertEqual(facts.name, "Vest")
+    assertEqual(facts.quality, 3)
+    info = { "", "link" }
+    facts = ns.Compat.ItemFacts("link")
+    assertEqual(facts.name, nil, "red under: a heading that ends in nothing")
+    assertEqual(facts.quality, nil)
+    m.ITEM_QUALITY_COLORS = nil
+    assertEqual(ns.Compat.QualityColor(3), nil)
+    local restore = T.installSecretValue(m)
+    m.ITEM_QUALITY_COLORS = { [2] = { r = 0, g = 1, b = 0 }, [3] = { r = T.secret(0), g = 0, b = 1 } }
+    info = { "Vest", "link", T.secret(3) }
+    local quality, shown, hidden = ns.Compat.ItemFacts("link").quality, select("#", ns.Compat.QualityColor(2)), ns.Compat.QualityColor(3)
+    info = { T.secret("Vest"), "link", 3 }
+    local none, why = ns.Compat.ItemFacts("link")
+    restore()
+    assertEqual(quality, nil)
+    assertEqual(shown, 3)
+    assertEqual(hidden, nil)
+    assertEqual(none, nil)
+    assertEqual(why, "secret")
+    assertEqual(ns.Compat.QualityColor(nil), nil)
+end)

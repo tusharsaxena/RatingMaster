@@ -99,7 +99,6 @@ end
 -- path -> the value to choose, and the hover that shows it.
 local CASES = {
     ["lines.enabled"] = { to = false },
-    ["lines.most"] = { to = 1 },
     ["summary.enabled"] = { to = false },
     ["summary.layout"] = { to = "bars" },
     ["summary.show"] = { to = "change" },

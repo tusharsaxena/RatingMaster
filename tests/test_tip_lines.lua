@@ -64,9 +64,8 @@ local function hover(g, link, tip)
     return out
 end
 
-local function one(line, stats, who, client, key)
+local function one(line, stats, who, client)
     local g = open({ item = { stats = stats, lines = { line } } }, who, client)
-    g.keys.shift = key
     return hover(g, "item")[2], g
 end
 
@@ -110,25 +109,48 @@ test("lines_recolored: a line another addon colored first still says what it giv
     assertEqual(hover(g, "vest")[4], "+13 Intellect (+195 mana, +0.22% spell crit)", "and on the next hover")
 end)
 
-test("lines_max_two: two results at most, in your order, and full detail shows them all", function()
+test("lines_every_result: every result your list has as Always or With Shift, in your order, and none set to Never", function()
     local agility = { ITEM_MOD_AGILITY_SHORT = 10 }
-    local rogue = { class = "ROGUE" }
-    assertEqual((one("+10 Agility", agility, rogue)), "+10 Agility (+10 attack power, +0.50% crit)")
-    local all, g = one("+10 Agility", agility, { class = "HUNTER" }, "forever", true)
+    local all, g = one("+10 Agility", agility, { class = "HUNTER" })
     for _, word in ipairs({ "+20 ranged attack power", "+0.50% ranged crit", "+10 attack power", "+0.50% crit", "+20 armor", "dodge" }) do
         assertTrue(all:find(word, 1, true) ~= nil, word .. " in " .. all)
     end
-    g.keys.shift = false
-    g.cfg.most = 1
-    assertEqual(hover(g, "item")[2], "+10 Agility (+20 ranged attack power)")
     local build = g.ns.Context.Get().build
-    g.ns.db.profile.stats.lists = { [build] = { { key = "dodge", when = "always" }, { key = "rangedAttackPower", when = "never" } } }
-    assertTrue(hover(g, "item")[2]:find("dodge", 1, true) ~= nil, "your list edited shows on the next hover")
+    g.ns.db.profile.stats.lists = { [build] = { { key = "dodge", when = "shift" }, { key = "armor", when = "always" },
+        { key = "rangedAttackPower", when = "never" } } }
+    local edited = hover(g, "item")[2]
+    assertEqual(edited:sub(1, 36), "+10 Agility (+0.50% dodge, +20 armor", "your list edited shows on the next hover")
+    assertTrue(not edited:find("ranged attack power", 1, true), edited)
 end)
 
-test("lines: many results go on rows of their own, none wider than a line of two", function()
+test("lines_key_changes_nothing: whatever the full detail key is and whether it is held, the lines are the same", function()
+    local stock = { item = { stats = { ITEM_MOD_AGILITY_SHORT = 10 }, lines = { "+10 Agility" } } }
+    local g = open(stock, { class = "HUNTER", links = { [5] = "item" } })
+    local worn = g.tips.tooltip("ShoppingTooltip1")
+    for _, detail in ipairs({ "shift", "always" }) do
+        g.ns.db.profile.summary.detail = detail
+        g.keys.shift = false
+        local before, beside = hover(g, "item")[2], hover(g, "item", worn)[2]
+        assertEqual(beside, before, "the worn item beside it")
+        g.keys.shift = true
+        assertEqual(hover(g, "item")[2], before, detail)
+        assertEqual(hover(g, "item", worn)[2], before, detail)
+    end
+    -- With the block off there is nothing for the key to bring, so the tooltip is not filled again.
+    g.ns.db.profile.summary.detail = "shift"
+    hover(g, "item")
+    g.m.__fire("MODIFIER_STATE_CHANGED", "LSHIFT", 1)
+    assertEqual(g.tip.refreshes, 0, "red under: a refill that can only flicker")
+    -- An item you wear has no block of its own unless you ask for one.
+    g.ns.db.profile.summary.enabled = true
+    hover(g, "item")
+    g.m.__fire("MODIFIER_STATE_CHANGED", "LSHIFT", 0)
+    assertEqual(g.tip.refreshes, 0)
+end)
+
+test("lines: many results go on rows of their own, none wider than about sixty letters", function()
     local agility = { ITEM_MOD_AGILITY_SHORT = 10 }
-    local all, g = one("+10 Agility", agility, { class = "HUNTER" }, "forever", true)
+    local all, g = one("+10 Agility", agility, { class = "HUNTER" }, "forever")
     local rows = 0
     for row in (all .. "\n"):gmatch("(.-)\n") do
         rows = rows + 1
@@ -136,13 +158,11 @@ test("lines: many results go on rows of their own, none wider than a line of two
         assertTrue(rows == 1 or row:find("^    [+]") ~= nil, row)
     end
     assertEqual(rows, 2)
-    g.keys.shift = false
-    assertEqual(hover(g, "item")[2], "+10 Agility (+20 ranged attack power, +0.50% ranged crit)")
     -- A sentence longer than a row is wrapped by the game, and so is what follows it.
     local long = "Equip: " .. ("word "):rep(12) .. "+10 Agility"
     local texts = g.ns.TipLines.Build({ item = { lines = { [long] = g.ns.Answer.For("item").item.lines["+10 Agility"] } },
         result = g.ns.Answer.For("item").result }, { list = g.ns.StatLists.For(g.ns.Context.Get()), ctx = g.ns.Context.Get(),
-        detail = true, most = 2, decimals = 2 })
+        decimals = 2 })
     assertTrue(texts[long]:find("dodge", 1, true) ~= nil and not texts[long]:find("\n", 1, true), texts[long])
 end)
 
@@ -181,9 +201,9 @@ test("lines: a number is only taken for the game's when no other line could mean
 end)
 
 test("lines: what a line prints itself is not said again", function()
-    assertEqual((one("Equip: Improves your chance to hit by 1.6%.", { ITEM_MOD_HIT_RATING_SHORT = 16 }, { class = "ROGUE" }, nil, true)),
+    assertEqual((one("Equip: Improves your chance to hit by 1.6%.", { ITEM_MOD_HIT_RATING_SHORT = 16 }, { class = "ROGUE" })),
         "Equip: Improves your chance to hit by 1.6%.")
-    assertEqual((one("Equip: +20 Attack Power.", nil, { class = "ROGUE" }, nil, true)), "Equip: +20 Attack Power.")
+    assertEqual((one("Equip: +20 Attack Power.", nil, { class = "ROGUE" })), "Equip: +20 Attack Power.")
 end)
 
 test("lines: plain hit is a caster's spell hit, on the line and in the block, and a melee-only rating is not", function()
@@ -271,7 +291,7 @@ test("lines: the block and the lines have a switch each", function()
     assertEqual(hover(g, "vest")[4], "+13 Intellect")
 end)
 
-test("lines: the key works with the block switched off, and an item still loading gets its text later", function()
+test("lines: an item still loading gets its text later, all of it", function()
     local g = open({ item = { stats = { ITEM_MOD_AGILITY_SHORT = 10 }, lines = { "+10 Agility" }, unloaded = true } },
         { class = "ROGUE" })
     assertEqual(hover(g, "item")[2], "+10 Agility")
@@ -280,9 +300,6 @@ test("lines: the key works with the block switched off, and an item still loadin
     g.m.__fireTimers()
     assertTrue(g.tip.lines[2].left:find("attack power", 1, true) ~= nil, g.tip.lines[2].left)
     assertEqual(g.tip.shows, shows + 1, "the tooltip makes room for the longer line")
-    g.keys.shift = true
-    g.m.__fire("MODIFIER_STATE_CHANGED", "LSHIFT", 1)
-    assertEqual(g.tip.refreshes, 1)
     assertTrue(g.tip.lines[2].left:find("armor", 1, true) ~= nil, g.tip.lines[2].left)
 end)
 

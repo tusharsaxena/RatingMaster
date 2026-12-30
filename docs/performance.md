@@ -58,9 +58,9 @@ Measured 2026-12-30, the slowest iteration divided by its hovers:
 | | Retail | WoW Forever |
 |---|---|---|
 | `words_step`, largest step | 0.3 to 0.4 ms, 4 steps | 0.3 ms, 12 steps |
-| `hover_first` | 1.0 ms, 81 KB, 14 client calls | 0.9 to 1.3 ms, 99 KB, 27 client calls |
-| `hover_bag_sweep` | 0.7 to 0.8 ms, 67 KB | 0.8 to 1.0 ms, 87 KB |
-| `gear_change` | 1.1 to 1.2 ms, 90 KB | 1.2 to 1.3 ms, 110 KB |
+| `hover_first` | 1.1 to 1.4 ms, 85 KB, 14 client calls | 1.3 to 1.8 ms, 106 KB, 27 client calls |
+| `hover_bag_sweep` | 0.9 to 1.0 ms, 71 KB | 1.0 to 1.2 ms, 94 KB |
+| `gear_change` | 1.4 to 1.6 ms, 93 KB | 1.5 to 2.1 ms, 116 KB |
 | `hover_repeat` | 0.09 to 0.1 ms, nothing | 0.09 to 0.12 ms, nothing |
 
 - **A little over 0.1 ms in a slow run passes**, since the factor is 2. About a fifth of a repeat hover is the mock's own.

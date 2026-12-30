@@ -23,10 +23,10 @@ theme below.
 | First | TIP-8, GAME-4, STATE-2 | [The tooltip block](#the-tooltip-block), [The game's own changes](#the-games-own-changes), [State](#state) | Fights: no error and no "blocked action" |
 | First | GAME-1 | [The game's own changes](#the-games-own-changes) | Its lines are gone and nothing else is |
 | First | LINE-1, LINE-2 | [Text on item lines](#text-on-item-lines) | The yellow text, and the same figures as the block |
-| First | TIP-3..5 | [The tooltip block](#the-tooltip-block) | The badge, Shift, two places |
+| First | TIP-3..5, TIP-14 | [The tooltip block](#the-tooltip-block) | The badge, Shift, two places, the names of what you wear |
 | First | TIP-6, TIP-9, TIP-12 | [The tooltip block](#the-tooltip-block) | Beside other addons, their own lines, a full bag without a hitch |
 | Then | TIP-7, TIP-10, TIP-11, TIP-13 | [The tooltip block](#the-tooltip-block) | An item still loading, enchants, items not for you, RatingBuster |
-| Then | LINE-3, LINE-5 | [Text on item lines](#text-on-item-lines) | Shift, the worn items, ranged-only and spell-only lines |
+| Then | LINE-3, LINE-5 | [Text on item lines](#text-on-item-lines) | Shift changes nothing, the worn items, ranged-only and spell-only lines |
 | Then | GAME-2, GAME-3 | [The game's own changes](#the-games-own-changes) | Two places, the key hint |
 | Then | PANEL-1..10 | [Settings panel](#settings-panel) | The seven pages, Master controls, Reset all settings, the summary's rows, the list of stats, your own weights |
 | Then | PREV-1..7 | [The live preview](#the-live-preview) | Test mode's preview beside the settings, its samples, what it follows, its place, its title bar and how fast it opens |
@@ -75,7 +75,7 @@ skin picker opens, and the settings do not. Close it and `/reload` → it does n
 
 ## The tooltip block
 
-**TIP-1. The table.** Client: both. Hover a chest or helmet in your bags that you do not wear → under the item's text: a thin line, **Rating Master**, what it is compared with, then a row per stat with **This item** and **Change** in straight columns. More is green, less is red, `0` is white. No column runs into another, at UI scale 0.65 and at 1.
+**TIP-1. The table.** Client: both. Hover a chest or helmet in your bags that you do not wear → under the item's text: a thin line, **Rating Master**, **vs. Equipped** and the name of what you wear, then a row per stat with **This item** and **Change** in straight columns. More is green, less is red, `0` is white. No column runs into another, at UI scale 0.65 and at 1.
 
 - Result (Retail):
 - Result (WoW Forever):
@@ -90,12 +90,12 @@ skin picker opens, and the settings do not. Close it and `/reload` → it does n
 - Result (Retail):
 - Result (WoW Forever):
 
-**TIP-4. Shift.** Client: both. Hold Shift over a bag item, then over an item link in chat, and let go → full detail appears and goes each time: more stats, where each comes from, and **Not counted** when the item has such an effect. No Lua error, in or out of combat.
+**TIP-4. Shift.** Client: both. Hold Shift over a bag item, then over an item link in chat, and let go → the block grows and shrinks each time: more stats, and **Not counted** when the item has such an effect. The heads **Stat**, **This item** and **Change** stay, no small line stands under a stat, and the words "full detail" are nowhere. No Lua error, in or out of combat.
 
 - Result (Retail):
 - Result (WoW Forever):
 
-**TIP-5. Two places.** Client: both. Hover a ring, a trinket, and a one-hander while you hold two → one column for each. With a shield in your off hand, a one-hander → against your main hand alone. Hover a two-hander while you hold two items → it is against both together.
+**TIP-5. Two places.** Client: both. Hover a ring, a trinket, and a one-hander while you hold two → one column for each. With a shield in your off hand, a one-hander → against your main hand alone. Hover a two-hander while you hold two items → **vs. Equipped** names both.
 
 - Result (Retail):
 - Result (WoW Forever):
@@ -142,9 +142,14 @@ is listed under **Not counted** is one of those named in [known-limitations.md](
 
 - Result (WoW Forever):
 
+**TIP-14. The names of what you wear.** Client: both. Hover items for several slots → **vs. Equipped** in white, then the worn item's name in its quality's color, clear of the badge. A ring with two worn → **Best swap** and one name, or **vs. Equipped** and both when there is no figure or neither is better. An item for an empty slot → **vs. Equipped** and a gray **Empty slot**. A one-hander while you hold a two-hander → its name, and **Leaves your off hand empty**. Two long names → the second on a row of its own, and the tooltip hardly wider. Untick **Heading** on Summary → the badge and a name do not touch.
+
+- Result (Retail):
+- Result (WoW Forever):
+
 ## Text on item lines
 
-**LINE-1. After the stat.** Client: both. Hover an item with an attribute → yellow text in brackets after it, such as `+13 Intellect (+195 mana, +0.22% spell crit)`, two results at most. On Retail a line such as `+500 Haste` ends in its percentage. Leave and hover again → the text is there once, and the tooltip is wide enough for it.
+**LINE-1. After the stat.** Client: both. Hover an item with an attribute → yellow text in brackets after it, such as `+13 Intellect (+195 mana, +0.22% spell crit)`, with every result the stat gives you. On Retail a line such as `+500 Haste` ends in its percentage. Leave and hover again → the text is there once, and the tooltip is wide enough for it.
 
 - Result (Retail):
 - Result (WoW Forever):
@@ -154,7 +159,7 @@ is listed under **Not counted** is one of those named in [known-limitations.md](
 - Result (Retail):
 - Result (WoW Forever):
 
-**LINE-3. Shift and the worn items.** Client: both. Hold Shift over a bag item → its lines show every result, a long one over two or more rows with nothing overlapping, and the worn item's tooltip beside it has the yellow text and no block. Do the same in a fight → no Lua error and no "blocked action" message.
+**LINE-3. Shift and the worn items.** Client: both. Hover an item with Agility or another stat that gives you many results → all of them, a long list over two or more rows with nothing overlapping, and the worn item's tooltip beside it has its yellow text and no block. Press, hold and let go of Shift, on a bag item and on an item link in chat → the yellow text on both tooltips stays the same and does not flicker. Do the same in a fight → no Lua error and no "blocked action" message.
 
 - Result (Retail):
 - Result (WoW Forever):
@@ -234,8 +239,8 @@ confirm → it reads Always again.
 - Result (Retail):
 - Result (WoW Forever):
 
-**PANEL-4. Item lines.** Client: both. Hover an item with Agility or Intellect. Set Maximum results on a line to 1 → one
-result in yellow after the stat. Untick Show text on item lines → none, and the slider goes gray.
+**PANEL-4. Item lines.** Client: both. Hover an item with Agility or Intellect. The page has one box and a sentence about
+the key. Untick Show text on item lines → no yellow text, with or without Shift. Tick it again → it is back.
 
 - Result (Retail):
 - Result (WoW Forever):
@@ -249,7 +254,8 @@ Untick Show the summary → the block is gone, the other rows go gray and the ga
 
 **PANEL-6. The list of stats.** Client: both. On Stats, Stats for names your build with "(chosen for you)". Scroll to the
 bottom → every row is drawn. Drag the third stat to the top by its handle → it lands there, and it is the first row of the
-block. Set it to Never → its row dims and the block leaves it out. Set Full detail to Alt on Summary and come back → the
+block. Set it to Never → its row dims, and the block and the item's own lines leave it out. Set
+another to With Shift → the block has it only while you hold the key, and the item's own lines always. Set Full detail to Alt on Summary and come back → the
 menus say With Alt.
 
 - Result (Retail):
@@ -293,14 +299,14 @@ opens both again.
 - Result (WoW Forever):
 
 **PREV-2. The samples.** Client: both. Press Chest, Ring, Two-hander, Trinket, Cloak and Worn, each with Normal and With
-Shift → an upgrade, two rings side by side, a downgrade, an empty slot, no change, and an item you wear. The figures and
+Shift → an upgrade, two rings side by side, a downgrade, an empty slot, no change, and an item you wear. Each names what it is
+compared with, such as **vs. Equipped  Worn chest**, and the yellow text is the same under both buttons. The figures and
 badge sit in line, no text is cut off or outside the tooltip's edge, and the window fits round it. The points suit your class.
 
 - Result (Retail):
 - Result (WoW Forever):
 
-**PREV-3. It follows the settings.** Client: both. With the preview up, change the layout, the decimals, the heading, the
-results on a line, move a stat to Never, and drag a weight → the preview changes each time, at once. Press Defaults on a
+**PREV-3. It follows the settings.** Client: both. With the preview up, change the layout, the decimals, the heading, move a stat to Never, and drag a weight → the preview changes each time, at once. Press Defaults on a
 page, and switch profile → it follows. Change specialization or talents → its numbers settle
 on the new ones by themselves within a second. Change the skin → its frame and colors change.
 

@@ -77,7 +77,7 @@ end
 
 -- ── What it shows ─────────────────────────────────────────────────────────────────────────────
 
-local function fill(tip, answer, view)
+local function fill(tip, answer, block, lines)
     local item, color = answer.item, NS.SkinColor
     tip:SetOwner(frame, "ANCHOR_NONE")
     tip:ClearAllPoints()
@@ -91,8 +91,8 @@ local function fill(tip, answer, view)
         local r, g, b = color(line.token)
         tip:AddLine(line.text, r, g, b, line.wrap)
     end
-    if view.lines then NS.TipLines.Write(tip, view.lines) end
-    if view.block then NS.TipBlock.Draw(tip, view.block) end
+    if lines then NS.TipLines.Write(tip, lines) end
+    if block then NS.TipBlock.Draw(tip, block) end
     tip:Show()
 end
 

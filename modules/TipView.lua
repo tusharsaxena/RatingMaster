@@ -5,9 +5,8 @@ local _, NS = ...
 --   TipView.Build(answer, opts) -> view, or nil when there is nothing to show
 --     opts   { cfg     the profile's `summary`
 --              list    StatLists.For's
---              ctx     Context.Get()'s, for what your talents raise
 --              source  the upgrade figure's source ("off" hides the words "Empty slot" with it)
---              detail  whether full detail is on: the "shift" results, their sources and what was not counted
+--              detail  whether full detail is on: the "shift" results too, and what was not counted
 --              size    the tooltip text's size; 12 by default
 --              color   fn(token) -> r, g, b; the skin's by default }
 --     view   { title, badge = { text, token, width }, badgeRoom, lines = { line, ... }, geometry }
@@ -15,6 +14,7 @@ local _, NS = ...
 --              mid = { text, token }    the column between the label and the right side
 --              label = { text, token }  a word in the room at the line's left
 --              bar = n, barToken        -1 to 1, from the middle line; its share of the stat, never of another one
+--   TipView.Wanted(answer, cfg) -> whether the settings give the answer a block at all
 --
 -- ROOM. The library's rows have two sides. Whatever hangs between them has a fixed width, and the line keeps it free
 -- with a see-through picture, so nothing measures the tooltip (its width can be secret).
@@ -29,10 +29,10 @@ local GEOMETRY = { change = 66, mid = 72, bar = 120, label = 44, gap = 12 }
 local CHAR = 5                                          -- a figure takes no less than this
 local BADGE = { char = 6.6, pad = 8, gap = 12 }
 local PER_LINE = 40                                     -- letters on one line of Gain and lose
+local HEADING = 44                                      -- letters of what it is compared with on one row
 local INDENT = "    "
 local MOST_UNCOUNTED = 6
 local UNCHANGED = L["No change in the stats you show"]
-local FOOT = { talents = L["%s, with your talents"], race = L["%s, with your race's trait"] }
 
 -- ── Room ──────────────────────────────────────────────────────────────────────────────────────
 
@@ -119,72 +119,14 @@ local function chosen(run)
     return out
 end
 
--- ── Where a result comes from ─────────────────────────────────────────────────────────────────
-
--- The parts of a result, those of one stat of the item as one.
-local function partsOf(result)
-    local parts, byKey = {}, {}
-    for _, from in ipairs(result.from) do
-        local part = byKey[from.key]
-        if not part then
-            part = { key = from.key, amount = from.amount, value = 0 }
-            byKey[from.key], parts[#parts + 1] = part, part
-        end
-        part.value = part.value + from.value
-        part.talent = part.talent or from.spell ~= nil
-    end
-    table.sort(parts, function(a, b)
-        if a.value ~= b.value then return a.value > b.value end
-        return a.key < b.key
-    end)
-    return parts
-end
-
-local function partText(key, part)
-    local row, amount = NS.Catalog.Get(part.key), Text.Plain(part.amount)
-    if row.unit == "percent" then return L["%s%% on the item"]:format(amount) end
-    if row.unit == "skill" then return L["%s on the item"]:format(amount) end
-    if part.key == key and row.rating then
-        return L["%s rating, %s for each 1%%"]:format(amount, Text.Plain(part.amount / part.value))
-    end
-    return L["%s %s"]:format(amount, row.label)
-end
-
--- What helped a part along: your talents, your race's trait, or nothing this addon knows of.
-local function helped(run, key, part)
-    local by = run.ctx.talents.by
-    local whole = key == "armor" and part.key == "armor" and by.itemArmor or by[key]
-    if part.talent or by[part.key] == "talents" or whole == "talents" then return "talents" end
-    return (by[part.key] or whole) and "race" or nil
-end
-
--- "13 Intellect, with your talents", or nil where the item says as much itself.
-local function sourceOf(run, key, result)
-    local parts, out = partsOf(result), {}
-    for i, part in ipairs(parts) do
-        local by = helped(run, key, part)
-        local same = part.key == key and not NS.Catalog.Get(key).rating
-        if same and not by and not parts[2] then return nil end
-        out[i] = by and FOOT[by]:format(partText(key, part)) or partText(key, part)
-    end
-    return table.concat(out, " + ")
-end
-
-local function source(run, key, name)
-    local result = run.detail and run.result[key]
-    local text = result and result.value ~= 0 and sourceOf(run, key, result)
-    if text then note(run, INDENT .. (name and L["%s: %s"]:format(name, text) or text)) end
-end
-
 -- ── The layouts ───────────────────────────────────────────────────────────────────────────────
 
 local LAYOUT = {}
 
 local function label(key) return NS.Catalog.Get(key).label end
 
--- What the columns are. Full detail leaves it out, unless full detail is all you ever see.
+-- What the columns are.
 local function heading(run, left, mid, right)
-    if run.detail and run.cfg.detail ~= "always" and run.mode ~= "pair" then return end
     add(run, { left = left, lt = "gtip.muted", rt = "gtip.muted", right = mid and rightOf(run, right, run.geometry.mid) or right,
                mid = mid and { text = mid, token = "gtip.muted" } or nil })
 end
@@ -204,14 +146,12 @@ function LAYOUT.table(run, keys)
         else
             line.right, line.rt = change, tone
         end
-        source(run, key)
     end
 end
 
 function LAYOUT.totals(run, keys)
     for _, key in ipairs(keys) do
         add(run, { left = label(key), right = totalOf(run, key, run.columns[1].rows[key]) })
-        source(run, key)
     end
 end
 
@@ -223,7 +163,6 @@ function LAYOUT.pair(run, keys)
         local second, secondTone = changeOf(run, key, two.rows[key])
         add(run, { left = label(key), right = rightOf(run, second, run.geometry.mid), rt = secondTone,
                    mid = { text = first, token = firstTone } })
-        source(run, key)
     end
 end
 
@@ -236,7 +175,6 @@ function LAYOUT.bars(run, keys)
         local share = way ~= 0 and most > 0 and row.change / most or 0
         add(run, { left = label(key), right = rightOf(run, change, run.geometry.bar), rt = tone,
                    bar = math.max(-1, math.min(1, share)), barToken = tone })
-        source(run, key)
     end
 end
 
@@ -267,7 +205,6 @@ function LAYOUT.gain(run, keys)
     group(run, L["Lose"], "rtm.loss", losses)
     group(run, L["Other"], "gtip.muted", others)
     if not (gains[1] or losses[1] or others[1]) then note(run, UNCHANGED) end
-    for _, key in ipairs(keys) do source(run, key, label(key)) end
 end
 
 local function layoutOf(run)
@@ -330,9 +267,26 @@ local function badge(run, comparison, chosenSource)
     return out
 end
 
+-- "vs. Equipped" and the worn item's name. A name that does not fit goes on a row of its own, and one longer than a row
+-- wraps, so that none makes the tooltip wide. With the heading off the badge stands on the first row and takes its share.
+local function compared(run, head, names)
+    local line, used = add(run, { left = head, lt = "gtip.value" }), letters(head)
+    local badged = not run.view.title and run.view.badge
+    local room = badged and HEADING - letters(badged.text) - 4 or HEADING
+    for i, name in ipairs(names) do
+        if used + 2 + name.letters > room then
+            line = add(run, { left = INDENT .. name.text, lt = "gtip.value", wrap = name.letters > HEADING or nil })
+            used, room = #INDENT + name.letters, HEADING
+        else
+            line.left = line.left .. (i > 1 and ", " or "  ") .. name.text
+            used = used + 2 + name.letters
+        end
+    end
+end
+
 local function against(run, comparison)
-    local text = Text.Against(comparison)
-    note(run, run.detail and L["%s, full detail"]:format(text) or text)
+    local head, names = Text.Against(comparison, run.color)
+    if names then compared(run, head, names) else note(run, head) end
     for _, one in ipairs(comparison.notes) do
         -- Which weapon the damage is measured against is fine print; a hand left empty is not.
         if run.detail or one ~= "weaponAgainstMainHand" then note(run, Text.Note(one)) end
@@ -347,8 +301,8 @@ end
 
 local function newRun(answer, opts)
     local cfg, geometry = opts.cfg, geometryAt(opts.size or BASE)
-    local run = { cfg = cfg, list = opts.list, ctx = opts.ctx, detail = opts.detail == true, item = answer.item,
-                  result = answer.result, mode = answer.comparison.mode, columns = answer.comparison.columns,
+    local run = { cfg = cfg, list = opts.list, detail = opts.detail == true, item = answer.item,
+                  mode = answer.comparison.mode, columns = answer.comparison.columns,
                   geometry = geometry, color = opts.color or NS.SkinColor, lines = {} }
     run.view = { title = cfg.heading and NS.Constants.BRAND_SHORT or nil, lines = run.lines, geometry = geometry,
                  badge = badge(run, answer.comparison, opts.source) }
@@ -367,10 +321,16 @@ local function body(run, comparison)
     if run.estimated then note(run, L["~ worked out from a published formula, not by the game"]) end
 end
 
+--- Whether these settings (the profile's `summary`) give the answer a block.
+function TipView.Wanted(answer, cfg)
+    local comparison = answer.comparison
+    return cfg.enabled and comparison ~= nil and (comparison.mode ~= "worn" or cfg.worn)
+end
+
 --- @return table|nil view
 function TipView.Build(answer, opts)
+    if not TipView.Wanted(answer, opts.cfg) then return nil end
     local comparison = answer.comparison
-    if not comparison or (comparison.mode == "worn" and not opts.cfg.worn) then return nil end
     local run = newRun(answer, opts)
     run.keys = chosen(run)
     if not worthwhile(run, comparison) then return nil end

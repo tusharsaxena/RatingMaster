@@ -4,7 +4,7 @@
 |---|---|
 | Ka0s Rating Master (landing) | The logo, the tagline and the slash commands |
 | General | Master controls, the tool windows' fade and size, and the skin |
-| Item lines | Whether an item's own lines get text, and how much |
+| Item lines | Whether an item's own lines get text |
 | Summary | The block at the bottom of an item tooltip: how it looks and what it shows |
 | Stats | Which stats appear, in which order, and when, for each build of your class |
 | Comparison | The items you wear: their own totals, and the game's own comparison lines |
@@ -20,15 +20,16 @@
     position, because the addon's text is in the game's tooltips. Test mode opens the live preview.
   - *Window*: the fade of every window, and the size of the library's own (options-ui-§24).
   - *Skin*: the Appearance tab (source, skin, scope, font, texture, outline).
-- **Item lines** (*General*): Show text on item lines, Maximum results on a line, and a sentence saying where the key
-  and the decimals are set.
+- **Item lines** (*General*): Show text on item lines, and a sentence saying that the key for full detail changes
+  nothing there, how to leave a result out, and where the decimals are set.
 - **Summary** (*General*)
   - Show the summary, on its own at the top.
   - Look: Layout, Show, Full detail, Decimals.
   - What it shows: Heading, Upgrade figure, Hide stats that do not change, Say what is not counted. Mark estimates with ~
     is there only while a number can be an estimate (`NS.Converter.HasEstimates()`), and none can today.
 - **Stats** (*General*): Stats for, Back to the automatic list…, and the list, a row per stat this client has: a handle,
-  the name, where it comes from, and Always, With Shift or Never. The middle one says the key set as Full detail.
+  the name, where it comes from, and Always, With Shift or Never. The middle one says the key set as Full detail;
+  it is about the block, and the item's own lines show such a stat always.
 - **Comparison** (*General*): Show on items you wear, Hide the game's own comparison lines. The second is there once the
   tooltip is hooked and the client has the lines (`NS.TipCompare.Available()`), so not after a login with the addon off
   until it is turned on.
@@ -65,7 +66,8 @@ What a player can see, or the addon decides, that has no setting (options-ui-§2
 | The wait for an item still loading | `modules/ItemTip.lua` `WAIT`, `TRIES` | asked again every 0.3 seconds, 10 times | It covers the server's answer and has no player meaning | An item is seen with no block though it loaded | 2026-12-30 (builder's call) |
 | When the client's strings are learned | `modules/ItemTip.lua` `WARM_AFTER`, `WARM_AGAIN`, `WARM_TIMES`; `modules/LineText.lua` `ROWS_A_STEP` | 3 seconds after the start, again 2 seconds later up to 3 times; 6 rows of the catalog a frame | A frame-budget value with no player meaning | The perf budgets change | 2026-12-30 (builder's call) |
 | The widths of the block's columns | `modules/TipView.lua` `GEOMETRY`, `BADGE`, `CHAR` | as drawn for text of size 12, scaled with yours | Complex window geometry (options-ui-§25): a tooltip's own width may not be read | A smoke test finds text cut off or out of line | 2026-12-30 (builder's call) |
-| What was not counted, and the length of a Gain and lose line | `modules/TipView.lua` `MOST_UNCOUNTED`, `PER_LINE` | 6 lines; 40 letters | Complex window geometry: more would push the tooltip off a small screen | A player asks for the whole list | 2026-12-30 (builder's call) |
+| How many results an item's line shows | `modules/TipLines.lua` `Build`, `ROW` | all your list does not set to Never, with no key; a new row after about 60 letters | A cap, or a key, would hide results with nothing to say so | The owner asks for a shorter line | 2026-12-30 (owner) |
+| What was not counted, the length of a Gain and lose line and of the heading | `modules/TipView.lua` `MOST_UNCOUNTED`, `PER_LINE`, `HEADING` | 6 lines; 40 letters; 44 letters, then a name goes on its own row | Complex window geometry: more would push the tooltip off a small screen | A player asks for the whole list | 2026-12-30 (builder's call) |
 | The bars, the scale over them and the badge | `modules/TipBlock.lua` `BAR_HEIGHT`, `AXIS_HEIGHT`, `BADGE_SIZE`, `BADGE_HEIGHT` | 9, 14, 11 points and 17 | Complex window geometry: they fit inside one line of tooltip text | The tooltip's text size can be chosen | 2026-12-30 (builder's call) |
 | The live preview's size and place | `modules/Preview.lua` `WIDTH`, `PAD`, `GAP`, `dock` | at least 320 wide, 8 from the settings window, on its right or else its left; where you drag it is not kept | It belongs to the settings window and is docked again each time, so it cannot get lost | A player asks for it to stay where it was dragged | 2026-12-30 (builder's call) |
 | The samples of the live preview | `modules/SampleItems.lua` | six made-up items, the same at every level | They have to show every case the block can draw | The block gains a case no sample shows | 2026-12-30 (builder's call) |

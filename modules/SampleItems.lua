@@ -3,7 +3,7 @@ local _, NS = ...
 --
 --   SampleItems.List()                 { { key, label }, ... } in the order of the buttons
 --   SampleItems.Answer(key, profile) -> answer, example
---     answer     modules/Answer.lua's, its item with `name` and `shown` besides: the lines a tooltip would have,
+--     answer     modules/Answer.lua's, its item with `shown` besides: the lines a tooltip would have,
 --                { { text, token, wrap }, ... }
 --     example    whether the upgrade figure is from the example weights below instead of a source of yours
 --
@@ -30,7 +30,7 @@ local RETAIL_SIZE = 4                                    -- its items print larg
 local PROC = L["Equip: Your attacks and spells sometimes shield you for 8 sec."]
 local USE = L["Use: You move faster for 10 sec."]
 
-local WORN_CHEST = { label = L["Chest"], loc = "INVTYPE_CHEST", { "armor", 104 }, { "main", 17 }, { "stamina", 16 }, { "power", 11 },
+local WORN_CHEST = { name = L["Worn chest"], quality = 2, loc = "INVTYPE_CHEST", { "armor", 104 }, { "main", 17 }, { "stamina", 16 }, { "power", 11 },
     { "haste", 10 }, of = { id = "worn", worn = 2, total = 8 }, set = { true, { "stamina", 12 } } }
 
 local SAMPLES = {
@@ -38,16 +38,16 @@ local SAMPLES = {
       { "crit", 14 }, of = { id = "new", worn = 0, total = 5 }, set = { false, { "stamina", 30 } }, says = { "proc", PROC },
       worn = { [5] = WORN_CHEST } },
     { key = "ring", label = L["Ring"], loc = "INVTYPE_FINGER", { "main", 10 }, { "stamina", 8 }, { "crit", 12 },
-      worn = { [11] = { loc = "INVTYPE_FINGER", { "main", 6 }, { "stamina", 7 }, { "crit", 8 } },
-               [12] = { loc = "INVTYPE_FINGER", { "main", 14 }, { "stamina", 9 }, { "haste", 14 } } } },
+      worn = { [11] = { name = L["First worn ring"], quality = 2, loc = "INVTYPE_FINGER", { "main", 6 }, { "stamina", 7 }, { "crit", 8 } },
+               [12] = { name = L["Second worn ring"], quality = 3, loc = "INVTYPE_FINGER", { "main", 14 }, { "stamina", 9 }, { "haste", 14 } } } },
     { key = "twoHand", label = L["Two-hander"], loc = "INVTYPE_2HWEAPON", class = WEAPON, { "dps", 52.4 }, { "pace", 3.2 },
       { "main", 24 }, { "stamina", 15 },
-      worn = { [16] = { loc = "INVTYPE_WEAPONMAINHAND", class = WEAPON, { "dps", 41.3 }, { "pace", 1.8 }, { "main", 14 },
-                        { "stamina", 9 }, { "power", 20 } },
-               [17] = { loc = "INVTYPE_HOLDABLE", { "main", 12 }, { "stamina", 8 }, { "crit", 14 } } } },
+      worn = { [16] = { name = L["Worn weapon"], quality = 3, loc = "INVTYPE_WEAPONMAINHAND", class = WEAPON, { "dps", 41.3 },
+                        { "pace", 1.8 }, { "main", 14 }, { "stamina", 9 }, { "power", 20 } },
+               [17] = { name = L["Worn off hand"], quality = 2, loc = "INVTYPE_HOLDABLE", { "main", 12 }, { "stamina", 8 }, { "crit", 14 } } } },
     { key = "trinket", label = L["Trinket"], loc = "INVTYPE_TRINKET", { "power", 26 }, { "hit", 10 }, says = { "use", USE }, worn = {} },
     { key = "cloak", label = L["Cloak"], loc = "INVTYPE_CLOAK", { "armor", 40 }, { "main", 8 }, { "stamina", 9 }, { "crit", 6 },
-      worn = { [15] = { loc = "INVTYPE_CLOAK", { "armor", 40 }, { "main", 8 }, { "stamina", 9 }, { "crit", 6 } } } },
+      worn = { [15] = { name = L["Worn cloak"], quality = 2, loc = "INVTYPE_CLOAK", { "armor", 40 }, { "main", 8 }, { "stamina", 9 }, { "crit", 6 } } } },
     { key = "worn", label = L["Worn"], is = 5, worn = { [5] = WORN_CHEST } },
 }
 local byKey = {}
@@ -128,7 +128,7 @@ local function addSet(run, item, def)
 end
 
 local function itemOf(run, def)
-    local item = { link = {}, name = L["Sample: %s"]:format(def.label or ""), equipLoc = def.loc, classID = def.class or ARMOR,
+    local item = { link = {}, name = def.name or L["Sample: %s"]:format(def.label), quality = def.quality, equipLoc = def.loc, classID = def.class or ARMOR,
                    stats = {}, uncounted = {}, lines = {}, shown = {} }
     for _, line in ipairs(def) do
         local gives = givesOf(run, line)

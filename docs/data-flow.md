@@ -77,7 +77,7 @@ The comparer calls it.
   `opts.without` takes the worn item's stats off first. For a swap, convert both items `without` the worn one: the two
   totals then differ by exactly what changes.
 - A talent or racial trait that raises an attribute is applied before the attribute is converted; one that raises a whole result
-  (health, mana, block value) is applied last. `from` keeps the points printed on the item and the talent's spell.
+  (health, mana, block value) is applied last. `from` keeps the points printed on the item.
 - `estimate` is true only for a published formula. There is none today: every number is the client's or comes from
   Blizzard's own interface code and data.
 
@@ -87,8 +87,9 @@ The comparer calls it.
 never use. `worn` is `{ [slot] = Item }` for the slots `Comparer.Slots(item, ctx)` names. `NS.Answer`
 calls it.
 
-- First it plans the swap: one item comes off, either of two, both hands, or none. The plan's `mode`, `against` and
-  `notes` are words for the tooltip to turn into text. Then each swap is one column of rows, `{ total, change, estimate }`.
+- First it plans the swap: one item comes off, either of two, both hands, or none. The plan's `mode` and `notes` are
+  words for the tooltip to turn into text; `against` names the slot. Then each swap is one column of rows, `{ total,
+  change, estimate }`.
 - A slot you wear something in that `worn` does not hold answers `"pending"`. It is never taken for an empty one.
 - A unique item is compared with its twin alone, since it can go nowhere else. A free slot is filled first.
 - With two weapons coming off, damage per second and speed are your main hand's. The note `weaponAgainstMainHand` says
@@ -138,14 +139,15 @@ An item tooltip is filled → `ItemTip` → `Answer.For(link)` → `TipLines.Bui
   that was written reads differently after, so it cannot be written twice.
 - A line gets its share of `answer.result`, the numbers the block shows. An item's own Intellect and its enchant's then add up
   to the block's figure.
-- Results come in the order of your stat list: the *always* ones, at most `lines.most`, and in full detail the *shift*
-  ones too and no limit, on rows of about 60 letters, so the tooltip gets no wider than for two results. What the line prints itself is left out. A rating is said as its percentage alone, with no
-  name when the line has no other number.
+- Results come in the order of your stat list: all of them but the *never* ones, whatever key is held, on rows of
+  about 60 letters so that the tooltip stays narrow. What the line prints itself is left out. A rating is said as its
+  percentage alone, with no name when the line has no other number.
 - A line whose words are in no client string is still written after when `GetItemStats` has one stat of that very
   amount left over, and no other line or stat could be meant.
 - A set bonus is no part of the item's stats. Its text says what it would add to you as you are.
 - The worn-item tooltips beside the main one (`TooltipBlock.IsComparison`) get this text and no block.
-- The texts are kept with the block's view, under the same rules.
+- The texts are kept with the block's views, under the same rules, one set for both.
+- How the text looks, one result or several, is `styled` in `modules/TipLines.lua` and nothing else.
 
 ## The block in the tooltip
 
@@ -158,13 +160,15 @@ An item tooltip is filled → `ItemTip` → `Answer.For(link)` → `TipView.Buil
 - `TipView` is plain: it takes an answer, the settings, a stat list and a text size, and gives lines. It asks the game
   nothing. A view is kept with its answer, one plain and one in full detail, until a `summary` setting, a list or the skin
   changes. The settings are compared at each hover, so writing one needs no message.
+- The first line names what comes off (`TipText.Against`): *vs. Equipped* or *Best swap*, then each worn item's name in its
+  quality's color. The names come with the item from `Compat.ItemFacts`. A long one goes on a row of its own.
 - What stands between a line's two sides is hung there by `TipBlock` at a fixed width scaled by the tooltip's text size.
   A see-through picture in the right side keeps its room. The tooltip's width is never read, since it can be secret.
 - A rating's result is a percentage. A figure counts as changed by what is written: 0.001% is no change.
 - An item still loading is asked for again every 0.3 s, ten times at most for each fill, and out of combat its block is
   then added.
-- The key refills a tooltip the client does not refill itself, unless its owner wrote on it by hand (Taint Notes in
-  [ARCHITECTURE.md](ARCHITECTURE.md)).
+- The key changes the block alone, so it refills nothing for an item without one. It refills a tooltip the client does
+  not refill itself, unless its owner wrote on it by hand (Taint Notes in [ARCHITECTURE.md](ARCHITECTURE.md)).
 - From three seconds after the start the table of the client's strings is built, a few rows a frame and out of combat, so
   the first hover does not pay for it. A hover that comes sooner finishes it at once.
 

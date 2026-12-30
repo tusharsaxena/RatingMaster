@@ -27,13 +27,14 @@ local function open(who, client)
         m.C_Item.GetItemInfo = function(link)
             local have = g.stock[link]
             if not have or have.unloaded then return nil end
-            return link, link, 3, 60, 60, "", "", 1, have[2] or "INVTYPE_CHEST", 1, 1, have[3] or 4, have[4] or 1, 1, 0, nil
+            return have.name or link, link, have.quality or 3, 60, 60, "", "", 1, have[2] or "INVTYPE_CHEST", 1, 1, have[3] or 4, have[4] or 1, 1, 0, nil
         end
         m.C_Item.GetItemStats = function(link)
             g.asked = g.asked + 1
             if g.onStats then g.onStats() end
             return g.stock[link] and g.stock[link][1]
         end
+        m.ITEM_QUALITY_COLORS = { [2] = { r = 0, g = 1, b = 0 }, [3] = { r = 0, g = 0, b = 1 } }
         m.IsShiftKeyDown = function() return g.keys.shift == true end
         m.IsControlKeyDown = function() return g.keys.ctrl == true end
         m.IsAltKeyDown = function() return g.keys.alt == true end
@@ -82,7 +83,7 @@ test("tip_table_rows: each stat has its total and its change, in your list's ord
     local g = open()
     g.tips.show(g.tip, "new")
     assertTrue(has(g, "Rating Master"), all(g))
-    assertTrue(has(g, "Against your worn chest"), all(g))
+    assertTrue(has(g, "vs. Equipped  old"), all(g))
     assertEqual(row(g, "Stat").mid, "This item")
     assertEqual(row(g, "Stat").right, "Change")
     local mana, hit, crit = row(g, "Mana"), row(g, "Spell hit"), row(g, "Spell crit")
@@ -125,7 +126,7 @@ test("tip: the badge says the figure, and stays when the heading is off", functi
     assertEqual(badge().to.line, row(g, "Rating Master").at)
     g.cfg.heading = false
     g.tips.show(g.tip, "new")
-    assertEqual(badge().to.line, row(g, "Against your worn chest").at)
+    assertEqual(badge().to.line, row(g, "vs. Equipped  old").at)
     g.cfg.badge = false
     g.tips.show(g.tip, "new")
     assertEqual(badge(), nil, "red under: the last item's figure on a line of this one for a frame")
@@ -139,7 +140,7 @@ test("tip: an empty slot, an item you wear and an item of no use", function()
     g.who.links[5] = nil
     g.m.__fire("PLAYER_EQUIPMENT_CHANGED")
     g.tips.show(g.tip, "new")
-    assertTrue(has(g, "You wear nothing in that slot"), all(g))
+    assertTrue(has(g, "vs. Equipped  Empty slot"), all(g))
     assertEqual(row(g, "Mana").right, "+195")
     g.who.links[5] = "old"
     g.m.__fire("PLAYER_EQUIPMENT_CHANGED")
@@ -223,7 +224,7 @@ test("tip_two_columns_any_layout: two rings are always one table of two changes"
         assertEqual(head.right, "Ring 2")
         assertEqual(row(g, "Mana").mid, "+90")
         assertEqual(row(g, "Mana").right, "+150")
-        assertTrue(has(g, "Against both of your rings"), all(g))
+        assertTrue(has(g, "vs. Equipped  ringA, ringB"), all(g))
     end
 end)
 
@@ -231,42 +232,98 @@ test("tip: with a figure for each, the better swap is named", function()
     local g = open({ links = { [11] = "ringA", [12] = "ringB" } })
     g.ns.db.profile.upgrade.weights = { [g.ns.Context.Get().build] = { intellect = 1, stamina = 0.1 } }
     g.tips.show(g.tip, "ring")
-    assertTrue(has(g, "Best swap: your second ring"), all(g))
+    assertTrue(has(g, "Best swap  ringB"), all(g))
+    -- red under: two rings of one name, and nothing says which
+    g.stock.ringA.name, g.stock.ringB.name = "Band", "Band"
+    g.ns.Answer.Drop()
+    g.tips.show(g.tip, "ring")
+    assertTrue(has(g, "Best swap  Band (Ring 2)"), all(g))
 end)
 
 test("tip: a two-hander is against both hands", function()
     local g = open({ links = { [16] = "blade", [17] = "orb" }, weapons = { staff = 10, blade = 15 } })
     g.tips.show(g.tip, "staff")
-    assertTrue(has(g, "Against main hand and off hand together"), all(g))
+    assertTrue(has(g, "vs. Equipped  blade, orb"), all(g))
+end)
+
+-- ── What it is compared with ──────────────────────────────────────────────────────────────────
+
+test("tip_vs_equipped: the worn item's name is in its quality's color, after words in the values' own", function()
+    local g = open()
+    g.stock.old.name, g.stock.old.quality = "Albinofur Vest", 2
+    g.tips.show(g.tip, "new")
+    local line = g.tip.lines[row(g, "vs. Equipped  Albinofur Vest").at]
+    assertEqual(line.left, "vs. Equipped  |cff00ff00Albinofur Vest|r")
+    local r, gr, b = g.ns.SkinColor("gtip.value")
+    assertEqual(table.concat(line.color, " ", 1, 3), table.concat({ r, gr, b }, " "))
+end)
+
+test("tip_vs_name_missing: a name or a quality the client has not got is words that are true, or a plain name", function()
+    local g = open()
+    g.stock.old.name = ""
+    g.tips.show(g.tip, "new")
+    assertTrue(has(g, "vs. Equipped  the item you wear"), all(g))
+    g.stock.old.name, g.stock.old.quality = "Vest", 99
+    g.ns.Answer.Drop()
+    g.tips.show(g.tip, "new")
+    assertEqual(g.tip.lines[row(g, "vs. Equipped  Vest").at].left, "vs. Equipped  Vest")
+    local two = open({ links = { [11] = "ringA", [12] = "ringB" } })
+    two.stock.ringA.name = ""
+    two.tips.show(two.tip, "ring")
+    assertTrue(has(two, "vs. Equipped  Ring 1, ringB"), all(two))
+    local staff = open({ links = { [16] = "blade", [17] = "orb" }, weapons = { staff = 10, blade = 15 } })
+    staff.stock.orb.name = ""
+    staff.tips.show(staff.tip, "staff")
+    assertTrue(has(staff, "vs. Equipped  blade, Off hand"), all(staff))
+end)
+
+test("tip_vs_long_names: names that do not fit go on rows of their own, clear of the badge", function()
+    local long = "Primal Champion's Battered Aegis of the Ancients"
+    local g = open({ links = { [16] = "blade", [17] = "orb" }, weapons = { staff = 10, blade = 15 } })
+    g.stock.blade.name, g.stock.orb.name = "Thunderfury, Blessed Blade", "Tome of Fiery Arcana"
+    g.tips.show(g.tip, "staff")
+    assertTrue(has(g, "vs. Equipped  Thunderfury, Blessed Blade\n    Tome of Fiery Arcana\n"), all(g))
+    local h = open()
+    h.stock.old.name = long
+    h.tips.show(h.tip, "new")
+    assertEqual(row(h, "    " .. long).at, row(h, "vs. Equipped").at + 1)
+    assertEqual(h.tip.lines[row(h, "    " .. long).at].wrap, true, "red under: a tooltip as wide as the name")
+    -- With the heading off the badge stands on this row, which has less room.
+    h.stock.old.name = "Vest of the Eighth Watch"
+    h.ns.db.profile.upgrade.weights = { [h.ns.Context.Get().build] = { intellect = 1 } }
+    h.tips.show(h.tip, "new")
+    assertTrue(has(h, "vs. Equipped  Vest of the Eighth Watch"), all(h))
+    h.cfg.heading = false
+    h.tips.show(h.tip, "new")
+    assertEqual(row(h, "    Vest of the Eighth Watch").at, row(h, "vs. Equipped").at + 1)
 end)
 
 -- ── Full detail ───────────────────────────────────────────────────────────────────────────────
 
-test("tip_shift_adds: the key brings the rest of your list, where each figure comes from and what was not counted", function()
+test("tip_shift_adds: the key brings the rest of your list, under the same heads and with no line under a stat", function()
     local g = open({ links = { [5] = "old" }, talents = {} })
     g.tips.show(g.tip, "new")
     assertEqual(row(g, "Intellect"), nil)
     g.keys.shift = true
     g.tips.show(g.tip, "new")
-    assertTrue(has(g, "Against your worn chest, full detail"), all(g))
+    assertTrue(has(g, "vs. Equipped  old") and not has(g, "full detail"), all(g))
     assertEqual(row(g, "Intellect").right, "+3")
-    assertTrue(has(g, "\n    13 Intellect\n"), all(g))
-    assertTrue(has(g, "16 rating, 10 for each 1%"), all(g))
+    -- red under: columns that lose their names while the key is held
+    assertEqual(row(g, "Stat").mid, "This item")
+    assertEqual(row(g, "Stat").right, "Change")
+    assertTrue(not has(g, "\n    "), "a line under a stat: " .. all(g))
     g.cfg.detail = "ctrl"
     g.tips.show(g.tip, "new")
     assertEqual(row(g, "Intellect"), nil, "another key now")
     g.keys.shift, g.cfg.detail = false, "always"
     g.tips.show(g.tip, "new")
     assertEqual(row(g, "Intellect").right, "+3")
-    assertTrue(row(g, "Stat") ~= nil, "someone who always sees it needs the column names")
-end)
-
-test("tip: full detail says what your talents or your race had a hand in", function()
-    local g = open({ links = { [5] = "old" }, talents = { [11232] = 5 }, race = "Tauren" })
-    g.keys.shift = true
-    g.tips.show(g.tip, "new")
-    assertTrue(has(g, "13 Intellect, with your talents"), all(g))
-    assertTrue(has(g, "5 Stamina, with your race's trait"), all(g))
+    assertTrue(row(g, "Stat") ~= nil)
+    for _, layout in ipairs({ "bars", "gain" }) do
+        g.cfg.layout = layout
+        g.tips.show(g.tip, "new")
+        assertTrue(not has(g, "\n    ") and not has(g, "13 Intellect"), all(g))
+    end
 end)
 
 test("tip: what is not counted is listed in full detail, and can be switched off", function()
@@ -467,9 +524,9 @@ test("tip: the key refills a tooltip nobody else refills, out of combat alone", 
     local function press(key, down) g.keys.shift = down == 1 g.m.__fire("MODIFIER_STATE_CHANGED", key, down) end
     press("LSHIFT", 1)
     assertEqual(g.tip.refreshes, 1)
-    assertTrue(has(g, "full detail"), all(g))
+    assertTrue(row(g, "Intellect") ~= nil, all(g))
     press("LSHIFT", 0)
-    assertTrue(not has(g, "full detail"), all(g))
+    assertTrue(row(g, "Intellect") == nil, all(g))
     press("LCTRL", 1)
     assertEqual(g.tip.refreshes, 2, "another key")
     g.who.fighting = true
@@ -513,7 +570,7 @@ test("tip: the key works under another addon's lines, and on a block that came l
     g.tips.show(g.tip, "new")
     press(1)
     assertEqual(g.tip.refreshes, 1)
-    assertTrue(has(g, "full detail") and has(g, "Another addon"), all(g))
+    assertTrue(row(g, "Intellect") ~= nil and has(g, "Another addon"), all(g))
     press(0)
     for _, late in ipairs({ false, true }) do
         local h = open()
