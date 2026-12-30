@@ -1,0 +1,5 @@
+Review of milestone 4 (RM-SPHIT, RM-SET, RM-PREV): three findings, all confirmed with failing tests and fixed in this commit.
+1. low, modules/Preview.lua: the preview was not redrawn when the new totals came. Fixed; UNIT_STATS (yours alone), COMBAT_RATING_UPDATE and MASTERY_UPDATE draw it once, a frame later, while test mode is on. New perf budget row previewValues.
+2. low, settings/StatsPage.lua and WeightsPage.lua: a reset or clear of the class-only build left the page on a build its dropdown no longer had. Fixed with a structural refresh; the Defaults of both pages had the same fault and got the same fix (settings/Pages.lua).
+3. low, settings/PageRows.lua: Mark estimates with ~ could change nothing. Fixed; it is offered only when Converter.HasEstimates() says a talent row in use is an estimate. The note on Item lines and the README no longer mention the ~.
+Gate: 382 passed, 0 failed, 3 skipped on Retail and Forever; luacheck 0 warnings, 0 errors; perf budgets 0 over. Two skips are the vendored-payload comparisons, which need a LibKa0s checkout beside the worktree. Nothing checked in game.
