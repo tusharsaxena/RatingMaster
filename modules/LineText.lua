@@ -211,14 +211,14 @@ local RETAIL = { "retail" }
 local COLONS = { ":", "：" }    -- glyph: data
 
 -- The words before the first colon of either width. Each is looked for whole: a set in a pattern goes by bytes, and
--- would cut a Korean letter in two. French has an unbreakable space there.
+-- would cut a Korean letter in two. French has an unbreakable space there, of either kind.
 local function beforeColon(text)
     local first
     for _, colon in ipairs(COLONS) do
         local at = text:find(colon, 1, true)
         if at and not (first and first < at) then first = at end
     end
-    return first and LineText.Plain((text:sub(1, first - 1):gsub(NBSP, " ")))
+    return first and LineText.Plain((text:sub(1, first - 1):gsub(NBSP, " "):gsub(THIN, " ")))
 end
 
 local function learnMain(key, plus)

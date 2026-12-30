@@ -259,6 +259,7 @@ test("reader_retail_gems: a gem's two ratings, one amount for either attribute, 
     assertEqual(stats(read("forever", { lines = { enchant("+41 Agility/Strength") } })), "")
     -- The words before the colon in Korean, whose first letter shares a byte with the wide colon, and in French.
     for heading, line in pairs({ ["주 능력치: %s"] = "+32 주 능력치", ["Stat. principale\194\160: %s"] = "+32 Stat. principale",
+        ["Caract. principale\226\128\175: %s"] = "+32 Caract. principale",
         ["主要属性：%s"] = "+32 主要属性" }) do
         STRINGS.enUS.SPEC_FRAME_PRIMARY_STAT = heading
         assertEqual(stats(read("retail", { lines = { { line, TYPES.GemSocket } } })), "agility=32 intellect=32 strength=32", line)

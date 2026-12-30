@@ -149,17 +149,28 @@ function Builds.Row(ctx, spec) H.RenderGrid(ctx, { dropdown(spec), button(spec) 
 
 -- ── Asking first ──────────────────────────────────────────────────────────────────────────────
 
+--- What a build loses when what was made for it goes, as the end of the question about it.
+function Builds.Loses(stored, one)
+    if stored[one.key] == nil then
+        return " " .. L["It uses what you set before your first talent point. That stays, for your other talent trees."]
+    end
+    if one.ctx.formulas and one.key == one.class then
+        return " " .. L["What you set is lost, also for every talent tree that uses it."]
+    end
+    return " " .. L["What you set for it is lost."]
+end
+
 --- A question before something you made is thrown away, refused in a fight when asked and again when answered.
 --- @param name string    the StaticPopup's key
 --- @param scope string   the page's key, for the refusal's line
 --- @param text string
 --- @param act function   fn(data), on Yes
---- @return function ask  fn(word, data): `word` fills the text's %s
+--- @return function ask  fn(word, data, more): `word` and `more` fill the text's two %s
 function Builds.Question(name, scope, text, act)
     local function refused() return type(H.RefuseInCombat) == "function" and H.RefuseInCombat("reset", scope) == true end
     StaticPopupDialogs[name] = {
         text = text, button1 = YES, button2 = NO, timeout = 0, whileDead = true, hideOnEscape = true,
         OnAccept = function(_, data) if not refused() then act(data) end end,
     }
-    return function(word, data) if not refused() then StaticPopup_Show(name, word, nil, data) end end
+    return function(word, data, more) if not refused() then StaticPopup_Show(name, word, more, data) end end
 end

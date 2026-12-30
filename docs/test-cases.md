@@ -33,7 +33,7 @@ Total.
 - pages: each feature page draws its tabs, every row in one of them
 - pages: General draws Master controls, Window and Skin, and no Keybindings tab
 
-### test_settings.lua (22)
+### test_settings.lua (23)
 
 - settings_every_row_applies: each row of the five pages changes the next tooltip
 - settings_every_row_offered: every default of the feature pages has its row
@@ -54,6 +54,7 @@ Total.
 - carry_over_forever_only: on Retail every build has its own
 - weights_written_whole: a weight goes into a new table and moves the figure
 - weights_import: a Pawn string fills the build shown, and the chat says what was left out
+- weights_idle_attribute: on Retail a main attribute that is not yours is not kept from a Pawn string
 - weights_offered: what your class can use, and anything already weighed
 - weights_page: both tabs draw, and the sliders are off while Pawn or nothing gives the figure
 - settings: the fonts and the skin picker's faces are loaded in the idle slot after login
@@ -552,7 +553,7 @@ Total.
 | test_loadorder.lua | 6 |
 | test_schema.lua | 7 |
 | test_pages.lua | 3 |
-| test_settings.lua | 22 |
+| test_settings.lua | 23 |
 | test_testmode.lua | 5 |
 | test_locale.lua | 6 |
 | test_database.lua | 4 |
@@ -591,4 +592,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **413** |
+| **Total** | **414** |

@@ -63,11 +63,23 @@ end
 local WHY = {
     empty = L["Paste a Pawn string first."],
     format = L["That is not a Pawn string. It looks like ( Pawn: v1: \"name\": Intellect=1, ... )."],
-    noStats = L["That Pawn string has no stat Rating Master knows, so nothing changed."],
+    noStats = L["That Pawn string has no stat that counts for this build, so nothing changed."],
 }
+
+-- A main attribute that does nothing for the build has no slider, so an import does not keep a weight for it.
+local function dropIdle(weights, build, skipped)
+    for _, row in ipairs(NS.Catalog.List()) do
+        if weights[row.key] and not NS.StatLists.Counts(row.key, build.ctx) then
+            weights[row.key] = nil
+            skipped[#skipped + 1] = row.label
+        end
+    end
+    return next(weights) ~= nil
+end
 
 function WeightsPage.Import(build, text)
     local out, got = NS.Score.ImportInto(stored(), build.key, text)
+    if out and not dropIdle(out[build.key], build, got.skipped) then out, got = nil, "noStats" end
     if not out then
         NS.Print(WHY[got] or WHY.format)
         return false
@@ -79,7 +91,7 @@ function WeightsPage.Import(build, text)
 end
 
 local askClear = Builds.Question("RATINGMASTER_WEIGHTS_CLEAR", "upgrade",
-    L["Set every weight for %s back to 0? The numbers you chose are lost."],
+    L["Set every weight for %s back to 0?%s"],
     function(build)
         write(build, nil)
         H.RefreshPanel(drawnOn, true)        -- the class alone is no choice any more, so the page may be another build's
@@ -103,7 +115,7 @@ function WeightsPage.Sections(build)
         end
     end
     for _, one in ipairs(NS.Score.Keys()) do
-        if useful[SHARES[one.key] or one.key] or own[one.key] then
+        if NS.StatLists.Counts(one.key, build.ctx) and (useful[SHARES[one.key] or one.key] or own[one.key]) then
             local row = NS.Catalog.Get(one.key)
             local into = WEAPON[one.key] and by.weapon or by[row.group]
             into.keys[#into.keys + 1] = one
@@ -182,7 +194,7 @@ function WeightsPage.Render(ctx)
     if more then H.TextRow(ctx, more, { gapBelow = true }) end
     Builds.Row(ctx, {
         picker = picker, stored = stored, shown = function() return shown end,
-        press = function(build) askClear(build.name, build) end,
+        press = function(build) askClear(build.name, build, Builds.Loses(stored(), build)) end,
         label = L["Weights for"],
         desc = L["Whose weights these are. Yours are chosen for you, and the figure uses them. Others wait until you play them."],
         button = L["Clear these weights\226\128\166"],

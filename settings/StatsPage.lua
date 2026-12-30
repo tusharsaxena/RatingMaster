@@ -9,7 +9,7 @@ local _, NS = ...
 --
 -- A LIST is defaults/StatLists.lua's. The first edit makes it yours: the whole list goes into `stats.lists`, a new table
 -- each time, which is how the tooltip knows. Going back takes it out again, so the build has the automatic list of
--- whatever version it runs.
+-- whatever version it runs, or keeps `false` where the class's own would come through (StatLists.None).
 --
 -- THE ROWS are real frames of LibKa0s-Widgets-1.0's drag list, made once a session on a host this file owns, the first
 -- ones at once and the rest a few a frame. Each render puts the host on a fresh placeholder, and the placeholder's
@@ -72,12 +72,12 @@ function StatsPage.SetWhen(build, i, when)
 end
 
 local askReset = Builds.Question("RATINGMASTER_STATS_RESET", "stats",
-    L["Go back to the automatic list for %s? Your own order and choices for it are lost."],
+    L["Go back to the automatic list for %s?%s"],
     function(build)
         write(build, nil)
         H.RefreshPanel(drawnOn, true)        -- the class alone is no choice any more, so the page may be another build's
     end)
-function StatsPage.AskReset(build) askReset(build.name, build) end
+function StatsPage.AskReset(build) askReset(build.name, build, Builds.Loses(stored(), build)) end
 
 -- ── Where a stat comes from ───────────────────────────────────────────────────────────────────
 

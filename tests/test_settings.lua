@@ -44,7 +44,7 @@ local function open(who, client)
         g.mgr = { SetItemTooltip = function() return true end }
         m.TooltipComparisonManager = g.mgr
         m.C_TooltipComparison = { GetItemComparisonDelta = function() return { "-7 Agility" } end }
-        m.StaticPopup_Show = function(name, _, _, data) g.asked = { name = name, data = data } end
+        m.StaticPopup_Show = function(name, _, loss, data) g.asked = { name = name, data = data, more = loss } end
     end
     g.ns, g.m = character(client or "forever", who)
     g.tips.lines.new = { "+13 Intellect", USE }
@@ -403,7 +403,12 @@ test("carry_over_undone: back to the automatic list and no weights are kept, tho
     local g, own = grown("forever")
     local W, lists, ctx = g.ns.WeightsPage, g.ns.StatLists, g.ns.Context.Get()
     show(g, "stats")
+    local mage
+    for _, one in ipairs(g.ns.Builds.List(g.ns.db.profile.stats.lists)) do if one.key == "MAGE" then mage = one end end
+    g.ns.StatsPage.AskReset(mage)
+    assertTrue(g.asked.more:find("every talent tree", 1, true) ~= nil, "the class's own serves the trees too")
     g.ns.StatsPage.AskReset(own)
+    assertTrue(g.asked.more:find("That stays", 1, true) ~= nil, "nothing of the tree's own is lost")
     g.m.StaticPopupDialogs[g.asked.name].OnAccept(nil, g.asked.data)
     -- red under: the tree's entry taken out, so that the class's comes through again
     assertEqual(table.concat(keys(lists.For(ctx)), " "), table.concat(keys(lists.Default(ctx)), " "))
@@ -445,6 +450,22 @@ test("weights_import: a Pawn string fills the build shown, and the chat says wha
     assertTrue(said:find("Mine", 1, true) and said:find("MetaSocketEffect", 1, true), said)
     assertFalse(g.ns.WeightsPage.Import(own, "hello"))
     assertEqual(g.ns.WeightsPage.Get(own, "stamina"), 0.5, "a string that is none changes nothing")
+end)
+
+test("weights_idle_attribute: on Retail a main attribute that is not yours is not kept from a Pawn string", function()
+    local g = open({ class = "HUNTER", spec = 253, primary = 2 }, "retail")
+    local W, own = g.ns.WeightsPage, g.ns.Builds.Own()
+    g.m.__resetPrinted()
+    assertTrue(W.Import(own, '( Pawn: v1: "x": Agility=1, Strength=3 )'))
+    -- red under: a Strength slider that moves nothing
+    assertEqual(W.Get(own, "strength"), 0)
+    assertEqual(W.Get(own, "agility"), 1)
+    for _, section in ipairs(W.Sections(own)) do
+        for _, one in ipairs(section.keys) do assertTrue(one.key ~= "strength") end
+    end
+    assertTrue(table.concat(g.m.__printed(), "\n"):find("Strength", 1, true) ~= nil)
+    assertFalse(W.Import(own, '( Pawn: v1: "x": Strength=3 )'))
+    assertEqual(W.Get(own, "agility"), 1, "nothing changed")
 end)
 
 test("weights_offered: what your class can use, and anything already weighed", function()
