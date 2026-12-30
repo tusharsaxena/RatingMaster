@@ -21,7 +21,8 @@ Do these in order. It takes about five minutes. Nothing here changes your charac
    disk." and the debug console opens with a short summary. Close the console.
 7. Type `/rtm probe shift`. Open your bags and rest the mouse on an item you could wear. Wait two seconds, then
    hold **Shift** for two seconds. Chat says "Recorded 1 of 2." Open your character window and do the same on an
-   item you are wearing. Chat says "Shift check saved."
+   item you are wearing. Chat says "Shift check saved." If chat says it is the wrong kind of item, rest the mouse
+   on the right one and hold Shift again.
 8. Type `/rtm probe combat`. Go and hit any enemy and keep fighting for at least five seconds. If you can, rest
    the mouse on an item in your bags while you fight. Chat says "Combat check saved." If it says the fight ended
    too soon, fight another one.
@@ -43,7 +44,7 @@ the others.
 | List | From | Holds |
 |---|---|---|
 | `main` | `/rtm probe` | client, build, class, level, talents; every conversion function at several inputs; the character sheet's own readings; every worn item's link, stats and tooltip lines, read again without its enchant and gems; the game's comparison for up to eight bag items; the client's item strings and constants |
-| `shift` | `/rtm probe shift` | for two presses of Shift: how often the open tooltip was filled in the second before and the second after, and the worn-item tooltips' lines |
+| `shift` | `/rtm probe shift` | for two presses of Shift: which item it was (`item`) and whether you wear it (`onWorn`), how often the open tooltip was filled in the second before and the second after, and the worn-item tooltips' lines |
 | `combat` | `/rtm probe combat` | for one fight, at its start and two seconds in: whether each answer was `plain` or `secret`. No value is kept |
 
 A function the client lacks is saved as `absent`, a secret value as the word `secret`.
@@ -92,7 +93,8 @@ Result:
 **P-CMP. The game's own comparison.** From step 6, `main` → `compare`, and from step 7, `worn`: what
 `C_TooltipComparison` answers for a bag item, and the same lines as they are drawn under the worn item.
 Assumed: the lines come after the item's own text and match what `GetItemComparisonDelta` answers, so they can be
-told apart and hidden. If they cannot, the setting is not offered.
+told apart and hidden. For a ring, trinket or one-hander, `delta` is against the first worn item and `more` against
+the others. A press is matched to its bag item by `item.guid`, the `guid` of that item's `tooltip`. If they cannot, the setting is not offered.
 
 Result:
 

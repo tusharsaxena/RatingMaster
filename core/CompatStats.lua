@@ -25,14 +25,15 @@ end
 
 local function pack(...) return { n = select("#", ...), ... } end
 
+-- pcall's answer as Call gives it. The status is taken as an argument, never with table.remove: a list
+-- with nils in it has no length to trust, and the values after one would land in the wrong place.
+local function answered(ok, ...) return ok and "ok" or "error", pack(...) end
+
 --- @return string status "ok" | "absent" | "error", table|nil returns
 function Compat.Call(name, ...)
     local fn = Compat.Resolve(name)
     if type(fn) ~= "function" then return "absent" end
-    local out = pack(pcall(fn, ...))
-    local ok = table.remove(out, 1)
-    out.n = out.n - 1
-    return ok and "ok" or "error", out
+    return answered(pcall(fn, ...))
 end
 
 local function startsWithAny(name, prefixes)

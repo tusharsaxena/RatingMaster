@@ -74,16 +74,18 @@ Total.
 - slash_rtm_registered: /rtm and /ratingmaster both reach the dispatcher
 - slash_rm_not_registered: /rm is left to Ka0s Range Master
 
-### test_compat.lua (4)
+### test_compat.lua (5)
 
 - compat: the client key matches the kit profile this run loads
 - compat: ForClient reads a declaration for this client, and refuses an unknown one
 - compat: the combat read answers a plain boolean, and the API's absence answers no
+- compat: Call keeps every return in its place, whatever nils sit between them
 - compat: the guard tells a secret from a plain value
 
-### test_probe.lua (16)
+### test_probe.lua (21)
 
 - probe_records_all_sections: one run saves every section of the design's list
+- probe: a ring compared one to one is asked against every worn ring, a two-hander once
 - probe: the read-out is a console report with one pointer, and leaves logging off
 - probe_missing_api_is_absent: a client with none of it still saves a whole record
 - probe: a function that raises is saved as its error, and the rest still run
@@ -94,7 +96,11 @@ Total.
 - probe: only the newest five runs are kept
 - probe combat: one fight is read twice, as kinds only, and it disarms
 - probe combat: a fight that ends too soon says so and waits for the next
+- probe combat: a read that raises is saved as its error, and the rest is kept
+- probe combat: a part that cannot run at all still leaves the other parts
 - probe shift: two presses record whether the open tooltip was filled again
+- probe shift: a press on the wrong kind of item says so and is not counted
+- probe shift: an item the client will not name is still recorded, as unknown and with no secret
 - probe shift: another key, a release and a tooltip that is not an item are ignored
 - probe shift: a client with no tooltip callback says so and saves that answer
 - probe: turning the addon off drops an armed check
@@ -267,8 +273,8 @@ Total.
 | test_database.lua | 4 |
 | test_bus.lua | 3 |
 | test_slash.lua | 8 |
-| test_compat.lua | 4 |
-| test_probe.lua | 16 |
+| test_compat.lua | 5 |
+| test_probe.lua | 21 |
 | test_launcher.lua | 5 |
 | test_skinsetup.lua | 5 |
 | test_perf.lua | 2 |
@@ -287,4 +293,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **165** |
+| **Total** | **171** |

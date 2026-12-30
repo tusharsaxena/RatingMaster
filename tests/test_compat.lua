@@ -31,6 +31,30 @@ test("compat: the combat read answers a plain boolean, and the API's absence ans
     assertEqual(absent, false)
 end)
 
+test("compat: Call keeps every return in its place, whatever nils sit between them", function()
+    local holes = {}
+    rawset(_G, "PlantedCall", function() return unpack(holes, 1, holes.n) end)
+    holes = { nil, 2, nil, n = 3 }
+    local status, short = NS.Compat.Call("PlantedCall")
+    holes = { n = 18, [17] = "craft" }
+    for i = 1, 15 do holes[i] = i end
+    local _, long = NS.Compat.Call("PlantedCall")
+    rawset(_G, "PlantedCall", function() error("planted", 0) end)
+    local failed, message = NS.Compat.Call("PlantedCall")
+    rawset(_G, "PlantedCall", nil)
+    assertEqual(status, "ok")
+    assertEqual(short.n, 3)
+    -- red under: table.remove(out, 1) to drop the status, which trusts the length of a list with holes
+    assertEqual(short[2], 2)
+    assertEqual(short[3], nil)
+    assertEqual(long.n, 18)
+    assertEqual(long[15], 15)
+    assertEqual(long[17], "craft")
+    assertEqual(long[18], nil)
+    assertEqual(failed, "error")
+    assertEqual(message[1], "planted")
+end)
+
 test("compat: the guard tells a secret from a plain value", function()
     local restore = T.installSecretValue(M)
     local secret, plain, none = NS.Compat.IsSecret(T.secret(13)), NS.Compat.IsSecret(13), NS.Compat.IsSecret(nil)

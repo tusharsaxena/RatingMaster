@@ -49,6 +49,26 @@ local function installTooltips(m)
     m.__onItem = true
 end
 
+-- One tree with one talent of two ranks, one of them bought.
+local function installTalents(m)
+    m.C_ClassTalents = { GetActiveConfigID = function() return 7 end }
+    m.C_Traits = {
+        GetConfigInfo = function(config) return config == 7 and { treeIDs = { 70 } } or nil end,
+        GetGroupDisplayInfoByTreeID = function() return { { groupID = 701 } } end,
+        GetGroupCurrencyInfo = function(_, ids) return { { groupID = ids[1], spent = 1 } } end,
+        GetTreeNodes = function() return { 7000, 7001 } end,
+        GetNodeInfo = function(_, node)
+            if node == 7000 then return { ID = 0 } end      -- the client's answer for a node it does not show
+            return { ID = node, activeRank = 1, ranksPurchased = 1, groupIDs = { 701 },
+                     activeEntry = { entryID = 71, rank = 1 }, entryIDs = { 71 } }
+        end,
+        GetEntryInfo = function(_, entry) return entry == 71 and { definitionID = 72, maxRanks = 2 } or nil end,
+        GetDefinitionInfo = function(definition) return definition == 72 and { spellID = 73 } or nil end,
+    }
+    m.C_Spell = m.C_Spell or {}
+    m.C_Spell.GetSpellName = function(spell) return spell == 73 and "Planted Talent" or nil end
+end
+
 -- A client that answers everything the probe asks, less what `change` takes away.
 local function client(change)
     return function(m)
@@ -62,6 +82,7 @@ local function client(change)
         m.UnitHPPerStamina = function() return 10 end
         installItems(m)
         installTooltips(m)
+        installTalents(m)
         -- The addon reads globals by name through _G, which the loader hands it as the real one.
         m._G = setmetatable({ ITEM_MOD_PLANTED = "%c%s Planted", CR_PLANTED = 77 }, {
             __index = function(_, k)
@@ -122,9 +143,48 @@ test("probe_records_all_sections: one run saves every section of the design's li
     assertTrue(has(helm.bare.link, "item:100::::::7:"), helm.bare.link)
     assertEqual(r.compare.items[1].byLink.delta[1], "+5 for worn")
     assertEqual(r.compare.items[1].byGUID.delta[1], "+5 for worn")
+    assertEqual(#r.compare.items[1].byLink.more, 0, "one worn item, one comparison")
+    local tree = r.talents.trees[1]
+    assertEqual(tree.tree, 70)
+    assertEqual(tree.spent[1].spent, 1)
+    assertEqual(#tree.talents, 1, "the hidden node is left out")
+    local row = tree.talents[1]
+    assertEqual(row.node, 7001)
+    assertEqual(row.ranks, 1)
+    assertEqual(row.bought, 1)
+    -- red under: a misspelled entryIDs, definitionID or spellID, which leaves the tree without its spells
+    assertEqual(row.entries[1].entry, 71)
+    assertEqual(row.entries[1].spell, 73)
+    assertEqual(row.entries[1].name, "Planted Talent")
+    assertEqual(row.entries[1].maxRanks, 2)
     assertEqual(r.strings.ITEM_MOD_PLANTED, "%c%s Planted")
     assertEqual(r.constants.CR_PLANTED, 77)
     assertTrue(has(said(m), "Probe saved. Type /reload"), said(m))
+end)
+
+test("probe: a ring compared one to one is asked against every worn ring, a two-hander once", function()
+    local method = 0
+    local ns = boot(function(m)
+        m.C_TooltipComparison = {
+            GetItemComparisonInfo = function()
+                return { method = method, item = { guid = "ring 1" }, additionalItems = { { guid = "ring 2" } } }
+            end,
+            GetItemComparisonDelta = function(_, worn, second)
+                return { "+5 for " .. worn.guid .. (second and " with " .. second.guid or "") }
+            end,
+        }
+    end)
+    ns.Slash:OnSlash("probe")
+    method = 1
+    ns.Slash:OnSlash("probe")
+    local single = ns.db.global.probe.main[1].compare.items[1].byLink
+    local both = ns.db.global.probe.main[2].compare.items[1].byLink
+    assertEqual(single.delta[1], "+5 for ring 1")
+    -- red under: only info.item asked, while the game fills the second worn tooltip too
+    assertEqual(#single.more, 1)
+    assertEqual(single.more[1][1], "+5 for ring 2")
+    assertEqual(both.delta[1], "+5 for ring 1 with ring 2")
+    assertEqual(#both.more, 0)
 end)
 
 test("probe: the read-out is a console report with one pointer, and leaves logging off", function()
@@ -283,11 +343,45 @@ test("probe combat: a fight that ends too soon says so and waits for the next", 
     assertEqual(#ns.db.global.probe.combat, 1)
 end)
 
--- One hover and one Shift press: fills before it, then `after` fills once it is down.
-local function press(m, before, after)
-    for _ = 1, before do m.__fill(m.GameTooltip) m.__clock = m.__clock + 0.2 end
+test("probe combat: a read that raises is saved as its error, and the rest is kept", function()
+    local ns, m = boot(function(m)
+        m.C_TooltipInfo.GetInventoryItem = function()
+            if not m.__combat then return tooltipData("Helm") end
+            return setmetatable({}, { __index = function() error("no access", 0) end })
+        end
+    end)
+    ns.Slash:OnSlash("probe combat")
+    m.__combat = true
+    m.__fire("PLAYER_REGEN_DISABLED")
+    m.__fireTimers()
+    -- red under: a part of P.CombatKinds run outside pcall, which lost the record and said nothing
+    local r = ns.db.global.probe.combat[1]
+    assertEqual(r.start.items[1].lines.error, "no access")
+    assertEqual(r.during.items[1].lines.error, "no access")
+    assertEqual(r.during.items[1].stats, "plain")
+    assertTrue(has(said(m), "Combat check saved"), said(m))
+end)
+
+test("probe combat: a part that cannot run at all still leaves the other parts", function()
+    local ns, m = boot()
+    ns.Probe.SheetReads = function() error("planted", 0) end
+    ns.Slash:OnSlash("probe combat")
+    m.__combat = true
+    m.__fire("PLAYER_REGEN_DISABLED")
+    m.__fireTimers()
+    local r = ns.db.global.probe.combat[1]
+    assertEqual(r.during.sheet.error, "planted")
+    assertEqual(r.during.functions["UnitHPPerStamina(player)"], "plain")
+end)
+
+-- One hover over the item named `name` ("Helm" is the worn one) and one Shift press: fills before it, then
+-- `after` fills once it is down.
+local function press(m, before, after, name)
+    local data = tooltipData(name)
+    data.hyperlink = "item:" .. name
+    for _ = 1, before do m.__fill(m.GameTooltip, data) m.__clock = m.__clock + 0.2 end
     m.__fire("MODIFIER_STATE_CHANGED", "LSHIFT", 1)
-    for _ = 1, after do m.__clock = m.__clock + 0.1 m.__fill(m.GameTooltip) end
+    for _ = 1, after do m.__clock = m.__clock + 0.1 m.__fill(m.GameTooltip, data) end
     m.__fill(m.ShoppingTooltip1)
     m.__clock = m.__clock + 1
     m.__fireTimers()
@@ -297,9 +391,9 @@ test("probe shift: two presses record whether the open tooltip was filled again"
     local ns, m = boot()
     ns.Slash:OnSlash("probe shift")
     assertTrue(has(said(m), "Shift check ready"), said(m))
-    press(m, 2, 1)
+    press(m, 2, 1, "Chest")
     assertTrue(has(said(m), "Recorded 1 of 2"), said(m))
-    press(m, 1, 0)
+    press(m, 1, 0, "Helm")
     local r = ns.db.global.probe.shift[1]
     assertEqual(r.presses[1].fillsBefore, 2)
     assertEqual(r.presses[1].fillsAfter, 1)
@@ -307,11 +401,52 @@ test("probe shift: two presses record whether the open tooltip was filled again"
     assertEqual(r.presses[1].wornFillsAfter, 1)
     assertEqual(r.presses[1].owner, "BagButton1")
     assertEqual(r.presses[1].worn[1].lines[1], "If you replace this item")
+    -- red under: nothing in the record that says which item each press was on
+    assertEqual(r.presses[1].item.guid, "Item-Chest")
+    assertEqual(r.presses[1].item.link, "item:Chest")
+    assertEqual(r.presses[1].onWorn, false)
+    assertEqual(r.presses[2].item.guid, "Item-Helm")
+    assertEqual(r.presses[2].onWorn, true)
     assertEqual(r.presses[2].fillsAfter, 0)
     assertEqual(r.presses[2].firstFillAfter, "none")
     assertTrue(has(said(m), "Shift check saved"), said(m))
     m.__fire("MODIFIER_STATE_CHANGED", "LSHIFT", 1)
     assertEqual(#m.__timers(), 0, "done: the key is no longer watched")
+end)
+
+test("probe shift: a press on the wrong kind of item says so and is not counted", function()
+    local ns, m = boot()
+    ns.Slash:OnSlash("probe shift")
+    press(m, 1, 0, "Helm")
+    assertTrue(has(said(m), "You are wearing that item"), said(m))
+    press(m, 1, 0, "Chest")
+    assertTrue(has(said(m), "Recorded 1 of 2"), said(m))
+    press(m, 1, 0, "Chest")
+    -- red under: the second press taken on any item, as twice on the same bag item
+    assertTrue(has(said(m), "You are not wearing that item"), said(m))
+    assertEqual(ns.db.global.probe, nil)
+    press(m, 1, 0, "Helm")
+    assertEqual(#ns.db.global.probe.shift[1].presses, 2)
+end)
+
+test("probe shift: an item the client will not name is still recorded, as unknown and with no secret", function()
+    local ns, m = boot()
+    local restore = T.installSecretValue(m)
+    ns.Slash:OnSlash("probe shift")
+    for _ = 1, 2 do
+        m.__fill(m.GameTooltip, { guid = T.secret("Item-Chest"), hyperlink = T.secret("item:Chest") })
+        m.__fire("MODIFIER_STATE_CHANGED", "LSHIFT", 1)
+        m.__fireTimers()
+    end
+    local leaked = 0
+    walk(ns.db.global.probe, function(v) if T.isSecret(v) then leaked = leaked + 1 end end)
+    restore()
+    local presses = ns.db.global.probe.shift[1].presses
+    assertEqual(leaked, 0)
+    assertEqual(presses[1].item.guid, "secret")
+    assertEqual(presses[2].onWorn, "unknown")
+    -- red under: a missing GUID read as "not worn", which would refuse the second press forever
+    assertEqual(ns.Probe.IsWorn("nil"), "unknown")
 end)
 
 test("probe shift: another key, a release and a tooltip that is not an item are ignored", function()

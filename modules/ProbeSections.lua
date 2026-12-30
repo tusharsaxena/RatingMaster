@@ -209,6 +209,21 @@ local function wornLink(slot)
     return type(link) == "string" and link or nil
 end
 
+local NO_GUID = { ["nil"] = true, secret = true, unreadable = true }   -- what is saved in place of one
+
+--- Whether the item with this saved GUID is one the player wears: "unknown" when the client did not name
+--- it, or names no worn item, so a check that asks never refuses the owner for want of an answer.
+function P.IsWorn(guid)
+    if NO_GUID[guid] then return "unknown" end
+    local answer = "unknown"
+    for slot = FIRST_SLOT, LAST_SLOT do
+        local worn = field(P.Plain("C_TooltipInfo.GetInventoryItem", 1, "player", slot), "guid")
+        if worn ~= nil and worn == guid then return true end
+        if worn ~= nil then answer = false end
+    end
+    return answer
+end
+
 local function wornItems()
     local out = {}
     for slot = FIRST_SLOT, LAST_SLOT do
@@ -250,9 +265,21 @@ local function delta(new, info)
     return P.Answer("C_TooltipComparison.GetItemComparisonDelta", new, against, second, method == 2 or method == 3)
 end
 
+-- Method 0 compares one to one with each worn item (two rings, two trinkets, two one-handers), and the
+-- game writes a comparison under every one of them, so the ones after the first are asked too.
+local function moreDeltas(new, info)
+    local out = {}
+    if field(info, "method") ~= 0 then return out end
+    for i, against in ipairs(field(info, "additionalItems") or {}) do
+        out[i] = P.Answer("C_TooltipComparison.GetItemComparisonDelta", new, against, nil, false)
+    end
+    return out
+end
+
 local function compareOne(new)
+    local info = P.Plain("C_TooltipComparison.GetItemComparisonInfo", 1, new)
     return { info = P.Answer("C_TooltipComparison.GetItemComparisonInfo", new),
-             delta = delta(new, P.Plain("C_TooltipComparison.GetItemComparisonInfo", 1, new)) }
+             delta = delta(new, info), more = moreDeltas(new, info) }
 end
 
 local function compare()
@@ -390,6 +417,13 @@ local function lineKinds(slot)
     return out
 end
 
+-- One part of the combat read: its answer, or its error, so a part that raises never loses the others.
+local function part(fn, ...)
+    local ok, answer = pcall(fn, ...)
+    if ok then return answer end
+    return { error = P.Clean(answer) }
+end
+
 local function itemKinds()
     local out = {}
     for slot = 1, LAST_SLOT do
@@ -397,7 +431,7 @@ local function itemKinds()
         if link and #out < COMBAT_ITEMS then
             out[#out + 1] = { slot = slot, stats = P.Kind("C_Item.GetItemStats", link),
                               tooltip = P.Kind("C_TooltipInfo.GetInventoryItem", "player", slot),
-                              lines = lineKinds(slot) }
+                              lines = part(lineKinds, slot) }
         end
     end
     return out
@@ -420,18 +454,22 @@ local function openTooltip()
     return out
 end
 
+local function restrictions()
+    local out = {}
+    for kind = 0, RESTRICTIONS - 1 do
+        out[kind] = P.Answer("C_RestrictedActions.GetAddOnRestrictionState", kind)
+    end
+    return out
+end
+
 --- What kind each answer is right now, with no value kept.
 function P.CombatKinds()
-    local restrictions = {}
-    for kind = 0, RESTRICTIONS - 1 do
-        restrictions[kind] = P.Answer("C_RestrictedActions.GetAddOnRestrictionState", kind)
-    end
     return {
-        restrictions = restrictions,
+        restrictions = part(restrictions),
         statsSecret = P.Answer("C_Secrets.ShouldUnitStatsBeSecret"),
-        functions = each(P.ConversionReads(), P.Kind),
-        sheet = each(P.SheetReads(), P.Kind),
-        items = itemKinds(),
-        tooltip = openTooltip(),
+        functions = part(function() return each(P.ConversionReads(), P.Kind) end),
+        sheet = part(function() return each(P.SheetReads(), P.Kind) end),
+        items = part(itemKinds),
+        tooltip = part(openTooltip),
     }
 end

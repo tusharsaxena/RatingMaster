@@ -183,9 +183,9 @@ local function finishCombat(record)
         NS.Print(L["That fight ended too soon. Fight again for at least five seconds."])
         return
     end
-    combatArmed = false
     record.during = P.CombatKinds()
     store("combat", record)
+    combatArmed = false
     NS.Print(L["Combat check saved. After the fight, type /reload to write it to disk."])
 end
 
@@ -212,12 +212,20 @@ local shift                -- the record being filled, or nil
 local watching             -- whether the tooltip callback is in place: nil until asked, then a boolean
 local pressPending = false
 local fills = { main = {}, worn = {} }   -- when each tooltip was last filled with an item
+local hovered              -- the item the main tooltip was last filled with, as saved
+
+local function itemOf(data)
+    return { guid = clean(data.guid), link = clean(data.hyperlink), id = clean(data.id) }
+end
 
 -- The item tooltip callback. It writes nothing to the tooltip, and does nothing unless armed.
-local function onFill(tooltip)
+local function onFill(tooltip, data)
     if not shift then return end
     local list
-    if tooltip == Compat.Resolve("GameTooltip") then list = fills.main
+    if tooltip == Compat.Resolve("GameTooltip") then
+        list = fills.main
+        local ok, item = pcall(itemOf, data)
+        hovered = ok and item or { guid = "unreadable" }
     elseif tooltip == Compat.Resolve("ShoppingTooltip1") then list = fills.worn end
     if not list then return end
     if not pressPending and #list >= FILLS_KEPT then table.remove(list, 1) end
@@ -263,6 +271,18 @@ local function openOnItem()
     return ask(tip, "IsTooltipType", type(kinds) == "table" and kinds.Item or 0) ~= false
 end
 
+-- Whether this press is on the kind of item the check wants next: the first on one that is not worn, the
+-- second on one that is. An item the client will not name is taken as it comes.
+local function wantedItem(onWorn)
+    if onWorn == "unknown" or onWorn == (#shift.presses > 0) then return true end
+    if onWorn then
+        NS.Print(L["You are wearing that item. Rest the mouse on an item in your bags and hold Shift again."])
+    else
+        NS.Print(L["You are not wearing that item. Rest the mouse on one you are wearing and hold Shift again."])
+    end
+    return false
+end
+
 --- Drop whatever is armed. Also the stand-down's step.
 function P.Disarm()
     combatArmed, shift, pressPending = false, nil, false
@@ -295,12 +315,16 @@ function keys:MODIFIER_STATE_CHANGED(_, key, down)
     if not shift or pressPending or down ~= 1 then return end
     if key ~= "LSHIFT" and key ~= "RSHIFT" then return end
     if not openOnItem() then return end
+    local onWorn = P.IsWorn(hovered.guid)
+    if not wantedItem(onWorn) then return end
     pressPending = true
     local now = GetTime()
     local press = {
         pressedAt = now,
         fillsBefore = countBetween(fills.main, now - SHIFT_WINDOW, now),
         owner = ownerName(Compat.Resolve("GameTooltip")),
+        item = hovered,
+        onWorn = onWorn,
     }
     local session, before, wornBefore = shift, #fills.main, #fills.worn
     NS.addon:ScheduleTimer(function() finishPress(session, press, before, wornBefore) end, SHIFT_WINDOW)

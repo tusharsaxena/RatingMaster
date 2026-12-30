@@ -88,6 +88,8 @@ L["Where this addon's look comes from: the Ka0s skin chosen below, or EllesmereU
 L["Whether the first-run skin picker was closed on this profile."] = true
 L["Which stats appear, in which order, and when."] = true
 L["Write the diagnostics report to the debug console"] = true
+L["You are not wearing that item. Rest the mouse on one you are wearing and hold Shift again."] = true
+L["You are wearing that item. Rest the mouse on an item in your bags and hold Shift again."] = true
 L["debug logging OFF"] = true
 L["debug logging ON"] = true
 L["no holds"] = true
