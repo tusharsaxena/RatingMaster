@@ -5,79 +5,113 @@
 <br>
 [![License](https://img.shields.io/badge/License-MIT-orange)](LICENSE)
 [![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)](https://github.com/tusharsaxena/WowAddonStandards)
-[![Tests](https://img.shields.io/badge/Tests-388%2F388_passing-green)](docs/testing.md)
+[![Tests](https://img.shields.io/badge/Tests-388%2F388_passing-green)](docs/automated-tests/RESULTS.md)
 
 An item says +13 Intellect. Rating Master tells you what that means for the character
-you're playing, right in the item's tooltip, and what you'd gain or lose by wearing it.
+you're playing, right in the item's tooltip: on WoW Forever, about 195 mana and a bit of spell crit.
+Under the item's text it adds up everything the item gives you and what you'd gain or lose by
+wearing it instead of what you have on.
 
-Version 0.1.0 is still in development. The notes on an item's own lines and the comparison under
-them are in. So are the settings for all of it.
+It picks the stats that suit your class and talents, so there's nothing to set up. If you'd rather
+choose for yourself, nearly all of it can be changed under **Settings → AddOns → Ka0s Rating Master**,
+or with `/rtm`.
 
 Supports Retail and WoW Forever.
 
-## Screenshots
-
-None yet. They come with the first release.
-
 ## Usage
 
-### In the tooltip
+### Getting started
 
-Hover an item. A line such as `+13 Intellect` says what that's worth to you, in yellow after the stat: at most two
-results, or all of them while you hold **Shift**. The items you wear, shown beside it, get the same notes.
+Hover an item in your bags, at a vendor or on the character sheet, or click an item link in chat. The
+first time you log in, a window lets you pick a skin. Choose one or just close it.
 
-Under the item's text you see what it gives your character, and what changes against the item you wear in
-that slot. Two rings, trinkets or one-handers get a column each. Hold **Shift** for every stat, where each number
-comes from and what couldn't be counted.
+If you want the extra text only some of the time, **General visibility** on the General page can keep it to fights, or
+to the time between them. `/rtm disable` switches the whole addon off and `/rtm enable` brings it back. The
+minimap button opens the settings on a left-click, and a right-click gives you a short menu with the same on
+and off switch.
 
-The game writes its own list of changes under the item you wear. Rating Master takes that list off, so you don't read the
-same thing twice. The rest of that tooltip stays.
+### On the item's own lines
 
-### Commands
+A line such as `+13 Intellect` gets its worth to you in yellow after it: `+13 Intellect (+195 mana,
++0.22% spell crit)`. A rating gets its percentage. You see two results at most, or all of them while you
+hold **Shift**. The items you wear, shown beside the one you're hovering, get the same notes.
 
-`/rtm` opens the settings, and `/ratingmaster` does the same. `/rtm help` lists every command.
+The Item lines page turns this off or changes how many results fit on a line.
 
-`/rm` isn't one of them. That belongs to Ka0s Range Master.
+### The comparison
 
-### Settings
+Under the item's text is a table with the item's total for each stat and how much you'd gain or lose. It says at
+the top what it's comparing with. Rings, trinkets and one-handers you can dual wield get a column for each of
+the two you wear, and a two-hander is held against both your hands together. An item your class can never
+use gets no table.
 
-Everything is under **Settings → AddOns → Ka0s Rating Master**, and a change shows on the next item you hover.
+Hold **Shift** and the table grows. You get every stat your class can use, where each number comes from, and
+a list of what couldn't be counted, such as a use effect or a set bonus you'd lose.
 
-- **General**: turn the addon off, hide the minimap button, or pick a skin. **General visibility** decides when tooltips
-  get the extra text, such as only out of combat.
-- **Item lines**: the notes on an item's own lines, and how many results fit on one.
-- **Summary**: the block under the item. Pick a table, bars or two short lists, the key for full detail, and what the block
-  says.
-- **Stats**: drag the stats into your order and set each one to Always, With Shift or Never. You start with a list for your
-  class and talents, and one button takes you back to it.
-- **Comparison**: totals for items you're wearing, and whether the game's own comparison lines stay hidden.
-- **Upgrade figure**: take it from Pawn or from your own weights. You can paste a Pawn string to fill those in.
+On the Summary page you can swap the table for bars or for two short lists of gains and losses, pick
+Ctrl or Alt instead of Shift, or keep full detail on all the time. The game has its own list of
+changes under the item you wear, and Rating Master takes that one off so you don't read the same thing twice.
+The Comparison page brings it back.
 
-Type `/rtm test` to try things out without an item. It opens the settings with a preview beside them, where a few made-up
-items change as you change the options. Closing the settings ends it, and so does a fight.
+### Your list of stats
 
-### Minimap button
+The Stats page shows which stats the table lists and in what order. Drag a stat by its handle to move it,
+and set each one to Always, With Shift or Never. You start with a list made for your talent tree on WoW
+Forever, or your specialization on Retail, and it changes along with you.
 
-Left-click opens the settings. Right-click gives you a short menu to turn the addon or test mode on and off.
+Once you edit a list it's yours, and each build keeps its own. **Back to the automatic list…** undoes
+your edits for the build on show.
 
-## How Rating Master works
+### The upgrade figure
 
-The numbers come from the game itself, or from its own data, because that stays right after a patch.
-Where neither has an answer, the line is left out.
+At the top right of the table a badge says how big a step the item is: `Upgrade 2.4%`, `Downgrade 3.1%`, `No
+change`, or `Empty slot`. With Pawn installed the figure comes from Pawn's scores. Without it, give each stat a
+weight on the My weights tab of the Upgrade figure page, or paste a Pawn string there to fill them in. With
+neither you get the table and no figure.
+
+### Test mode and skins
+
+`/rtm test` lets you try the settings without hunting for the right item. It opens them with a preview beside
+them, where a few made-up items change as you change the options. Closing the settings ends it, and so does a
+fight. Type `/rtm test` again to turn it off yourself.
+
+`/rtm skin` opens the skin picker. Press the eye in it to see each skin on the preview. **Apply** keeps your
+pick, and closing the window without it puts everything back.
+
+Everything else is under **Settings → AddOns → Ka0s Rating Master** (`/rtm` or `/rtm config`), and `/rtm help`
+(or `/ratingmaster help`) lists every command.
+
+## How the numbers are worked out
+
+- Rating Master reads the stats off the item, enchant and gems included.
+- It then asks the game what those stats do for your character at your level. Where the game has no answer, it uses
+  the rules in Blizzard's own interface code. If neither knows, you don't get a number for it.
+- On WoW Forever, talents and racial traits that always raise a stat are counted. On Retail they count only where the
+  game's own answer already has them in it. Food, elixirs and other buffs don't add to an item's worth on either.
+- For the change, it works out your totals with the new item and without the one you wear. The first 20 points of Stamina
+  are worth less than the rest on WoW Forever, and Retail's ratings give less the more you have, so this isn't
+  always a plain subtraction.
+- The upgrade figure compares the two items' scores. It says nothing about your character as a whole.
+- In a fight the game can hide your character's numbers. Rating Master then goes by the last ones it saw.
 
 ## FAQ
 
 | Question | Answer |
 | -------- | ------ |
-| Why does an item I'm wearing show nothing? | There is nothing to compare it with. Turn on **Show on items you wear** on the Comparison page to see its totals. |
+| Why is there no table on an item I'm wearing? | There's nothing to compare it with. Turn on **Show on items you wear** on the Comparison page to see its totals. |
+| Does it work with Pawn? | Yes. Pawn's own lines stay as they are, and its scores drive the upgrade figure. |
+| Why isn't the upgrade figure the same as Pawn's? | Pawn leaves enchants out of the percentage it prints. Rating Master counts them, so the figure matches the table under it. |
 | Why `/rtm` and not `/rm`? | `/rm` already opens Ka0s Range Master, and one addon shouldn't take another's command. |
-| Does it work with Pawn? | Yes. Rating Master leaves Pawn's lines alone and uses its scores to say how big an upgrade is. |
+| Does it work in other languages? | It reads items in your game's language. The text it adds is in English. |
 
 ## Troubleshooting
 
 | Symptom | Fix |
 | ------- | --- |
-| A command says the addon is off | Type `/rtm enable`. |
+| Tooltips get no extra text at all | Type `/rtm enable`, then check that **General visibility** on the General page isn't set to Never. |
+| There's no upgrade figure | It needs Pawn or your own weights. The Upgrade figure page says which one it's using right now. |
+| The numbers look old after I swapped gear in a fight | They catch up when the fight ends. |
+| Shift does nothing on a tooltip | Another addon wrote on it, or you're looking at a chat link in a fight. Hold Shift first, then hover or click. |
 | Test mode won't start | Wait until you're out of combat. |
 | Something looks wrong and I want to report it | Follow [Reporting a bug](#reporting-a-bug) below. |
 

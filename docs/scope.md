@@ -8,10 +8,8 @@ Hover an item, and two questions are answered in its tooltip:
   class, level and talents.
 - **What changes if I wear it?** The same results against what you wear in that slot.
 
-The scaffold (RM-SCAF) ships the shell only: the settings, the slash commands, the launcher, test mode's
-switch and the diagnostics report. RM-READ adds the item reader, RM-CONV the converter, RM-COMP the comparer,
-RM-SCORE the upgrade figure and the kept answers, and RM-BLOCK the block under an item's text. RM-SET adds the
-settings pages for it, and RM-PREV the live preview beside them.
+The answers stand on the item's own lines, after each stat, and in a block under the item's text. Seven settings
+pages choose what is shown, with a live preview beside them ([settings-panel.md](settings-panel.md)).
 
 ## What it deliberately does not do
 
@@ -24,6 +22,11 @@ settings pages for it, and RM-PREV the live preview beside them.
 - **No editing of other addons' tooltip lines.** Pawn and the other Ka0s addons keep theirs.
 - **No GPL code.** RatingBuster and StatLogic are GPL v2 and this addon is MIT, so nobody working on it opens
   their source.
+
+## Left for later
+
+Buffs you choose to assume, a warning at a hit cap, filling empty sockets, a window of its own, and leaving enchants and
+gems out of the comparison. The last one waits for the probe to show they can be taken out reliably (P-ITEM2).
 
 ## Clients
 

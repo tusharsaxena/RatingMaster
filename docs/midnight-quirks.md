@@ -326,4 +326,4 @@ Each needs an in-game probe, recorded with the build, before any section of this
 
 ## RatingMaster-specific quirks
 
-None yet. The in-game probe (RM-PROBE) is the first thing that measures the client for this addon.
+None yet. `/rtm probe` has not been run on Retail ([retail-probes.md](retail-probes.md)).

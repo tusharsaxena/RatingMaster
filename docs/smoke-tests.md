@@ -9,23 +9,46 @@ to run; an agent never marks one passed.
 Each check names its client after its title. `Client: both.` means run it on Retail and on WoW Forever and
 record each on its own `Result:` line.
 
-## Index
+## Summary
 
-| ID range | Theme | What it covers |
-|---|---|---|
-| INSTALL-1..2 | [Install](#install) | Load, reload, the logo, the first-run skin picker |
-| SLASH-1..3 | [Slash](#slash) | `/rtm` and `/ratingmaster`, `/rm` left to Range Master, `/rtm probe` |
-| PANEL-1..10 | [Settings panel](#settings-panel) | The seven pages, Master controls, Reset all settings, the summary's rows, the list of stats, your own weights |
-| TIP-1..9 | [The tooltip block](#the-tooltip-block) | The table, the badge, Shift, two places, other addons, loading, combat |
-| LINE-1..4 | [Text on item lines](#text-on-item-lines) | What a stat gives, Shift, the worn items, another language |
-| GAME-1..4 | [The game's own changes](#the-games-own-changes) | Gone under the worn item, two places, the key hint, a fight |
-| PREV-1..6 | [The live preview](#the-live-preview) | Test mode's preview beside the settings, its samples, what it follows, its place, a fight |
-| STATE-1..2 | [State](#state) | Off and on again, test mode and combat |
-| LAUNCH-1 | [Launcher](#launcher) | The minimap button and its menu |
-| SKIN-1 | [Skin](#skin) | The skin on the settings and the debug console |
-| DIAG-1 | [Diagnostics](#diagnostics) | The report |
-| DEGRADED-1 | [Degraded](#degraded) | An install without LibKa0s |
-| LOC-1 | [Non-English client](#non-english-client) | What a deDE or frFR client changes |
+Work down this table, on one client and then on the other. The rows marked **First** are the ones a release cannot do
+without: a wrong number, an error in a fight or a broken tooltip shows up there. The checks themselves are grouped by
+theme below.
+
+| Run | Checks | Theme | What it covers |
+|---|---|---|---|
+| First | INSTALL-1 | [Install](#install) | Loads on both clients with no error |
+| First | SLASH-3 | [The probe](#the-probe) | What each client answers, which every number rests on |
+| First | TIP-1, TIP-2 | [The tooltip block](#the-tooltip-block) | The table is there, and its numbers match your character sheet |
+| First | TIP-8, GAME-4, STATE-2 | [The tooltip block](#the-tooltip-block), [The game's own changes](#the-games-own-changes), [State](#state) | Fights: no error and no "blocked action" |
+| First | GAME-1 | [The game's own changes](#the-games-own-changes) | Its lines are gone and nothing else is |
+| First | LINE-1, LINE-2 | [Text on item lines](#text-on-item-lines) | The yellow text, and the same figures as the block |
+| First | TIP-3..5 | [The tooltip block](#the-tooltip-block) | The badge, Shift, two places |
+| First | TIP-6, TIP-9, TIP-12 | [The tooltip block](#the-tooltip-block) | Beside other addons, their own lines, a full bag without a hitch |
+| Then | TIP-7, TIP-10, TIP-11, TIP-13 | [The tooltip block](#the-tooltip-block) | An item still loading, enchants, items not for you, RatingBuster |
+| Then | LINE-3, LINE-5 | [Text on item lines](#text-on-item-lines) | Shift, the worn items, ranged-only and spell-only lines |
+| Then | GAME-2, GAME-3 | [The game's own changes](#the-games-own-changes) | Two places, the key hint |
+| Then | PANEL-1..10 | [Settings panel](#settings-panel) | The seven pages, Master controls, Reset all settings, the summary's rows, the list of stats, your own weights |
+| Then | PREV-1..6 | [The live preview](#the-live-preview) | Test mode's preview beside the settings, its samples, what it follows, its place |
+| Then | STATE-1, STATE-3 | [State](#state) | Off and on again, General visibility |
+| Then | INSTALL-2 | [Install](#install) | The first-run skin picker |
+| Then | PERF-1 | [Performance](#performance) | What a hover costs in the game |
+| Last | SLASH-1, SLASH-2 | [Slash](#slash) | `/rtm` and `/ratingmaster`, `/rm` left to Range Master |
+| Last | LAUNCH-1 | [Launcher](#launcher) | The minimap button and its menu |
+| Last | SKIN-1 | [Skin](#skin) | The skin on the settings and the debug console |
+| Last | PROFILE-1 | [Profile](#profile) | A profile switch |
+| Last | DIAG-1 | [Diagnostics](#diagnostics) | The report |
+| Last | LINE-4, LOC-1 | [Text on item lines](#text-on-item-lines), [Non-English client](#non-english-client) | A client that is not English |
+| Last | DEGRADED-1 | [Degraded](#degraded) | An install without LibKa0s |
+
+## Before you start
+
+- A character out of combat, in normal gear, with an enchant on one piece. One that uses mana shows the most on WoW Forever.
+- In the bags: a chest or helmet, a ring, a trinket, a one-hander and a two-hander you could wear, and one item your class
+  cannot use.
+- Pawn, for TIP-3, TIP-6 and PANEL-10. Search Master, Loot History, Better Who and Range Master where a check names them.
+  INSTALL-1 wants none of them.
+- A way to see Lua errors, such as BugSack.
 
 ## Install
 
@@ -42,22 +65,148 @@ skin picker opens, and the settings do not. Close it and `/reload` → it does n
 - Result (Retail):
 - Result (WoW Forever):
 
-## Slash
-
-**SLASH-1. The two commands.** Client: both. Type `/rtm help`, then `/ratingmaster help` → the same list, each
-line starting with a cyan `[RTM]`. Type `/rtm` alone → the settings open.
-
-- Result (Retail):
-- Result (WoW Forever):
-
-**SLASH-2. `/rm` stays Range Master's.** Client: both. With Ka0s Range Master enabled too, type `/rm` → Range
-Master answers. With it disabled, type `/rm` → Rating Master does not answer.
-
-- Result (Retail):
-- Result (WoW Forever):
+## The probe
 
 **SLASH-3. The probe.** Client: both. Follow the steps at the top of [forever-probes.md](forever-probes.md) or
 [retail-probes.md](retail-probes.md) → every step prints the line it names, with no Lua error.
+
+- Result (Retail):
+- Result (WoW Forever):
+
+## The tooltip block
+
+**TIP-1. The table.** Client: both. Hover a chest or helmet in your bags that you do not wear → under the item's text: a thin line, **Rating Master**, what it is compared with, then a row per stat with **This item** and **Change** in straight columns. More is green, less is red, `0` is white. No column runs into another, at UI scale 0.65 and at 1.
+
+- Result (Retail):
+- Result (WoW Forever):
+
+**TIP-2. The numbers.** Client: both. Note Health, Mana and one critical strike chance on the character sheet, equip the item from TIP-1 and look again → each moved by what **Change** said.
+
+- Result (Retail):
+- Result (WoW Forever):
+
+**TIP-3. The badge.** Client: both. With Pawn on, hover an upgrade and a downgrade → a green **Upgrade** or red **Downgrade** badge at the right of the heading, with rounded corners and words you can read.
+
+- Result (Retail):
+- Result (WoW Forever):
+
+**TIP-4. Shift.** Client: both. Hold Shift over a bag item, then over an item link in chat, and let go → full detail appears and goes each time: more stats, where each comes from, and **Not counted** when the item has such an effect. No Lua error, in or out of combat.
+
+- Result (Retail):
+- Result (WoW Forever):
+
+**TIP-5. Two places.** Client: both. Hover a ring, a trinket, and a one-hander while you hold two → one column for each. Hover a two-hander while you hold two items → it is against both together.
+
+- Result (Retail):
+- Result (WoW Forever):
+
+**TIP-6. Beside other addons.** Client: both. With Pawn, Search Master and another tooltip addon on, hover twenty bag items quickly → one block on each, no leftover badge or number on the next tooltip, and no flicker.
+
+- Result (Retail):
+- Result (WoW Forever):
+
+**TIP-7. An item not seen before.** Client: both. Right after a restart, click an item link in chat for an item you have never seen → the block appears within a second or two by itself.
+
+- Result (Retail):
+- Result (WoW Forever):
+
+**TIP-8. A dungeon fight.** Client: both. Hover items during a boss fight → a block or none, and never a Lua error or a "blocked action" message.
+
+- Result (Retail):
+- Result (WoW Forever):
+
+**TIP-9. Another addon's own lines.** Client: both. Hover an item in Loot History's window, or a gear cell on Better Who's card, then press and let go of Shift → the addon's own lines under the item stay, and the tooltip does not change. Hold Shift first and then hover → full detail, with those lines too.
+
+- Result (Retail):
+- Result (WoW Forever):
+
+**TIP-10. An enchanted item.** Client: both. Hover a bag item and a worn one that carry an enchant, holding Shift → the enchant's stats are part of **This item**, and
+of the change for the worn one. On WoW Forever use an enchant with two stats, such as `Stamina +4 and Armor +32`. One that
+is listed under **Not counted** is one of those named in [known-limitations.md](known-limitations.md).
+
+- Result (Retail):
+- Result (WoW Forever):
+
+**TIP-11. Not for your class.** Client: both. Hover armor or a weapon your class can never use, such as a shield on a mage → no block. Its lines may still say what a stat gives.
+
+- Result (Retail):
+- Result (WoW Forever):
+
+**TIP-12. A full bag.** Client: both. Straight after a login, sweep the mouse over a full bag, then over it again → no hitch either time.
+
+- Result (Retail):
+- Result (WoW Forever):
+
+**TIP-13. RatingBuster beside it.** Client: WoW Forever. With RatingBuster on too, hover five items and hold Shift → each addon writes its own text once, and no Lua error.
+
+- Result (WoW Forever):
+
+## Text on item lines
+
+**LINE-1. After the stat.** Client: both. Hover an item with an attribute → yellow text in brackets after it, such as `+13 Intellect (+195 mana, +0.22% spell crit)`, two results at most. On Retail a line such as `+500 Haste` ends in its percentage. Leave and hover again → the text is there once, and the tooltip is wide enough for it.
+
+- Result (Retail):
+- Result (WoW Forever):
+
+**LINE-2. The same numbers.** Client: both. On an item without an enchant, compare a line's text with **This item** in the block → the same figure for the same stat.
+
+- Result (Retail):
+- Result (WoW Forever):
+
+**LINE-3. Shift and the worn items.** Client: both. Hold Shift over a bag item → its lines show every result, a long one over two or more rows with nothing overlapping, and the worn item's tooltip beside it has the yellow text and no block. Do the same in a fight → no Lua error and no "blocked action" message.
+
+- Result (Retail):
+- Result (WoW Forever):
+
+**LINE-4. Another language.** Client: both. On a client that is not English, hover the item from LINE-1 → its stats get the text too. The words in the brackets are English.
+
+- Result (Retail):
+- Result (WoW Forever):
+
+**LINE-5. Lines for one kind of attack.** Client: WoW Forever. Hover an item that says `Improves your chance to hit with ranged weapons by 1.0%` or the like for spells, holding Shift → the
+block has it under Ranged hit or Spell hit, and it is not under **Not counted**.
+
+- Result (WoW Forever):
+
+## The game's own changes
+
+**GAME-1. Gone, and nothing else.** Client: both. Hover a bag item with a worn one beside it (hold Shift if it does not show) → the worn item's tooltip has all its own text and no **If you replace this item, the following stat changes will occur:** nor anything under it. It ends right after its last line, with no tall empty space, and does not flicker while you hold still. `/rtm diagnostics` → on the `game lines` line, `found` and `hidden` are the same number and not 0.
+
+- Result (Retail):
+- Result (WoW Forever):
+
+**GAME-2. Two places.** Client: both. Hover a ring with two worn, and a two-hander with two weapons in hand → no such lines under either worn item.
+
+- Result (Retail):
+- Result (WoW Forever):
+
+**GAME-3. The key hint.** Client: Retail, or WoW Forever if it offers it. Hover a one-hander with two or more others for the other hand in your bags → no line about the key that cycles through them, and the key still cycles.
+
+- Result (Retail):
+- Result (WoW Forever):
+
+**GAME-4. A fight.** Client: both. Do GAME-1 while fighting, in the open and in a dungeon → the lines are gone or all there, and never a Lua error or a "blocked action" message. The bag, character sheet and item links still work after.
+
+- Result (Retail):
+- Result (WoW Forever):
+
+## State
+
+**STATE-1. Off and on again.** Client: both. `/rtm disable`, then `/rtm test` → one line saying the addon is off
+and how to turn it on. `/rtm enable`, then `/rtm test` → it answers.
+
+- Result (Retail):
+- Result (WoW Forever):
+
+**STATE-2. Test mode and combat.** Client: both. Turn test mode on and enter combat → the preview closes and the Test mode
+checkbox is unticked afterwards, with no "blocked action" message. In combat, `/rtm test` → "Test mode cannot start in combat."
+and nothing opens.
+
+- Result (Retail):
+- Result (WoW Forever):
+
+**STATE-3. General visibility.** Client: both. Set it to Only out of combat → extra text while at peace, none in a fight. Only in combat → the other way round. Never → none.
+Put it back to Always.
 
 - Result (Retail):
 - Result (WoW Forever):
@@ -132,97 +281,6 @@ and Yes sets them back to 0. With Source on Pawn the sliders are gray.
 - Result (Retail):
 - Result (WoW Forever):
 
-## The tooltip block
-
-**TIP-1. The table.** Client: both. Hover a chest or helmet in your bags that you do not wear → under the item's text: a thin line, **Rating Master**, what it is compared with, then a row per stat with **This item** and **Change** in straight columns. More is green, less is red, `0` is white. No column runs into another, at UI scale 0.65 and at 1.
-
-- Result (Retail):
-- Result (WoW Forever):
-
-**TIP-2. The numbers.** Client: both. Note Health, Mana and one critical strike chance on the character sheet, equip the item from TIP-1 and look again → each moved by what **Change** said.
-
-- Result (Retail):
-- Result (WoW Forever):
-
-**TIP-3. The badge.** Client: both. With Pawn on, hover an upgrade and a downgrade → a green **Upgrade** or red **Downgrade** badge at the right of the heading, with rounded corners and words you can read.
-
-- Result (Retail):
-- Result (WoW Forever):
-
-**TIP-4. Shift.** Client: both. Hold Shift over a bag item, then over an item link in chat, and let go → full detail appears and goes each time: more stats, where each comes from, and **Not counted** when the item has such an effect. No Lua error, in or out of combat.
-
-- Result (Retail):
-- Result (WoW Forever):
-
-**TIP-5. Two places.** Client: both. Hover a ring, a trinket, and a one-hander while you hold two → one column for each. Hover a two-hander while you hold two items → it is against both together.
-
-- Result (Retail):
-- Result (WoW Forever):
-
-**TIP-6. Beside other addons.** Client: both. With Pawn, Search Master and another tooltip addon on, hover twenty bag items quickly → one block on each, no leftover badge or number on the next tooltip, and no flicker.
-
-- Result (Retail):
-- Result (WoW Forever):
-
-**TIP-7. An item not seen before.** Client: both. Right after a restart, click an item link in chat for an item you have never seen → the block appears within a second or two by itself.
-
-- Result (Retail):
-- Result (WoW Forever):
-
-**TIP-8. A dungeon fight.** Client: both. Hover items during a boss fight → a block or none, and never a Lua error or a "blocked action" message.
-
-- Result (Retail):
-- Result (WoW Forever):
-
-**TIP-9. Another addon's own lines.** Client: both. Hover an item in Loot History's window, or a gear cell on Better Who's card, then press and let go of Shift → the addon's own lines under the item stay, and the tooltip does not change. Hold Shift first and then hover → full detail, with those lines too.
-
-- Result (Retail):
-- Result (WoW Forever):
-
-## Text on item lines
-
-**LINE-1. After the stat.** Client: both. Hover an item with an attribute → yellow text in brackets after it, such as `+13 Intellect (+195 mana, +0.22% spell crit)`, two results at most. On Retail a line such as `+500 Haste` ends in its percentage. Leave and hover again → the text is there once, and the tooltip is wide enough for it.
-
-- Result (Retail):
-- Result (WoW Forever):
-
-**LINE-2. The same numbers.** Client: both. On an item without an enchant, compare a line's text with **This item** in the block → the same figure for the same stat.
-
-- Result (Retail):
-- Result (WoW Forever):
-
-**LINE-3. Shift and the worn items.** Client: both. Hold Shift over a bag item → its lines show every result, a long one over two or more rows with nothing overlapping, and the worn item's tooltip beside it has the yellow text and no block. Do the same in a fight → no Lua error and no "blocked action" message.
-
-- Result (Retail):
-- Result (WoW Forever):
-
-**LINE-4. Another language.** Client: both. On a client that is not English, hover the item from LINE-1 → its stats get the text too. The words in the brackets are English.
-
-- Result (Retail):
-- Result (WoW Forever):
-
-## The game's own changes
-
-**GAME-1. Gone, and nothing else.** Client: both. Hover a bag item with a worn one beside it (hold Shift if it does not show) → the worn item's tooltip has all its own text and no **If you replace this item, the following stat changes will occur:** nor anything under it. It ends right after its last line, with no tall empty space, and does not flicker while you hold still. `/rtm diagnostics` → on the `game lines` line, `found` and `hidden` are the same number and not 0.
-
-- Result (Retail):
-- Result (WoW Forever):
-
-**GAME-2. Two places.** Client: both. Hover a ring with two worn, and a two-hander with two weapons in hand → no such lines under either worn item.
-
-- Result (Retail):
-- Result (WoW Forever):
-
-**GAME-3. The key hint.** Client: Retail, or WoW Forever if it offers it. Hover a one-hander with two or more others for the other hand in your bags → no line about the key that cycles through them, and the key still cycles.
-
-- Result (Retail):
-- Result (WoW Forever):
-
-**GAME-4. A fight.** Client: both. Do GAME-1 while fighting, in the open and in a dungeon → the lines are gone or all there, and never a Lua error or a "blocked action" message. The bag, character sheet and item links still work after.
-
-- Result (Retail):
-- Result (WoW Forever):
-
 ## The live preview
 
 **PREV-1. It opens with the settings.** Client: both. With the settings closed, type `/rtm test` → the settings open at
@@ -268,17 +326,16 @@ beside them. Close the picker → the preview goes. Pick a skin with the eye on 
 - Result (Retail):
 - Result (WoW Forever):
 
-## State
+## Slash
 
-**STATE-1. Off and on again.** Client: both. `/rtm disable`, then `/rtm test` → one line saying the addon is off
-and how to turn it on. `/rtm enable`, then `/rtm test` → it answers.
+**SLASH-1. The two commands.** Client: both. Type `/rtm help`, then `/ratingmaster help` → the same list, each
+line starting with a cyan `[RTM]`. Type `/rtm` alone → the settings open.
 
 - Result (Retail):
 - Result (WoW Forever):
 
-**STATE-2. Test mode and combat.** Client: both. Turn test mode on and enter combat → the preview closes and the Test mode
-checkbox is unticked afterwards, with no "blocked action" message. In combat, `/rtm test` → "Test mode cannot start in combat."
-and nothing opens.
+**SLASH-2. `/rm` stays Range Master's.** Client: both. With Ka0s Range Master enabled too, type `/rm` → Range
+Master answers. With it disabled, type `/rm` → Rating Master does not answer.
 
 - Result (Retail):
 - Result (WoW Forever):
@@ -299,6 +356,14 @@ changes at once. Untick Ignore settings panel → the settings pages wear it too
 - Result (Retail):
 - Result (WoW Forever):
 
+## Profile
+
+**PROFILE-1. A profile switch.** Client: both. On Profiles make a new profile, set Layout to Bars and pick another skin, then go back to the first → its layout and skin are
+back at the next hover, and the minimap button has not moved or gone.
+
+- Result (Retail):
+- Result (WoW Forever):
+
 ## Diagnostics
 
 **DIAG-1. The report.** Client: both. `/rtm diagnostics` → the debug console opens on a report between a start and
@@ -307,10 +372,11 @@ an end marker, with the right client on its `client=` line, and Copy holds all o
 - Result (Retail):
 - Result (WoW Forever):
 
-## Degraded
+## Performance
 
-**DEGRADED-1. Without LibKa0s.** Client: both. Rename `libs/LibKa0s` and log in → no Lua error, and `/rtm version`
-answers after one line saying the library is missing. Put the folder back.
+**PERF-1. A capture.** Client: both. Type `/rtm perf` and follow its steps, hovering a full bag, then the same bag again, and changing one piece of gear → a report
+with `itemTip`, `itemAnswer` and `gameLines`. Copy the report and the dump and hand them over. The figures to hold it
+against are in [performance.md](performance.md).
 
 - Result (Retail):
 - Result (WoW Forever):
@@ -320,6 +386,14 @@ answers after one line saying the library is missing. Put the folder back.
 **LOC-1. A deDE or frFR client.** Client: both. Item lines are matched by the client's own strings (LINE-4), and this
 addon's strings are English through `NS.L`. `/reload`, run `/rtm help` and `/rtm diagnostics` → English text, no Lua error,
 and no stray `%s` or `%d`.
+
+- Result (Retail):
+- Result (WoW Forever):
+
+## Degraded
+
+**DEGRADED-1. Without LibKa0s.** Client: both. Rename `libs/LibKa0s` and log in → no Lua error, and `/rtm version`
+answers after one line saying the library is missing. Put the folder back.
 
 - Result (Retail):
 - Result (WoW Forever):

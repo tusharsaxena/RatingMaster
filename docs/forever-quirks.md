@@ -314,4 +314,26 @@ is its own spell id"; two repos, with RangeMaster `docs/forever-quirks.md` (harv
 
 ## RatingMaster-specific quirks
 
-None yet. The in-game probe (RM-PROBE) is the first thing that measures the client for this addon.
+All measured with `/rtm probe` on 2026-12-30, client 1.60.1, on paladins at levels 1 and 12, a druid at 22 and a hunter
+at 60, out of combat.
+
+**`C_Item.GetItemStats` leaves enchants out.** The hunter's items list 90 Stamina, two enchants print 7 more, and the
+character sheet says 97. *Do:* read an enchant from its tooltip line (`Compat.StatsMayHoldEnchants`, `Compat.SettleStat`).
+
+**An enchant can print two stats on one line, the name before the amount.** "Enchanted: Stamina +4 and Armor +32". *Do:* split
+it at the client's own "%s and %s" (`modules/LineText.lua`).
+
+**Two keys can name the same points.** `ITEM_MOD_NATURE_RESISTANCE_SHORT` arrives beside `RESISTANCE3_NAME` for the same 10
+points. *Do:* read one of them, never the sum.
+
+**A percentage printed on an item can come back as rating points, or not at all.** "chance to hit by 1.6%" is
+`ITEM_MOD_HIT_RATING_SHORT` = 16, while "chance to hit with ranged weapons by 1.0%" is in no key. *Do:* ask the client
+for the words of a spell that says the same (`spells` in `defaults/Catalog.lua`).
+
+**A rating is worth the same percentage at every level measured.** Points for 1%: hit 10, haste 10, expertise 10, crit 14, dodge
+12, parry 15, block 5. *Do:* ask `GetCombatRatingBonusForCombatRatingValue` all the same.
+
+**Crit and dodge from an attribute come back as fractions.** `GetCritChanceFromStat` and its like answer 0.01 for 1%.
+
+**An item still loading answers empty stats.** Its tooltip says "Retrieving item information". *Do:* treat it as
+pending, never as an item without stats.

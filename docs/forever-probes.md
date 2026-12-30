@@ -1,8 +1,11 @@
 # Forever probes — Ka0s Rating Master
 
 What the WoW Forever client answers for the functions, items and tooltips Rating Master's numbers will come
-from. Nobody has measured these in the game yet. `/rtm probe` reads them all and saves them, so there is
-nothing to write down while playing.
+from. `/rtm probe` reads them all and saves them, so there is nothing to write down while playing.
+
+**Where this stands.** Step 6 was run on 2026-12-30 on four characters (levels 1, 12, 22 and 60). What it showed is in
+[forever-quirks.md](forever-quirks.md) under *RatingMaster-specific quirks* and in the text of the probes below. Steps 7 and 8,
+Shift and a fight, have not been run. One character is enough for those.
 
 ## Steps for the owner
 

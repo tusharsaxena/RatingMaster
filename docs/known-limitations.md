@@ -2,13 +2,15 @@
 
 What the addon does not do, or does not know, today. What it leaves alone on purpose is in [scope.md](scope.md).
 
-## Still being built
+## Not settled yet
 
-- The look of the text on item lines and of the block has only been checked against a stand-in tooltip. The widths of its columns are guesses for text of
+- The look of the text on item lines and of the block has no result from the game yet ([smoke-tests.md](smoke-tests.md)). The widths of its columns are guesses for text of
   size 12, scaled with yours, because the tooltip's own width may not be read.
 - No number is worked out from a published formula today, so none has a ~, and Mark estimates with ~ is not offered.
-- The live preview has not been seen in the game: its place, its size and its layers were worked out from Blizzard's source.
+- The live preview has no result from the game yet either: its place, its size and its layers were worked out from Blizzard's source.
 - The logo is the collection's Ka0s shield, standing in until Rating Master has its own.
+
+- Next to RatingBuster both addons write what a stat gives, so a tooltip says it twice. Nothing warns about it.
 
 ## The text on item lines
 

@@ -21,6 +21,9 @@ extender of the kit's base mock), runs `OnInitialize`, and declares every suite:
 `test_toc_paths`, `test_foreverdb_loads`) by directory. `test_prose`'s per-file, per-word waivers live
 in `tests/prose_waivers.lua`, each with its reason.
 
+Two `test_vendor_sync` cases need the LibKa0s checkout beside this one (`../LibKa0s`). Without it, as in a git worktree
+elsewhere, they are skipped and the run passes two cases fewer than `docs/test-cases.md` counts.
+
 A case that needs its own addon (its own slash tables, a reset profile) builds one
 through `T.newAddon`, `T.bootAddon` or `T.enableAddon`, each over a fresh mock.
 
@@ -45,6 +48,8 @@ through `T.newAddon`, `T.bootAddon` or `T.enableAddon`, each over a fresh mock.
 | `test_answer` | a link through the whole pipeline, and when a kept answer is let go |
 | `test_stat_lists` | what each class and build sees by default, eight always at most, and an edited list |
 | `test_item_tip` | the block end to end on a stand-in tooltip (`mock_tooltip.lua`): layouts, full detail, when it is drawn and when not |
+| `test_tip_lines` | the text after a stat on an item's own lines: which lines, how many results, never twice, secret lines, German strings |
+| `test_tip_compare` | the game's own changes taken off a worn item's tooltip, those lines alone, and left there when they do not read as expected |
 | `test_preview` | the live preview: where and when it shows, what it follows, a sample for every state and class, and that none reaches the client |
 | `test_talents` | every talent and racial row whole and sourced |
 | `test_launcher` | the logo files, the broker object and its two-entry menu |
@@ -68,6 +73,11 @@ their figures: [performance.md](performance.md).
 ```
 
 0 warnings and 0 errors is the gate. `.luacheckrc` names every global the addon reads or writes.
+
+## In the game
+
+[smoke-tests.md](smoke-tests.md) is the owner's list, most important checks first.
+[forever-probes.md](forever-probes.md) and [retail-probes.md](retail-probes.md) ask the client what its functions answer.
 
 ## The automated-test record
 

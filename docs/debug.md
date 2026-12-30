@@ -23,7 +23,7 @@ The sections, in order:
   one line saying the runtime state was released and nothing else read.
 - **integrations**: the client and the launcher (registered, shown).
 - **figure**: where the upgrade figure is told to come from, your build and how many weights it has, and Pawn (loaded, ready).
-- **tooltip**: whether the item tooltip hook is on, how many blocks it has drawn since the login, and the block's layout,
+- **tooltip**: whether the item tooltip hook is on, how many blocks it has drawn and how many item lines it has written since the login, and the block's layout,
   figures and key. On the game's own changes: whether they are to be hidden, whether the hook is on, and how often they were
   found and hidden since the login. More found than hidden means they did not read as expected.
 - **skin**: the skin engine's version and the stored and applied choice.

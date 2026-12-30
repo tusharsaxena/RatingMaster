@@ -9,15 +9,18 @@ Ka0s Rating Master adds two things to an item's tooltip: what the item's stats g
 (health, crit, attack power and so on), and what you gain or lose by wearing it. It draws in the game's
 own tooltips. Its one window is the live preview, which opens beside the settings and never without them.
 
-Version 0.1.0 is being built one piece at a time. This scaffold (RM-SCAF) is the shell the pieces land
-in: the settings, the slash commands, the launcher, test mode and the diagnostics report. The
-reader (RM-READ) can say what an item's stats are, the converter (RM-CONV) what those give your character, the
-comparer (RM-COMP) what a swap would change, and the score (RM-SCORE) how big an upgrade that is. `NS.Answer` runs all
-four for a link and keeps the result. The block (RM-BLOCK) draws it under an item's text, and
-`modules/TipLines.lua` (RM-LINES) writes what each stat is worth after it, on the item's own lines.
-`modules/TipCompare.lua` (RM-HIDE) takes the game's own changes off the worn items' tooltips. The settings pages (RM-SET)
-choose all of it ([settings-panel.md](settings-panel.md)). `modules/Preview.lua` (RM-PREV) shows what they do on the made-up
-items of `modules/SampleItems.lua`.
+Version 0.1.0 is built and has not been released. Four plain modules work out the numbers and know nothing of frames:
+
+- the reader (`modules/Reader.lua`) says what an item's stats are;
+- the converter (`modules/Converter.lua`) says what those give your character, from `modules/Context.lua`'s reading of it;
+- the comparer (`modules/Comparer.lua`) says what a swap would change;
+- the score (`modules/Score.lua`) says how big an upgrade that is.
+
+`NS.Answer` runs all four for a link and keeps the result. `modules/ItemTip.lua` puts it on a tooltip: the text on the item's own
+lines (`modules/TipLines.lua`) and the block under them (`modules/TipView.lua`, `modules/TipBlock.lua`).
+`modules/TipCompare.lua` takes the game's own changes off the worn items' tooltips. The settings pages choose all of it
+([settings-panel.md](settings-panel.md)), and `modules/Preview.lua` shows what they do on the made-up items of
+`modules/SampleItems.lua`.
 
 It is an Ace3 addon (AceAddon, AceDB, AceConsole, AceEvent, AceTimer) on LibKa0s v1.149.0, vendored
 into `libs/LibKa0s/`, each major reached through a `core/*Setup.lua` descriptor with a degradation stub
@@ -100,14 +103,15 @@ preview is our own, made of the client's `GameTooltipTemplate` and filled with `
 is ever set on it, so no item callback runs for it. It opens out of combat alone, and combat hides it, which an
 unprotected frame may do.
 
-This addon makes nothing secure, and that is the one Blizzard function it hooks. One script hook sits on Pawn's own window, on its
+This addon makes nothing secure. The two post-hooks above, on `ProcessInfo` and on `SetItemTooltip`, are the only Blizzard
+functions it hooks. One script hook sits on Pawn's own window, on its
 `OnHide`, to forget kept figures. `/rtm probe shift` adds one item callback through
 `TooltipDataProcessor`, which stays for the session, writes nothing to a tooltip and does nothing unless armed. The settings panel and Reset all settings refuse in
 combat through the library (options-ui-§2).
 
 ## Known Limitations
 
-The look of the text on item lines and of the block has not been checked in the game, and what the client's conversion functions answer has been read on WoW Forever
+No smoke result is recorded yet, and what the client's conversion functions answer has been read on WoW Forever
 alone, outside combat. The whole list, with every WoW Forever talent that is left out and why:
 [known-limitations.md](known-limitations.md).
 
@@ -134,11 +138,11 @@ alone, outside combat. The whole list, with every WoW Forever talent that is lef
 | `forever-quirks.md` | Present | Clients includes Forever; holds the vendored Forever catalog |
 | `slash-dispatch.md` | Present | Eight verbs or more in `NS.COMMANDS` (16 on 2026-12-30) |
 | `profiles.md` | Present | The Profiles page ships in the options UI |
-| `compat-layer.md` | Present | `core/Compat.lua` holds more than three function members (41 with `core/CompatStats.lua`, `core/CompatPawn.lua`, `core/CompatTooltip.lua` and `core/CompatCompare.lua` on 2026-12-30) |
+| `compat-layer.md` | Present | `core/Compat.lua` holds more than three function members (44 with `core/CompatStats.lua`, `core/CompatPawn.lua`, `core/CompatTooltip.lua` and `core/CompatCompare.lua` on 2026-12-30) |
 | `perf-analysis/README.md` | Present | The performance harness is wired (`core/PerfSetup.lua`) |
 | `forever-probes.md` | Present | The stat functions, items and tooltips are unmeasured on WoW Forever |
-| `known-limitations.md` | Present | Known Limitations, with its table of left-out talents, is about 60 lines |
-| `message-bus.md` | Not applicable | Two messages, not more than ten |
+| `known-limitations.md` | Present | Known Limitations, with its table of left-out talents, is over 60 lines |
+| `message-bus.md` | Not applicable | Two messages, fewer than ten |
 | `taint.md` | Not applicable | Taint Notes is under 60 lines |
 
 ### Verification and record (documentation-§3)
