@@ -36,6 +36,9 @@ NS.defaults = {
             uncounted = true,        -- say what was not counted, in full detail
             worn = false,            -- the totals of an item you are wearing
         },
+        -- The game's own changes under the items you wear (modules/TipCompare.lua): whether they are taken off. The block
+        -- stands in for them, so they stay while it is switched off.
+        compare = { hideGame = true },
         -- Your own lists of results, { [Context.Get().build] = { { key, when }, ... } }; a build without one has the
         -- default (defaults/StatLists.lua). Written whole, never in place.
         stats = { lists = {} },

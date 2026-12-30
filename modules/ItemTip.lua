@@ -124,6 +124,8 @@ local function drawBlock(tip, link, view)
     return true
 end
 
+ItemTip.Covers = covered
+
 --- Write what there is to say about `link` on `tip`. Answers whether anything was.
 local function write(tip, link)
     local main = covered(tip)

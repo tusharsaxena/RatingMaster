@@ -8,6 +8,7 @@ The harness is LibKa0s-Perf-1.0 (`core/PerfSetup.lua`), with captures in `Rating
 |---|---|
 | `itemTip` | One fill of an item tooltip, the item's lines and the block. The library's guard brackets it |
 | `itemAnswer` | `NS.Answer.For` inside it: reading, converting and comparing the item, and Pawn's value |
+| `gameLines` | The game's own changes under one worn item: finding, checking and emptying them |
 
 A bucket is bracketed in the gated shape (performance-§2):
 

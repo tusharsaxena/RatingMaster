@@ -5,7 +5,7 @@
 <br>
 [![License](https://img.shields.io/badge/License-MIT-orange)](LICENSE)
 [![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)](https://github.com/tusharsaxena/WowAddonStandards)
-[![Tests](https://img.shields.io/badge/Tests-327%2F327_passing-green)](docs/testing.md)
+[![Tests](https://img.shields.io/badge/Tests-336%2F336_passing-green)](docs/testing.md)
 
 An item says +13 Intellect. Rating Master tells you what that means for the character
 you're playing, right in the item's tooltip, and what you'd gain or lose by wearing it.
@@ -29,6 +29,9 @@ results, or all of them while you hold **Shift**. The items you wear, shown besi
 Under the item's text you see what it gives your character, and what changes against the item you wear in
 that slot. Two rings, trinkets or one-handers get a column each. Hold **Shift** for every stat, where each number
 comes from and what couldn't be counted.
+
+The game writes its own list of changes under the item you wear. Rating Master takes that list off, so you don't read the
+same thing twice. The rest of that tooltip stays.
 
 ### Commands
 

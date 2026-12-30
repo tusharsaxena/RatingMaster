@@ -158,6 +158,20 @@ An item tooltip is filled → `ItemTip` → `Answer.For(link)` → `TipView.Buil
 - An item still loading is asked for again every 0.3 s, ten times at most, and out of combat its block is then added.
 - Three seconds after the start the table of the client's strings is built, so the first hover does not pay for it.
 
+## The game's own changes
+
+The game writes a worn item's tooltip → `TipCompare` (a post-hook) → its changes are read back and emptied → the game
+sizes the tooltip.
+
+- Off unless `compare.hideGame` and `summary.enabled` are both on, `NS.MayShow()` says yes, and the item compared is on
+  `GameTooltip` or `ItemRefTooltip`. The block stands in for these lines, so where it cannot go they stay.
+- The lines are the blank one, the header, a second item's name, the changes, and the hint about the key. Each change has
+  to be what the client answers when asked for it, or none is touched. Lines another addon added stay.
+- A tooltip cannot give a line back. An emptied one is expected to have no height; the game puts a small gap between lines.
+- What the client answered is kept for as long as the comparison is the same, so a tooltip that fills itself again asks
+  nothing new.
+- The key still cycles items while its hint is hidden.
+
 ## Test mode
 
 `NS.ToggleTestMode` is the one handler behind `/rtm test`, the launcher entry and the settings checkbox.

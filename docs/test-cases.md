@@ -266,6 +266,18 @@ Total.
 - lines: the key works with the block switched off, and an item still loading gets its text later
 - lines: a repeat hover makes no garbage of ours
 
+### test_tip_compare.lua (9)
+
+- hide_only_delta_lines: the game's changes go, and the worn item and other addons' lines stay
+- hide: the second worn ring loses its own lines, and one the game says nothing under is left alone
+- hide_swap_hint: the key hint and the name of the second item go with them
+- hide_off_untouched: the switch, the block's switch, General visibility and disable each leave them
+- hide: another addon's tooltip and a forbidden one keep theirs, a chat link's does not
+- hide: anything that is not as expected leaves every line
+- hide: a hidden value anywhere leaves every line and is never compared
+- hide: a tooltip filled again asks the client nothing new, until its numbers move
+- hide: the manager and its tables are only read
+
 ### test_talents.lua (2)
 
 - talents: every row has its two links, its ranks and one thing it does
@@ -314,7 +326,7 @@ Total.
 ### test_perf.lua (2)
 
 - perf: the perf window's title is the short brand
-- perf: itemTip and itemAnswer are reached by a hover while a capture is on, and by none while it is off
+- perf: itemTip and itemAnswer are reached by a hover, gameLines by a comparison, while a capture is on, and by none while it is off
 
 ### test_surface_parity.lua (10)
 
@@ -473,6 +485,7 @@ Total.
 | test_stat_lists.lua | 5 |
 | test_item_tip.lua | 26 |
 | test_tip_lines.lua | 16 |
+| test_tip_compare.lua | 9 |
 | test_talents.lua | 2 |
 | test_probe.lua | 21 |
 | test_launcher.lua | 5 |
@@ -493,4 +506,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **327** |
+| **Total** | **336** |

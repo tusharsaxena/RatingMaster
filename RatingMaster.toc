@@ -47,6 +47,8 @@ core\CompatStats.lua
 core\CompatPawn.lua
 # LOAD-BEARING: adds the tooltip, key and number-text reads to NS.Compat, resolved at FILE SCOPE.
 core\CompatTooltip.lua
+# LOAD-BEARING: adds the reads of the game's own item comparison to NS.Compat, resolved at FILE SCOPE.
+core\CompatCompare.lua
 # LOAD-BEARING: NS.MediaFont, which core\Constants.lua resolves FONT_MONO from at FILE SCOPE.
 core\MediaSetup.lua
 # LOAD-BEARING: NS.Constants (the brand, the logos), read at FILE SCOPE by the setup files below.
@@ -113,6 +115,8 @@ modules\TipLines.lua
 modules\TipBlock.lua
 # LOAD-BEARING: NS.ItemTip; adds its rows to NS.FEATURE_EVENTS, NS.STAND_UP and NS.STAND_DOWN at FILE SCOPE.
 modules\ItemTip.lua
+# LOAD-BEARING: NS.TipCompare; adds its row to NS.STAND_UP at FILE SCOPE.
+modules\TipCompare.lua
 # Conventional: the report's sections, read at RUN time by core\DebugLogSetup.lua's descriptor.
 modules\Diagnostics.lua
 # LOAD-BEARING: `/rtm probe`; adds its combat row to NS.FEATURE_EVENTS and NS.STAND_DOWN at FILE SCOPE.

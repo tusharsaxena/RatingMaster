@@ -20,6 +20,9 @@ read_globals = {
   -- the tooltip reads (core/CompatTooltip.lua) and the block (modules/TipBlock.lua, modules/ItemTip.lua)
   "C_Item", "IsShiftKeyDown", "IsControlKeyDown", "IsAltKeyDown", "BreakUpLargeNumbers",
   "GameTooltip", "ItemRefTooltip", "GameTooltipText", "CreateFont", "debugprofilestop",
+  -- the game's own comparison (core/CompatCompare.lua)
+  "TooltipComparisonManager", "C_TooltipComparison", "hooksecurefunc",
+  "ITEM_DELTA_DESCRIPTION", "ITEM_DELTA_MULTIPLE_COMPARISON_DESCRIPTION",
 }
 
 -- The harness global is declared here, not in read_globals, so addon source cannot reach it (lint).

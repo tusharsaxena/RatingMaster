@@ -14,6 +14,7 @@
 | `upgrade.source` | `"auto"` | nothing yet: `auto`, `pawn`, `weights` or `off` |
 | `upgrade.weights` | `{}` | nothing yet: `{ [build] = { [weight] = n } }`, the build being `MAGE:63` (specialization), `MAGE:2` (talent tree) or `MAGE`; written whole, never in place |
 | `lines.enabled`, `lines.most` | `true`, `2` | nothing yet: whether an item's own lines get text, and how many results at most without full detail |
+| `compare.hideGame` | `true` | nothing yet: whether the game's own changes are taken off the worn items' tooltips; no effect while `summary.enabled` is off |
 | `summary.enabled` | `true` | nothing yet: whether the block is drawn |
 | `summary.layout`, `summary.show` | `"table"`, `"both"` | nothing yet: `table`, `bars` or `gain`; `both`, `change` or `total` |
 | `summary.detail` | `"shift"` | nothing yet: `shift`, `ctrl`, `alt` or `always`; for the item's lines too |

@@ -15,6 +15,7 @@ reader (RM-READ) can say what an item's stats are, the converter (RM-CONV) what 
 comparer (RM-COMP) what a swap would change, and the score (RM-SCORE) how big an upgrade that is. `NS.Answer` runs all
 four for a link and keeps the result. The block (RM-BLOCK) draws it under an item's text, and
 `modules/TipLines.lua` (RM-LINES) writes what each stat is worth after it, on the item's own lines.
+`modules/TipCompare.lua` (RM-HIDE) takes the game's own changes off the worn items' tooltips.
 
 It is an Ace3 addon (AceAddon, AceDB, AceConsole, AceEvent, AceTimer) on LibKa0s v1.149.0, vendored
 into `libs/LibKa0s/`, each major reached through a `core/*Setup.lua` descriptor with a degradation stub
@@ -26,7 +27,7 @@ The infrastructure files started as Ka0s Better Who's, cut down to an addon with
 ## Module Map
 
 `core/` holds the setup files, the addon object, the store and Compat; `modules/` the item reader, your
-character's values, the converter, the comparer, the upgrade figure, the kept answers, the text on item lines, the tooltip block, the diagnostics sections and the in-game probe; `settings/` the schema, the slash dispatcher and the pages;
+character's values, the converter, the comparer, the upgrade figure, the kept answers, the text on item lines, the tooltip block, the hiding of the game's own changes, the diagnostics sections and the in-game probe; `settings/` the schema, the slash dispatcher and the pages;
 `defaults/` the one defaults tree, the stat catalog, the default stat lists and WoW Forever's sourced formulas and talents, and what each class can use; `locales/` the enUS strings. Load order and every file's job: [module-map.md](module-map.md).
 
 ## Settings Schema
@@ -74,7 +75,15 @@ Two things run outside that callback, both out of combat alone and both on the g
   asked to fill it again (`RefreshData`, under `pcall`). Blizzard's fill then runs from our code and what it writes is
   tainted until the next hover fills it afresh. A bag or character sheet item is never asked: the client refills it itself.
 
-Nothing secure, and nothing hooks a Blizzard function. One script hook sits on Pawn's own window, on its
+The game's own changes under a worn item are written after that item's callback, so they are reached by a post-hook
+(`hooksecurefunc`) on `TooltipComparisonManager.SetItemTooltip`, put on once. No Blizzard function is replaced or called,
+the manager's tables are only read, and nothing of the game's is written but `SetText("")` on those lines. It runs before
+the game sizes the tooltip (`AnchorShoppingTooltips`), so this addon calls no `Show` there and reads no size. The client is
+asked for the same changes (`GetItemComparisonDelta`, not protected), and unless every line reads as it answered, with
+nothing hidden, no line is touched. The hook never works out an answer: that could fill Pawn's tooltip in the middle of the
+game's own comparison. What it assumes is in `core/CompatCompare.lua` alone.
+
+This addon makes nothing secure, and that is the one Blizzard function it hooks. One script hook sits on Pawn's own window, on its
 `OnHide`, to forget kept figures. `/rtm probe shift` adds one item callback through
 `TooltipDataProcessor`, which stays for the session, writes nothing to a tooltip and does nothing unless armed. The settings panel and Reset all settings refuse in
 combat through the library (options-ui-§2).
@@ -108,7 +117,7 @@ alone, outside combat. The whole list, with every WoW Forever talent that is lef
 | `forever-quirks.md` | Present | Clients includes Forever; holds the vendored Forever catalog |
 | `slash-dispatch.md` | Present | Eight verbs or more in `NS.COMMANDS` (16 on 2026-12-30) |
 | `profiles.md` | Present | The Profiles page ships in the options UI |
-| `compat-layer.md` | Present | `core/Compat.lua` holds more than three function members (34 with `core/CompatStats.lua`, `core/CompatPawn.lua` and `core/CompatTooltip.lua` on 2026-12-30) |
+| `compat-layer.md` | Present | `core/Compat.lua` holds more than three function members (39 with `core/CompatStats.lua`, `core/CompatPawn.lua`, `core/CompatTooltip.lua` and `core/CompatCompare.lua` on 2026-12-30) |
 | `perf-analysis/README.md` | Present | The performance harness is wired (`core/PerfSetup.lua`) |
 | `forever-probes.md` | Present | The stat functions, items and tooltips are unmeasured on WoW Forever |
 | `known-limitations.md` | Present | Known Limitations, with its table of left-out talents, is about 60 lines |

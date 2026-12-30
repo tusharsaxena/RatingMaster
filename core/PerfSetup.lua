@@ -31,6 +31,7 @@ NS.Perf = lib:New({
     buckets   = {
         { key = "itemTip" },                          -- modules/ItemTip.lua, one fill of an item tooltip (its Guard)
         { key = "itemAnswer", within = "itemTip" },   -- NS.Answer.For inside it: reading, converting, comparing
+        { key = "gameLines" },                        -- modules/TipCompare.lua, the game's changes under one worn item
     },
     -- The stand-down latch: a capture holds `perf`, which is the same teardown as `disabled`.
     lifecycle = NS.Lifecycle,

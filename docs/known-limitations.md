@@ -28,6 +28,14 @@ What the addon does not do, or does not know, today. What it leaves alone on pur
 - An item that finishes loading in a fight gets its block the next time the tooltip is filled.
 - In a fight, the key for full detail does nothing to a tooltip opened from a chat link until it is opened again.
 
+## The game's own changes
+
+- Taking them off has not been seen in the game: how the lines are written was read in Blizzard's source. If the game
+  does it another way they stay as they are, and `/rtm diagnostics` then says `found` more often than `hidden`.
+- A little room may be left where the lines were, since a tooltip cannot give a line back.
+- They go for every item compared, also one the block has nothing to say about or that is still loading.
+- They stay while the block is switched off, and beside other addons' tooltips.
+
 ## Reading an item
 
 - A stat that `GetItemStats` leaves out, on a line whose words are in none of the client's strings, is listed as

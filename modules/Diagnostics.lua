@@ -54,11 +54,13 @@ local function figure(out)
     out:add(TAG, "pawn: loaded=%s ready=%s", NS.Compat.PawnLoaded(), NS.Compat.PawnReady())
 end
 
--- The tooltip: whether its hook is on, how many blocks and lines it wrote since the login, and what it draws.
+-- The tooltip: whether its hook is on, how many blocks and lines it wrote since the login, and what it draws. The
+-- game's own changes found but not hidden were not the ones the client answers.
 local function tooltip(out)
     local hooked, drawn, written = NS.ItemTip.Counters()
     local cfg = NS.db.profile.summary
     out:add(TAG, "item tooltip: hooked=%s drawn=%s lines=%s", hooked, drawn, written)
+    out:add(TAG, "game lines: hide=%s hooked=%s found=%s hidden=%s", NS.db.profile.compare.hideGame, NS.TipCompare.Counters())
     out:add(TAG, "block: enabled=%s layout=%s show=%s detail=%s", cfg.enabled, cfg.layout, cfg.show, cfg.detail)
 end
 

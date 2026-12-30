@@ -1,7 +1,7 @@
 # Compat layer — Ka0s Rating Master
 
 Every client call this addon makes outside LibKa0s's majors goes through `NS.Compat`
-(`core/Compat.lua`, `core/CompatStats.lua`, `core/CompatPawn.lua` and `core/CompatTooltip.lua`, compat).
+(`core/Compat.lua`, `core/CompatStats.lua`, `core/CompatPawn.lua`, `core/CompatTooltip.lua` and `core/CompatCompare.lua`, compat).
 
 ## The rules
 
@@ -87,8 +87,21 @@ reaches it must guard against meeting itself.
 | `GroupDigits(n)` | a whole number in the client's grouping |
 | `TooltipTextSize()` | the size of the tooltip's text; 12 when it cannot be told |
 
+## The game's own comparison (`core/CompatCompare.lua`)
+
+| Member | Answers |
+|---|---|
+| `HookComparison(fn)` | whether `fn(manager, primary)` now runs after the game writes a worn item's tooltip |
+| `ComparedOn(manager, primary)` | the tooltip of the item compared and the worn item's beside it; nil when either is hidden |
+| `ComparisonLines(manager, primary, afresh)` | the changes the game wrote there; nil when any is hidden. Kept for the same comparison |
+| `IsComparisonHeader(text)` | whether it is one of the game's two "If you replace ..." lines |
+| `IsSwapHint(text)` | whether it is one of the game's four lines about the key that cycles items |
+
 ## What is assumed
 
 Everything assumed about `GetItemStats` is in `ItemStats` and `SettleStat`: that its keys are `ITEM_MOD_*` and
 `RESISTANCE*_NAME`, that two keys can name one amount, and that it may or may not include the enchant. The printed
 lines settle the last two item by item. An answer from P-ITEM1 or P-ITEM2 changes one of these functions.
+
+How the game writes its own comparison is at the top of `core/CompatCompare.lua`, read in Blizzard's source and not yet
+checked in the game. If it is wrong, those lines stay.

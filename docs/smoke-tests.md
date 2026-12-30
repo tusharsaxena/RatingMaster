@@ -18,6 +18,7 @@ record each on its own `Result:` line.
 | PANEL-1..3 | [Settings panel](#settings-panel) | The seven pages, Master controls, Reset all settings |
 | TIP-1..8 | [The tooltip block](#the-tooltip-block) | The table, the badge, Shift, two places, other addons, loading, combat |
 | LINE-1..4 | [Text on item lines](#text-on-item-lines) | What a stat gives, Shift, the worn items, another language |
+| GAME-1..4 | [The game's own changes](#the-games-own-changes) | Gone under the worn item, two places, the key hint, a fight |
 | STATE-1..2 | [State](#state) | Off and on again, test mode and combat |
 | LAUNCH-1 | [Launcher](#launcher) | The minimap button and its menu |
 | SKIN-1 | [Skin](#skin) | The skin on the settings and the debug console |
@@ -142,6 +143,28 @@ confirm → it reads Always again.
 - Result (WoW Forever):
 
 **LINE-4. Another language.** Client: both. On a client that is not English, hover the item from LINE-1 → its stats get the text too. The words in the brackets are English.
+
+- Result (Retail):
+- Result (WoW Forever):
+
+## The game's own changes
+
+**GAME-1. Gone, and nothing else.** Client: both. Hover a bag item with a worn one beside it (hold Shift if it does not show) → the worn item's tooltip has all its own text and no **If you replace this item, the following stat changes will occur:** nor anything under it. It ends right after its last line, with no tall empty space, and does not flicker while you hold still. `/rtm diagnostics` → on the `game lines` line, `found` and `hidden` are the same number and not 0.
+
+- Result (Retail):
+- Result (WoW Forever):
+
+**GAME-2. Two places.** Client: both. Hover a ring with two worn, and a two-hander with two weapons in hand → no such lines under either worn item.
+
+- Result (Retail):
+- Result (WoW Forever):
+
+**GAME-3. The key hint.** Client: Retail, or WoW Forever if it offers it. Hover a one-hander with two or more others for the other hand in your bags → no line about the key that cycles through them, and the key still cycles.
+
+- Result (Retail):
+- Result (WoW Forever):
+
+**GAME-4. A fight.** Client: both. Do GAME-1 while fighting, in the open and in a dungeon → the lines are gone or all there, and never a Lua error or a "blocked action" message. The bag, character sheet and item links still work after.
 
 - Result (Retail):
 - Result (WoW Forever):
