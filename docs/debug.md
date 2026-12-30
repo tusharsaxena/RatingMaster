@@ -26,9 +26,9 @@ their kind (`NS.DebugChanged`). With logging off nothing is built for them. A hi
 
 | Element | Why | Ruled |
 |---|---|---|
-| Each hover that drew its block | it would be a line for every item you point at; the diagnostics report counts them | 2026-12-30 (builder's call, for the owner to confirm) |
-| Each step of learning the client's words | a few rows a frame for some seconds after the login, all alike | 2026-12-30 (builder's call, for the owner to confirm) |
-| The live preview's redraws | the result is on the screen, and a change of a setting has its `[Set]` line | 2026-12-30 (builder's call, for the owner to confirm) |
+| Each hover that drew its block | it would be a line for every item you point at; the diagnostics report counts them | 2026-12-30 (owner's ruling) |
+| Each step of learning the client's words | a few rows a frame for some seconds after the login, all alike | 2026-12-30 (owner's ruling) |
+| The live preview's redraws | the result is on the screen, and a change of a setting has its `[Set]` line | 2026-12-30 (owner's ruling) |
 
 ## The diagnostics report
 
