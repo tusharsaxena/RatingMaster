@@ -14,7 +14,8 @@ local _, NS = ...
 --
 -- WHICH LINE. The reader (modules/Reader.lua) kept what each line gives, by the text the client sent. A line of the
 -- tooltip is looked up by its own text, so one the reader did not understand, or that another addon wrote, is left
--- alone. A line that was written no longer reads as it did, so it is never written twice.
+-- alone. One that another addon only gave colors (EllesmereUI's Simplified Stats) is looked up without them, and keeps
+-- them. One it put in other words is left alone. A line that was written no longer reads as it did, so it is never written twice.
 --
 -- HOW MUCH. A line's share of what the item gives (`answer.result`), so the lines and the block agree. A set
 -- bonus is no part of the item: its worth is worked out alone, on top of what you wear.
@@ -153,6 +154,27 @@ end
 function TipLines.Left(tip, n) return stringOf(LEFT, TB.LeftLine, tip, n) end
 function TipLines.Right(tip, n) return stringOf(RIGHT, TB.RightLine, tip, n) end
 
+-- [texts] = { [a line's text with another addon's colors] = the same with what it gives, or false }. A bag item's
+-- tooltip is filled about five times a second, so what was worked out once is kept.
+local recolored = setmetatable({}, { __mode = "k" })
+
+local function withColors(texts, text)
+    if not text:find("|c", 1, true) then return nil end
+    local have = recolored[texts]
+    if not have then
+        have = {}
+        recolored[texts] = have
+    end
+    if have[text] == nil then
+        local plain = NS.LineText.Plain(text)
+        local with = texts[plain]
+        -- What it gives stands after the line; in a sentence it stands before the stop, and the colors are let go.
+        if with and with:sub(1, #plain) == plain then with = text .. with:sub(#plain + 1) end
+        have[text] = with or false
+    end
+    return have[text] or nil
+end
+
 --- Only what is already on the tooltip is read and written: the client sizes it after every fill, by itself.
 --- @return number written
 function TipLines.Write(tip, texts)
@@ -160,7 +182,7 @@ function TipLines.Write(tip, texts)
     for n = 2, TB.NumLines(tip) or 0 do                    -- the first line is the item's name
         local fs = TipLines.Left(tip, n)
         local text = fs and Compat.LineOf(fs)
-        local with = text and texts[text]
+        local with = text and (texts[text] or withColors(texts, text))
         if with then
             fs:SetText(with)
             written = written + 1

@@ -127,7 +127,11 @@ function Tip.install(m)
     end
     for _, name in ipairs({ "GameTooltip", "ItemRefTooltip" }) do own[name] = make(name) end
     function h.tooltip(name) return own[name] or make(name) end
+    -- `h.recolor(text)`: another addon whose item callback runs before ours and writes the lines anew.
     function h.repost(tip, link, data)
+        if h.recolor then
+            for _, line in ipairs(tip.lines) do line.left = h.recolor(line.left) or line.left end
+        end
         for _, fn in ipairs(posts) do fn(tip, data or { type = 0, id = 1, hyperlink = link }) end
     end
     function h.show(tip, link, data)

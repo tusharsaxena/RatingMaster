@@ -18,8 +18,8 @@ What the addon does not do, or does not know, today. What it leaves alone on pur
   makes of the attribute.
 - With the block switched off, a `~` has no footnote.
 - A worn item beside the main tooltip that is still loading stays as it is until the next hover.
-- A line's text is found by comparing it whole. An addon that rewrites an item's lines before this one does keeps them as
-  it wrote them.
+- A line's text is found by comparing it whole, colors aside. An addon that puts an item's lines in other words before this
+  one runs, as EllesmereUI's Simplified Stats does with Shorten on, keeps them as it wrote them.
 
 ## The block
 
