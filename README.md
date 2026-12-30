@@ -5,7 +5,7 @@
 <br>
 [![License](https://img.shields.io/badge/License-MIT-orange)](LICENSE)
 [![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)](https://github.com/tusharsaxena/WowAddonStandards)
-[![Tests](https://img.shields.io/badge/Tests-381%2F381_passing-green)](docs/testing.md)
+[![Tests](https://img.shields.io/badge/Tests-384%2F384_passing-green)](docs/testing.md)
 
 An item says +13 Intellect. Rating Master tells you what that means for the character
 you're playing, right in the item's tooltip, and what you'd gain or lose by wearing it.
@@ -62,9 +62,8 @@ Left-click opens the settings. Right-click gives you a short menu to turn the ad
 
 ## How Rating Master works
 
-The numbers come from the game itself wherever it can answer, because that stays right after a patch.
-Where it can't, a published formula fills in and the number gets a `~` so you know it's an estimate. If
-neither has an answer, the line is left out.
+The numbers come from the game itself, or from its own data, because that stays right after a patch.
+Where neither has an answer, the line is left out.
 
 ## FAQ
 

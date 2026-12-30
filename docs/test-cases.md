@@ -33,12 +33,13 @@ Total.
 - pages: each feature page draws its tabs, every row in one of them
 - pages: General draws Master controls, Window and Skin, and no Keybindings tab
 
-### test_settings.lua (16)
+### test_settings.lua (18)
 
 - settings_every_row_applies: each row of the five pages changes the next tooltip
 - settings_every_row_offered: every default of the feature pages has its row
 - settings_choices_drawn: each choice of a dropdown is one the tooltip knows
 - settings_game_lines_offer: no switch where the client's changes cannot be reached
+- settings_estimates_offer: Mark estimates with ~ is there only while a number can be one
 - settings_pages_say: the pages draw with the block off, and a row that does nothing then is disabled
 - settings_maps_listed: the list and the weights read as words in chat
 - stats_edit_forks_list: an edit writes your own list whole, for that build alone
@@ -47,6 +48,7 @@ Total.
 - stats_other_build: a list for another build of your class leaves yours alone
 - stats_defaults_ask: the Defaults of Stats and Upgrade figure ask first, and not in a fight
 - stats_list_drawn: every stat has a row once the build is done, a drop moves one, and a render keeps the rows
+- builds_gone_leave_page: a reset or a clear of the class-only build goes back to your own
 - weights_written_whole: a weight goes into a new table and moves the figure
 - weights_import: a Pawn string fills the build shown, and the chat says what was left out
 - weights_offered: what your class can use, and anything already weighed
@@ -306,7 +308,7 @@ Total.
 - hide: a tooltip filled again asks the client nothing new, until its numbers move
 - hide: the manager and its tables are only read
 
-### test_preview.lua (18)
+### test_preview.lua (19)
 
 - preview: test mode opens the settings with the preview beside them
 - preview_closes_with_settings: closing the settings ends test mode, hiding the interface does not
@@ -322,6 +324,7 @@ Total.
 - preview: several settings changed at once draw it once
 - preview: the view buttons are Normal and your key, and go when full detail is all there is
 - preview: a new specialization or level redraws it
+- preview_follows_values: your new numbers redraw it a frame after the game says them, once
 - preview_samples_show_every_state: up, down, the same, two rings, an empty slot, worn, for every class
 - preview: the badge's figure is the scorer's, and an example says it is one
 - preview_samples_never_reach_client: no client function is given a sample, and Pawn is not asked
@@ -520,7 +523,7 @@ Total.
 | test_loadorder.lua | 6 |
 | test_schema.lua | 7 |
 | test_pages.lua | 3 |
-| test_settings.lua | 16 |
+| test_settings.lua | 18 |
 | test_testmode.lua | 5 |
 | test_locale.lua | 5 |
 | test_database.lua | 4 |
@@ -538,7 +541,7 @@ Total.
 | test_item_tip.lua | 30 |
 | test_tip_lines.lua | 18 |
 | test_tip_compare.lua | 9 |
-| test_preview.lua | 18 |
+| test_preview.lua | 19 |
 | test_talents.lua | 2 |
 | test_probe.lua | 21 |
 | test_launcher.lua | 5 |
@@ -559,4 +562,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **381** |
+| **Total** | **384** |

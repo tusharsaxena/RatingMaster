@@ -7,6 +7,7 @@ local _, NS = ...
 --     opts    { without = stats,    the stats you would take off first: leave out for "on top of what I wear"
 --               item = Item }       the item itself, whose own weapon kind then counts for weapon skill
 --     result  { [catalogKey] = { value, estimate, from = { { key, amount, value, spell }, ... } } }
+--   Converter.HasEstimates()   whether any result can be an estimate, for the setting that marks them
 --
 -- `from` names what each part came from: the item's stat (`key`), the points printed on it (`amount`), the part
 -- of the value it gave, and the talent's spell where one turned it into something else. A result nothing
@@ -30,6 +31,15 @@ local NONE = {}
 local MANA = { mana = true, manaRegen = true, manaRegenResting = true }
 
 local function noMana(ctx) return ctx.formulas ~= nil and ctx.formulas.NO_MANA[ctx.class] == true end
+
+--- Whether any number can come from a published formula, which alone is an estimate.
+function Converter.HasEstimates()
+    if not NS.Context.Get().formulas then return false end           -- the talent rows are WoW Forever's
+    for _, row in ipairs(NS.Talents_Forever.ROWS) do
+        if row.estimate then return true end
+    end
+    return false
+end
 
 -- One part of one result.
 local function add(run, key, value, from, amount, talent)

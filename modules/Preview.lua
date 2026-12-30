@@ -13,8 +13,9 @@ local addonName, NS = ...
 -- TipBlock.Draw. The tooltip is one of our own, made of the client's template and filled line by line: no item of
 -- the game's is ever set on it. General visibility does not count here, since the preview is asked for.
 --
--- WHAT IT FOLLOWS. Every settings write and profile change (NS.MSG.SETTINGS_CHANGED), a skin switch, and your
--- specialization, talents and level. Writes that come together (a page's Defaults) draw it once, a frame later.
+-- WHAT IT FOLLOWS. Every settings write and profile change (NS.MSG.SETTINGS_CHANGED), a skin switch, your
+-- specialization, talents and level, and your numbers, which the game says after those. What comes together (a page's
+-- Defaults, a change of gear) draws it once, a frame later.
 --
 -- A COMPANION WINDOW (standalone-windows): a close mark alone, no place of its own to remember. It can be dragged aside by its
 -- title bar while it is up; the next time it is docked again.
@@ -258,21 +259,28 @@ local function later()
     draw()
 end
 
-local function changed()
+local function soon()
     if not (frame and NS.IsTestMode()) or waiting then return end
-    if not NS.SchemaRuntime.InBulk() then return draw() end
     waiting = true
     NS.addon:ScheduleTimer(later, 0)
+end
+
+local function changed()
+    if NS.SchemaRuntime.InBulk() then soon() else draw() end
 end
 
 function Preview.Frame() return frame end
 
 function NS.addon:OnPreviewCharacter() draw() end
+function NS.addon:OnPreviewValues(_, unit) if NS.Context.MayBeYou(unit) then soon() end end
 
 -- After modules/Context.lua's own rows for them, so your character is read again first.
 for _, event in ipairs({ "PLAYER_LEVEL_CHANGED", "PLAYER_TALENT_UPDATE", "PLAYER_SPECIALIZATION_CHANGED", "TRAIT_CONFIG_UPDATED",
                          "ACTIVE_COMBAT_CONFIG_CHANGED" }) do
     NS.FEATURE_EVENTS[#NS.FEATURE_EVENTS + 1] = { event, "OnPreviewCharacter" }
+end
+for _, event in ipairs({ "UNIT_STATS", "COMBAT_RATING_UPDATE", "MASTERY_UPDATE" }) do
+    NS.FEATURE_EVENTS[#NS.FEATURE_EVENTS + 1] = { event, "OnPreviewValues" }
 end
 
 local target = NS.NewBusTarget()

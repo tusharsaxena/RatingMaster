@@ -6,6 +6,7 @@ local _, NS = ...
 --                               when the numbers have caught up with that change. A buff does not change it. A
 --                               result kept under one signature holds until it changes
 --   Context.Invalidate()        read everything again on the next ask
+--   Context.MayBeYou(unit)      whether a unit event can be about you
 --
 -- ctx = {
 --   class, race, level                    "MAGE", "Gnome", 60
@@ -254,8 +255,10 @@ function NS.addon:OnCharacterChanged()
 end
 
 -- UNIT_STATS comes for anyone near you. A unit the game hides may be you.
+function Context.MayBeYou(unit) return Compat.IsSecret(unit) or unit == nil or unit == "player" end
+
 function NS.addon:OnCharacterValues(_, unit)
-    if not Compat.IsSecret(unit) and unit ~= nil and unit ~= "player" then return end
+    if not Context.MayBeYou(unit) then return end
     stale = true
     if settling and not Compat.InCombatLockdown() then settling, changed = false, true end
 end

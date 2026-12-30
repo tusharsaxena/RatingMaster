@@ -20,12 +20,13 @@
     position, because the addon's text is in the game's tooltips. Test mode opens the live preview.
   - *Window*: the fade of every window, and the size of the library's own (options-ui-§24).
   - *Skin*: the Appearance tab (source, skin, scope, font, texture, outline).
-- **Item lines** (*General*): Show text on item lines, Maximum results on a line, and a sentence saying where the key,
-  the decimals and the ~ are set.
+- **Item lines** (*General*): Show text on item lines, Maximum results on a line, and a sentence saying where the key
+  and the decimals are set.
 - **Summary** (*General*)
   - Show the summary, on its own at the top.
   - Look: Layout, Show, Full detail, Decimals.
-  - What it shows: Heading, Upgrade figure, Hide stats that do not change, Mark estimates with ~, Say what is not counted.
+  - What it shows: Heading, Upgrade figure, Hide stats that do not change, Say what is not counted. Mark estimates with ~
+    is there only while a number can be an estimate (`NS.Converter.HasEstimates()`), and none can today.
 - **Stats** (*General*): Stats for, Back to the automatic list…, and the list, a row per stat this client has: a handle,
   the name, where it comes from, and Always, With Shift or Never. The middle one says the key set as Full detail.
 - **Comparison** (*General*): Show on items you wear, Hide the game's own comparison lines. The second is there once the
@@ -51,5 +52,5 @@ There is no Keybindings tab: the addon binds no key.
   `NS.SetByPath`. The first edit of a list stores all of it; going back takes it out, so the build follows the automatic
   list of whatever version it runs.
 - Going back, clearing the weights, and Defaults on Stats and Upgrade figure ask first, and refuse in a fight both when
-  pressed and when answered.
+  pressed and when answered. Then the page is drawn again, since a list kept under your class alone is no longer a choice.
 - The Stats rows are kept for the session. The first 16 are drawn at once and the rest a few a frame.

@@ -12,12 +12,15 @@ local drawn = {}           -- page key -> { ctx, build }: the page, and whose bu
 
 -- Defaults on a page that holds something you made asks first.
 local function asking(name, key, text)
-    local ask = NS.Builds.Question(name, key, text, function() H.RestoreDefaults(key, drawn[key].ctx) end)
+    local ask = NS.Builds.Question(name, key, text, function()
+        H.RestoreDefaults(key, drawn[key].ctx)
+        H.RefreshPanel(drawn[key].ctx, true)         -- a build may be gone from the page's choices
+    end)
     return function() ask() end
 end
 
 local function linesNote(ctx)
-    H.TextRow(ctx, L["The key for full detail, the decimals and the ~ are set once, under Summary > General."])
+    H.TextRow(ctx, L["The key for full detail and the decimals are set once, under Summary > General."])
 end
 
 --- The feature pages in the order the panel lists them: the page key (its rows' `page`), its name, the Defaults

@@ -242,7 +242,8 @@ badge sit in line, no text is cut off or outside the tooltip's edge, and the win
 
 **PREV-3. It follows the settings.** Client: both. With the preview up, change the layout, the decimals, the heading, the
 results on a line, move a stat to Never, and drag a weight → the preview changes each time, at once. Press Defaults on a
-page, and switch profile → it follows. Change the skin → its frame and colors change.
+page, and switch profile → it follows. Change specialization or talents → its numbers settle
+on the new ones by themselves within a second. Change the skin → its frame and colors change.
 
 - Result (Retail):
 - Result (WoW Forever):

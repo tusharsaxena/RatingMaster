@@ -19,7 +19,8 @@
 | `MODIFIER_STATE_CHANGED` | the probe's own target | Only while `/rtm probe shift` is armed |
 
 All but the probe's are registered from `NS.FEATURE_EVENTS` by the stand-up and dropped by the stand-down, which also
-disarms the probe. The character's events only set a mark: nothing is read until an item needs it.
+disarms the probe. The character's events only set a mark: nothing is read until an item needs it, or the live preview while
+it is up.
 
 ## The stand-down
 
@@ -187,6 +188,8 @@ Combat, the stand-down, closing the settings or a second toggle ends it, and eac
   settings are closed, not when the interface is hidden.
 - It stands at the right of the settings, or at the left where the right has no room. Where neither has, it covers part of the
   list of categories.
+- It is drawn again after a settings write, a skin switch, and your specialization, talents and level. The game says your new
+  numbers after those (`UNIT_STATS`, `COMBAT_RATING_UPDATE`, `MASTERY_UPDATE`), so they draw it once more, a frame later.
 - The skin picker's eye turns test mode on. Opening the picker does not.
 
 `SampleItems.Answer(key, profile)` → `Answer.Make` (the comparer, the converter and the scorer) → `ItemTip.Build` →

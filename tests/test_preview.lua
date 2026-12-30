@@ -236,6 +236,30 @@ test("preview: a new specialization or level redraws it", function()
     assertTrue(text(g) ~= before, text(g))
 end)
 
+test("preview_follows_values: your new numbers redraw it a frame after the game says them, once", function()
+    for _, event in ipairs({ "UNIT_STATS", "COMBAT_RATING_UPDATE", "MASTERY_UPDATE" }) do
+        local g = start(open())
+        local before = text(g)
+        g.m.__fireEvent("PLAYER_LEVEL_CHANGED")                  -- comes before the new numbers do
+        assertEqual(text(g), before)
+        g.m.UnitHPPerStamina = function() return 25 end
+        local real, drawn = g.ns.SampleItems.Answer, 0
+        g.ns.SampleItems.Answer = function(...) drawn = drawn + 1 return real(...) end
+        g.m.__fireEvent("UNIT_STATS", "party1")
+        g.m.__fireTimers()
+        assertEqual(drawn, 0, "somebody else's")
+        g.m.__fireEvent(event, "player")
+        g.m.__fireEvent(event, "player")
+        -- red under: a preview that is drawn on the talent and level events alone
+        assertTrue(text(g) ~= before, event .. " left the old numbers:\n" .. before)
+        assertEqual(drawn, 1, event)
+        g.ns.ToggleTestMode()
+        g.m.__fireEvent(event, "player")
+        g.m.__fireTimers()
+        assertEqual(drawn, 1, "nothing is drawn with test mode off")
+    end
+end)
+
 -- ── The samples ───────────────────────────────────────────────────────────────────────────────
 
 -- key -> what the tooltip has to say, and in full detail.

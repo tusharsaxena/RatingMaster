@@ -21,6 +21,7 @@ local LOW, HIGH, STEP = -5, 20, 0.05
 
 local picker = Builds.Picker()
 local shown                -- the build on the page
+local drawnOn              -- the page it was last drawn on
 
 local function stored()
     local weights = NS.GetSetting(PATH)
@@ -80,7 +81,7 @@ local askClear = Builds.Question("RATINGMASTER_WEIGHTS_CLEAR", "upgrade",
     L["Set every weight for %s back to 0? The numbers you chose are lost."],
     function(key)
         write({ key = key }, nil)
-        H.RefreshScalars()
+        H.RefreshPanel(drawnOn, true)        -- the class alone is no choice any more, so the page may be another build's
     end)
 
 -- ── What is offered ───────────────────────────────────────────────────────────────────────────
@@ -171,6 +172,7 @@ local function importBox(ctx, into)
 end
 
 function WeightsPage.Render(ctx)
+    drawnOn = ctx
     shown = picker:Get(stored())
     local sections = WeightsPage.Sections(shown)
     local more = hint(shown, sections)

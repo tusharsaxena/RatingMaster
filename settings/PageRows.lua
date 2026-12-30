@@ -45,6 +45,12 @@ local function shows(name, label, desc, off)
              default = P.summary[name], label = label, desc = desc, disabledIf = off or blockOff }
 end
 
+-- While no number can be an estimate the row would be a dead switch.
+local estimates = shows("estimates", L["Mark estimates with ~"],
+    L["Put a ~ before a number that comes from a published formula and not from the game. The text on item lines follows it too. Default: on. Needs Show the summary, or Show text on item lines (Item lines > General)."],
+    bothOff)
+estimates.offered = function() return NS.Converter.HasEstimates() end
+
 NS.RegisterSchemaRows({
     { path = "summary.enabled", page = "summary", group = GENERAL, type = "bool", default = P.summary.enabled, solo = true,
       label = L["Show the summary"],
@@ -69,9 +75,7 @@ NS.RegisterSchemaRows({
         function() return blockOff() or get("upgrade.source") == "off" end),
     shows("hideUnchanged", L["Hide stats that do not change"],
         L["Leave out a stat that stays as it is. Default: off. Needs Show the summary."]),
-    shows("estimates", L["Mark estimates with ~"],
-        L["Put a ~ before a number that comes from a published formula and not from the game. The text on item lines follows it too. Default: on. Needs Show the summary, or Show text on item lines (Item lines > General)."],
-        bothOff),
+    estimates,
     shows("uncounted", L["Say what is not counted"],
         L["List what the item does that no number here includes, such as a use effect. In full detail only. Default: on. Needs Show the summary."]),
 })

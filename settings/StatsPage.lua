@@ -29,6 +29,7 @@ local WITH = { shift = L["With Shift"], ctrl = L["With Ctrl"], alt = L["With Alt
 local picker = Builds.Picker()
 local page          -- { host, list, rows }: the session's one list
 local shown         -- the build on the page
+local drawnOn       -- the page it was last drawn on
 local entries = {}  -- its list, read again before each paint
 
 local function stored()
@@ -71,7 +72,10 @@ end
 
 local askReset = Builds.Question("RATINGMASTER_STATS_RESET", "stats",
     L["Go back to the automatic list for %s? Your own order and choices for it are lost."],
-    function(key) write({ key = key }, nil) end)
+    function(key)
+        write({ key = key }, nil)
+        H.RefreshPanel(drawnOn, true)        -- the class alone is no choice any more, so the page may be another build's
+    end)
 function StatsPage.AskReset(build) askReset(build.name, build.key) end
 
 -- ── Where a stat comes from ───────────────────────────────────────────────────────────────────
@@ -187,6 +191,7 @@ function StatsPage.Cancel() if page and page.list then page.list:Cancel() end en
 
 --- @param ctx table
 function StatsPage.Render(ctx)
+    drawnOn = ctx
     shown = picker:Get(stored())
     H.TextRow(ctx, L["Drag a stat by its handle to move it, and choose when it shows. Always is every tooltip, Never is none. The one between them is full detail, set under Summary > General."],
         { gapBelow = true })

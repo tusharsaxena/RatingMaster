@@ -83,6 +83,12 @@ local function show(g, key)
     return ctx
 end
 
+-- No talent in use today is an estimate, so one is made one.
+local function withEstimate(g)
+    g.ns.Talents_Forever.ROWS[1].estimate = true
+    return g
+end
+
 local function pages(g)
     g.ns.CreateOptionsPanel()
     return g
@@ -110,7 +116,7 @@ local CASES = {
 }
 
 test("settings_every_row_applies: each row of the five pages changes the next tooltip", function()
-    local first = open()
+    local first = withEstimate(open())
     first.ns.Context.Get()
     for _, key in ipairs(PAGES) do
         for _, row in ipairs(first.ns.SchemaForPage(key)) do
@@ -119,7 +125,7 @@ test("settings_every_row_applies: each row of the five pages changes the next to
                 assertTrue(case ~= nil, row.path .. " has no case")
                 local g = open()
                 if case.weights then g.ns.db.profile.upgrade.weights = { [g.ns.Context.Get().build] = { intellect = 1 } } end
-                if case.estimate then      -- no formula in use today is one, so a row is made one
+                if case.estimate then      -- see withEstimate
                     g.ns.Answer.For("new").comparison.columns[1].rows.mana.estimate = true
                 end
                 local before = hover(g, case)
@@ -134,7 +140,7 @@ test("settings_every_row_applies: each row of the five pages changes the next to
 end)
 
 test("settings_every_row_offered: every default of the feature pages has its row", function()
-    local g = open()
+    local g = withEstimate(open())
     local have = {}
     for _, key in ipairs(PAGES) do for _, row in ipairs(g.ns.SchemaForPage(key)) do have[row.path] = row end end
     for _, part in ipairs({ "summary", "stats", "lines", "compare", "upgrade" }) do
@@ -162,6 +168,17 @@ test("settings_game_lines_offer: no switch where the client's changes cannot be 
     assertTrue(offered())
     g.ns.TipCompare.Available = function() return false end
     assertFalse(offered())
+end)
+
+test("settings_estimates_offer: Mark estimates with ~ is there only while a number can be one", function()
+    local function offered(g)
+        for _, row in ipairs(g.ns.SchemaForPage("summary")) do if row.path == "summary.estimates" then return true end end
+        return false
+    end
+    -- red under: a switch that changes nothing
+    assertFalse(offered(open()))
+    assertTrue(offered(withEstimate(open())))
+    assertFalse(offered(withEstimate(open(nil, "retail"))), "Retail reads no talent rows")
 end)
 
 test("settings_pages_say: the pages draw with the block off, and a row that does nothing then is disabled", function()
@@ -304,6 +321,56 @@ test("stats_list_drawn: every stat has a row once the build is done, a drop move
     g.ns.SetByPath("summary.detail", "alt")
     g.ns.Helpers.RefreshScalars()
     assertEqual(S.List():RowFor(1).menu.list.shift, "With Alt")
+end)
+
+-- The page's one dropdown of builds, by its label.
+local function buildBox(ctx, label)
+    local found
+    local function look(w)
+        if w.type == "Dropdown" and w.labelText == label then found = w end
+        for _, child in ipairs(w.children or {}) do look(child) end
+    end
+    look(ctx.scroll)
+    assertTrue(found ~= nil, label .. " is drawn")
+    return found
+end
+
+test("builds_gone_leave_page: a reset or a clear of the class-only build goes back to your own", function()
+    local cases = {
+        { page = "stats", label = "Stats for", button = function(g, class) g.ns.StatsPage.AskReset(class) end },
+        { page = "upgrade", label = "Weights for", button = function(g)
+            local function look(w)
+                if w.type == "Button" and tostring(w.text):find("Clear these weights", 1, true) then w:__fire("OnClick") end
+                for _, child in ipairs(w.children or {}) do look(child) end
+            end
+            look(g.ctx.scroll)
+        end },
+        { page = "stats", label = "Stats for", button = function(g) g.ctx.panel.defaultsOnClick() end },
+        { page = "upgrade", label = "Weights for", button = function(g) g.ctx.panel.defaultsOnClick() end },
+    }
+    for i, case in ipairs(cases) do
+        local g = pages(open({ talents = { [11232] = 5 } }))
+        -- What was kept before the first talent point, under the class alone.
+        g.ns.db.profile.stats.lists = { MAGE = { { key = "mana", when = "always" } } }
+        g.ns.db.profile.upgrade.weights = { MAGE = { mana = 1 } }
+        g.ns.Compat.TalentTree = function() return 2 end
+        g.ns.Context.Invalidate()
+        local own = g.ns.Builds.Own()
+        assertEqual(own.key, "MAGE:2")
+        g.ctx = show(g, case.page)
+        if case.page == "upgrade" then for _, b in ipairs(g.ctx.__tabLayout.buttons) do b:__fire("OnClick") end end
+        local box = buildBox(g.ctx, case.label)
+        box:__fire("OnValueChanged", "MAGE")
+        box = buildBox(g.ctx, case.label)
+        assertEqual(box.value, "MAGE")
+        case.button(g, { key = "MAGE", name = "Mage" })
+        g.m.StaticPopupDialogs[g.asked.name].OnAccept(nil, g.asked.data)
+        box = buildBox(g.ctx, case.label)
+        -- red under: a refresh of the values alone, which leaves the page on a build its dropdown does not have
+        assertEqual(box.value, own.key, "case " .. i)
+        assertTrue(box.list[box.value] ~= nil)
+        if case.page == "stats" then assertEqual(g.ns.StatsPage.Shown().key, own.key) end
+    end
 end)
 
 -- ── Your own weights ──────────────────────────────────────────────────────────────────────────
