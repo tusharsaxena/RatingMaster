@@ -74,8 +74,14 @@ core\LauncherSetup.lua
 # LOAD-BEARING: NS.defaults, read at FILE SCOPE by settings\General.lua; reads NS.DEFAULT_SKIN
 # (core\SkinSetup.lua) at FILE SCOPE.
 defaults\Profile.lua
+# LOAD-BEARING: NS.Catalog, read at FILE SCOPE by modules\Reader.lua; reads NS.L at FILE SCOPE.
+defaults\Catalog.lua
 
 # Modules
+# LOAD-BEARING: NS.LineText, read at FILE SCOPE by modules\Reader.lua.
+modules\LineText.lua
+# LOAD-BEARING: NS.Reader; reads NS.Compat, NS.LineText and NS.Catalog at FILE SCOPE.
+modules\Reader.lua
 # Conventional: the report's sections, read at RUN time by core\DebugLogSetup.lua's descriptor.
 modules\Diagnostics.lua
 # LOAD-BEARING: `/rtm probe`; adds its combat row to NS.FEATURE_EVENTS and NS.STAND_DOWN at FILE SCOPE.

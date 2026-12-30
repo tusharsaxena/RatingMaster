@@ -10,8 +10,8 @@ Ka0s Rating Master adds two things to an item's tooltip: what the item's stats g
 own tooltips and has no window.
 
 Version 0.1.0 is being built one piece at a time. This scaffold (RM-SCAF) is the shell the pieces land
-in: the settings, the slash commands, the launcher, test mode's switch and the diagnostics report. It
-adds nothing to a tooltip yet.
+in: the settings, the slash commands, the launcher, test mode's switch and the diagnostics report. The
+reader (RM-READ) can say what an item's stats are. Nothing is added to a tooltip yet.
 
 It is an Ace3 addon (AceAddon, AceDB, AceConsole, AceEvent, AceTimer) on LibKa0s v1.149.0, vendored
 into `libs/LibKa0s/`, each major reached through a `core/*Setup.lua` descriptor with a degradation stub
@@ -22,9 +22,9 @@ The infrastructure files started as Ka0s Better Who's, cut down to an addon with
 
 ## Module Map
 
-`core/` holds the setup files, the addon object, the store and Compat; `modules/` the diagnostics
-sections and the in-game probe; `settings/` the schema, the slash dispatcher and the pages; `defaults/` the one defaults tree;
-`locales/` the enUS strings. Load order and every file's job: [module-map.md](module-map.md).
+`core/` holds the setup files, the addon object, the store and Compat; `modules/` the item reader, the
+diagnostics sections and the in-game probe; `settings/` the schema, the slash dispatcher and the pages;
+`defaults/` the one defaults tree and the stat catalog; `locales/` the enUS strings. Load order and every file's job: [module-map.md](module-map.md).
 
 ## Settings Schema
 
@@ -58,7 +58,9 @@ combat through the library (options-ui-§2).
 
 ## Known Limitations
 
-- The addon adds nothing to a tooltip yet. The reader, converter, comparer and tooltip block come next.
+- The addon adds nothing to a tooltip yet. The converter, comparer and tooltip block come next.
+- A stat that `GetItemStats` leaves out, on a line whose words are in none of the client's strings, is listed as
+  not counted. An effect's own description can be such a line.
 - Item lines, Summary, Stats, Comparison and Upgrade figure are pages with a sentence and no settings.
 - Test mode turns on and off, and shows nothing: the live preview has not been built. The first-run skin
   picker turns it on too, for the same nothing.
@@ -87,7 +89,7 @@ combat through the library (options-ui-§2).
 | `forever-quirks.md` | Present | Clients includes Forever; holds the vendored Forever catalog |
 | `slash-dispatch.md` | Present | Eight verbs or more in `NS.COMMANDS` (16 on 2026-12-30) |
 | `profiles.md` | Present | The Profiles page ships in the options UI |
-| `compat-layer.md` | Present | `core/Compat.lua` holds more than three function members (10 with `core/CompatStats.lua` on 2026-12-30) |
+| `compat-layer.md` | Present | `core/Compat.lua` holds more than three function members (14 with `core/CompatStats.lua` on 2026-12-30) |
 | `perf-analysis/README.md` | Present | The performance harness is wired (`core/PerfSetup.lua`) |
 | `forever-probes.md` | Present | The stat functions, items and tooltips are unmeasured on WoW Forever |
 | `message-bus.md` | Not applicable | One message, not more than ten |

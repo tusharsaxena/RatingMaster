@@ -1,0 +1,182 @@
+local _, NS = ...
+-- modules/Reader.lua — an item link in, the item's stats and what could not be counted out (spec §4).
+--
+--   Reader.Read(link) -> Item, or nil and why
+--     Item = { link, equipLoc, classID, subClassID,
+--              stats = { [catalogKey] = n },                       results' keys and Catalog.INPUTS' keys
+--              uncounted = { { kind = "use"|"proc"|"set"|"unknown", text, active } },
+--              set = { id, name, worn, total } | nil }
+--     why  = "pending"   the client has not got the item yet: ask again
+--            "secret"    something in it may not be read: show nothing, and do not keep the answer
+--            nil         not something you wear
+--
+-- `active` is on a set bonus alone: whether you have it now.
+--
+-- Each stat is counted once. C_Item.GetItemStats comes first; a stat it leaves out is read from the
+-- tooltip's lines (modules/LineText.lua). How the two are joined is Compat.SettleStat's, not this file's.
+-- The link is passed on whole and never cut down to the item id: its fields carry the suffix, the level and
+-- the enchant.
+
+NS.Reader = {}
+local Reader = NS.Reader
+local Compat, LineText, Catalog = NS.Compat, NS.LineText, NS.Catalog
+
+-- Equip locations that hold nothing to compare.
+local NOT_GEAR = {
+    [""] = true, INVTYPE_NON_EQUIP = true, INVTYPE_NON_EQUIP_IGNORE = true, INVTYPE_BAG = true, INVTYPE_QUIVER = true,
+    INVTYPE_AMMO = true, INVTYPE_BODY = true, INVTYPE_TABARD = true, INVTYPE_PROFESSION_TOOL = true,
+    INVTYPE_PROFESSION_GEAR = true, INVTYPE_EQUIPABLESPELL_OFFENSIVE = true, INVTYPE_EQUIPABLESPELL_UTILITY = true,
+    INVTYPE_EQUIPABLESPELL_DEFENSIVE = true, INVTYPE_EQUIPABLESPELL_WEAPON = true,
+}
+
+-- ── What GetItemStats said ────────────────────────────────────────────────────────────────────
+
+local keysOf                   -- GetItemStats key -> the catalog keys it counts toward, built once
+
+local function buildKeys()
+    keysOf = {}
+    for _, list in ipairs({ Catalog.List(), Catalog.Inputs() }) do
+        for _, row in ipairs(list) do
+            for _, stat in ipairs(row.stats) do
+                keysOf[stat] = keysOf[stat] or {}
+                table.insert(keysOf[stat], row.key)
+            end
+        end
+    end
+end
+
+-- Catalog key -> what its GetItemStats keys add up to, and the largest of them.
+local function fromStats(stats)
+    if not keysOf then buildKeys() end
+    local sum, most = {}, {}
+    for stat, value in pairs(stats or {}) do
+        for _, key in ipairs(keysOf[stat] or {}) do
+            sum[key] = (sum[key] or 0) + value
+            most[key] = math.max(most[key] or value, value)
+        end
+    end
+    return sum, most
+end
+
+-- ── What the lines say ────────────────────────────────────────────────────────────────────────
+
+local function note(read, kind, line, active)
+    read.uncounted[#read.uncounted + 1] = { kind = kind, text = LineText.Plain(line.text), active = active }
+end
+
+local function count(read, line, gives)
+    local into = line.kind == "added" and read.added or read.own
+    for _, give in ipairs(gives) do into[give[1]] = (into[give[1]] or 0) + give[2] end
+end
+
+-- A set's heading or one of its bonuses. True when the line was one.
+local function readSet(read, line)
+    local state = LineText.Set(line.text)
+    if state then
+        note(read, "set", line, state == "active")
+        return true
+    end
+    local name, worn, total = LineText.SetName(line.text)
+    if not name then return false end
+    read.set = { name = name, worn = worn, total = total }
+    return true
+end
+
+local function readLine(read, line)
+    local speed = line.right and LineText.Speed(line.right)
+    if speed then read.own.weaponSpeed = speed end
+    if readSet(read, line) then return end
+    local trigger, rest = LineText.Trigger(line.text)
+    if rest == "" then read.pending = true end             -- the effect's words are still on their way
+    local kind = trigger or line.kind
+    if kind == "use" or kind == "proc" then return note(read, kind, line) end
+    if line.gray or kind == "off" then return end
+    local gives = LineText.Match(line.text)
+    if gives then return count(read, line, gives) end
+    if kind == "equip" or kind == "added" or LineText.LooksLikeStat(line.text) then
+        read.unmatched[#read.unmatched + 1] = line
+    end
+end
+
+local function readLines(lines)
+    local read = { own = {}, added = {}, unmatched = {}, uncounted = {} }
+    for i = 2, #lines do                                   -- the first line is the item's name
+        if lines[i].text ~= "" or lines[i].right then readLine(read, lines[i]) end
+    end
+    return read
+end
+
+-- ── Joining the two ───────────────────────────────────────────────────────────────────────────
+
+-- What GetItemStats counted that no matched line accounts for, per GetItemStats key.
+local function leftOver(read, stats)
+    local out = {}
+    for stat, value in pairs(stats or {}) do
+        local key = keysOf[stat] and keysOf[stat][1]
+        if key then out[stat] = value - (read.own[key] or 0) - (read.added[key] or 0) end
+    end
+    return out
+end
+
+-- Whether an unmatched line is only GetItemStats' number in words no client string holds: one of the
+-- line's numbers is an amount still unaccounted for. Each amount answers for one line.
+local function accounted(line, left)
+    for _, n in ipairs(LineText.Numbers(line.text)) do
+        for stat, value in pairs(left) do
+            if n ~= 0 and math.abs(value - n) < 0.001 then
+                left[stat] = nil
+                return true
+            end
+        end
+    end
+    return false
+end
+
+local function settle(read, sum, most)
+    local keys, out = {}, {}
+    for _, from in ipairs({ sum, read.own, read.added }) do
+        for key in pairs(from) do keys[key] = true end
+    end
+    for key in pairs(keys) do
+        local value = Compat.SettleStat(sum[key], most[key], read.own[key] or 0, read.added[key] or 0)
+        if value ~= 0 then out[key] = value end
+    end
+    return out
+end
+
+-- A line that prints a percentage GetItemStats already gave as a rating is the same stat twice.
+local function dropTwins(stats, sum)
+    for _, row in ipairs(Catalog.INPUTS) do
+        if row.unit == "percent" and stats[row.key] then
+            for _, key in ipairs(row.gives) do
+                if sum[key] then stats[row.key] = nil end
+            end
+        end
+    end
+end
+
+--- @param link string the item's full link
+--- @return table|nil item, string|nil why
+function Reader.Read(link)
+    if Compat.IsSecret(link) then return nil, "secret" end
+    if type(link) ~= "string" then return nil end
+    local facts, why = Compat.ItemFacts(link)
+    if not facts then return nil, why end
+    if NOT_GEAR[facts.equipLoc or ""] then return nil end
+    local stats = Compat.ItemStats(link)
+    local lines, whyLines = Compat.ItemLines(link)
+    if whyLines or not (lines or stats) then return nil, whyLines end
+
+    local read = readLines(lines or {})
+    if read.pending then return nil, "pending" end
+    local sum, most = fromStats(stats)
+    local left = leftOver(read, stats)
+    for _, line in ipairs(read.unmatched) do
+        if not accounted(line, left) then note(read, "unknown", line) end
+    end
+    local out = settle(read, sum, most)
+    dropTwins(out, sum)
+    if read.set then read.set.id = facts.setID end
+    return { link = link, equipLoc = facts.equipLoc, classID = facts.classID, subClassID = facts.subClassID,
+             stats = out, uncounted = read.uncounted, set = read.set }
+end

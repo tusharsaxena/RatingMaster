@@ -82,6 +82,29 @@ Total.
 - compat: Call keeps every return in its place, whatever nils sit between them
 - compat: the guard tells a secret from a plain value
 
+### test_catalog.lua (3)
+
+- catalog: every row has a group, a format and a label, and no key is used twice
+- catalog_clients: a stat is listed on the clients that have it and on no other
+- catalog: Has answers for this client, and no for a key it does not know
+
+### test_reader.lua (14)
+
+- reader_vest: the design's vest reads as printed, with its set bonus not counted
+- reader_no_double_count: a stat both sources give is counted once
+- reader: two GetItemStats keys for one amount are one amount when the line says so
+- reader: an enchant is counted once, whether or not GetItemStats includes it
+- reader_uses_full_link: every client read gets the link whole, never the item id
+- reader_pending: an item the client has not got yet answers pending, and reads once it has
+- reader_use_effect_uncounted: use, proc and unknown effects are listed and never counted
+- reader_localized_strings: a German client reads the same item from its own words
+- reader: words one language uses for two stats are not guessed between
+- reader: a weapon's damage per second and speed, and none of its extra damage twice
+- reader: healing and damage on one line, a loss, all resistances and a number in the sentence
+- reader: Retail reads its own stats, and a grayed line of another specialization is not yours
+- reader: a secret anywhere in the item stops the read without raising
+- reader: what is not gear, and a client without the reads, answer nothing
+
 ### test_probe.lua (21)
 
 - probe_records_all_sections: one run saves every section of the design's list
@@ -274,6 +297,8 @@ Total.
 | test_bus.lua | 3 |
 | test_slash.lua | 8 |
 | test_compat.lua | 5 |
+| test_catalog.lua | 3 |
+| test_reader.lua | 14 |
 | test_probe.lua | 21 |
 | test_launcher.lua | 5 |
 | test_skinsetup.lua | 5 |
@@ -293,4 +318,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **171** |
+| **Total** | **188** |

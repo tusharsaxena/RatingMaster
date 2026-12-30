@@ -61,3 +61,119 @@ function Compat.OnTooltipItem(fn)
     if type(add) ~= "function" or type(kinds) ~= "table" or kinds.Item == nil then return false end
     return (pcall(add, kinds.Item, fn))
 end
+
+-- ── What an item gives (modules/Reader.lua) ───────────────────────────────────────────────────
+--
+--   Compat.ItemFacts(link)          { equipLoc, classID, subClassID, setID }, or nil and why:
+--                                   "pending" while the client is still fetching the item, "secret"
+--   Compat.ItemStats(link)          C_Item.GetItemStats as { [KEY] = number }, or nil without an answer
+--   Compat.ItemLines(link)          the item's tooltip as { { text, right, kind, gray }, ... }, or nil and why
+--   Compat.SettleStat(...)          GetItemStats' number and the printed one, made into one
+--
+-- Everything the addon ASSUMES about GetItemStats is in ItemStats and SettleStat, so an answer from the
+-- probe (P-ITEM1, P-ITEM2) changes one of these two and nothing else.
+
+-- The packed returns of a call that worked, or nil.
+local function answer(name, ...)
+    local status, out = Compat.Call(name, ...)
+    return status == "ok" and out or nil
+end
+
+local function plain(v, kind)
+    if Compat.IsSecret(v) or type(v) ~= kind then return nil end
+    return v
+end
+
+function Compat.ItemFacts(link)
+    if Compat.IsSecret(link) then return nil, "secret" end
+    local info = answer("C_Item.GetItemInfo", link)
+    if not info then return nil end
+    if Compat.IsSecret(info[1]) then return nil, "secret" end
+    if info[1] == nil then return nil, "pending" end        -- the call also asks the client to fetch it
+    return { equipLoc = plain(info[9], "string"), classID = plain(info[12], "number"),
+             subClassID = plain(info[13], "number"), setID = plain(info[16], "number") }
+end
+
+-- Assumed: an ITEM_MOD_* or RESISTANCE*_NAME key to the amount the item prints. The full link is passed, so
+-- a random suffix, a scaled level, an enchant and gems are the client's to read.
+function Compat.ItemStats(link)
+    local got = answer("C_Item.GetItemStats", link)
+    local stats = got and plain(got[1], "table")
+    if not stats then return nil end
+    local out = {}
+    for key, value in pairs(stats) do
+        if plain(key, "string") and plain(value, "number") and value ~= 0 then out[key] = value end
+    end
+    return out
+end
+
+local function same(a, b) return math.abs(a - b) < 0.001 end
+
+--- One stat's amount, counted once. GetItemStats comes first; the printed lines settle what it leaves open.
+--- @param sum number|nil what GetItemStats' keys for this stat add up to; nil when it has none
+--- @param most number|nil the largest of those keys
+--- @param own number what the item's own lines print
+--- @param added number what its enchant and gem lines print
+--- @return number
+function Compat.SettleStat(sum, most, own, added)
+    if not sum then return own + added end
+    -- Two keys can be two names for one amount (spell power and spell damage): the lines say which.
+    if not same(sum, most) and (same(most, own) or same(most, own + added)) then sum = most end
+    -- An answer that matches the item's own lines alone has left the enchant and gems out.
+    if added ~= 0 and own ~= 0 and same(sum, own) then return sum + added end
+    return sum
+end
+
+local LINE_KINDS = { ItemSpellTriggerOnUse = "use", ItemSpellTriggerOnEquip = "equip", ItemSpellTriggerOnProc = "proc",
+                     ItemEnchantmentPermanent = "added", GemSocket = "added", GemSocketEnchantment = "added",
+                     DisabledLine = "off", FlavorText = "off" }
+
+-- Enum.TooltipDataLineType value -> what the reader calls it.
+local function lineKinds()
+    local types, out = Compat.Resolve("Enum.TooltipDataLineType"), {}
+    if type(types) ~= "table" then return out end
+    for name, kind in pairs(LINE_KINDS) do
+        if types[name] ~= nil then out[types[name]] = kind end
+    end
+    return out
+end
+
+-- The client grays a line that does nothing for you: another specialization's stat, a bonus not reached.
+local function isGray(color)
+    color = plain(color, "table")
+    if not color then return false end
+    local r, g, b = plain(color.r, "number"), plain(color.g, "number"), plain(color.b, "number")
+    return r ~= nil and g ~= nil and b ~= nil and r < 0.7 and same(r, g) and same(g, b)
+end
+
+local function itemLine(line, kinds)
+    local kind = plain(line.type, "number")
+    return { text = plain(line.leftText, "string") or "", right = plain(line.rightText, "string"),
+             kind = kind and kinds[kind], gray = isGray(line.leftColor) }
+end
+
+-- "secret" when the line is one, or hides its text; false for no line at all.
+local function lineState(line)
+    if Compat.IsSecret(line) then return "secret" end
+    if type(line) ~= "table" then return false end
+    if Compat.IsSecret(line.leftText) or Compat.IsSecret(line.rightText) then return "secret" end
+    return "plain"
+end
+
+function Compat.ItemLines(link)
+    local got = answer("C_TooltipInfo.GetHyperlink", link)
+    if not got then return nil end
+    if Compat.IsSecret(got[1]) then return nil, "secret" end
+    local lines = type(got[1]) == "table" and got[1].lines
+    if Compat.IsSecret(lines) then return nil, "secret" end
+    if type(lines) ~= "table" then return nil end
+    local kinds, out = lineKinds(), {}
+    for _, line in ipairs(lines) do
+        local state = lineState(line)
+        if state == "secret" then return nil, "secret" end
+        if state then out[#out + 1] = itemLine(line, kinds) end
+    end
+    local waiting = Compat.Resolve("RETRIEVING_ITEM_INFO")
+    if waiting ~= nil and out[1] and out[1].text == waiting then return nil, "pending" end
+    return out
+end

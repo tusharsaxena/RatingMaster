@@ -29,5 +29,20 @@ Every client call this addon makes outside LibKa0s's majors goes through `NS.Com
 | `GlobalNames(prefixes)` | every global name with one of the prefixes; for typed commands only |
 | `OnTooltipItem(fn)` | whether `fn(tooltip, data)` is now called after a tooltip is filled with an item |
 
-A return may be secret, and none of these looks at one. What the client really answers is measured by
+A return of these four may be secret, and none of them looks at one. What the client really answers is measured by
 `/rtm probe` ([forever-probes.md](forever-probes.md), [retail-probes.md](retail-probes.md)).
+
+## What an item gives (`core/CompatStats.lua`)
+
+These four guard every value themselves, so what they return is plain.
+
+| Member | Answers |
+|---|---|
+| `ItemFacts(link)` | the equip location, class, subclass and set id, or nil and `"pending"` or `"secret"` |
+| `ItemStats(link)` | `C_Item.GetItemStats`' plain numbers by key, or nil |
+| `ItemLines(link)` | the item's tooltip lines: text, right text, kind and whether the client grayed it; or nil and why |
+| `SettleStat(sum, most, own, added)` | one amount out of `GetItemStats`' and the printed one |
+
+Everything assumed about `GetItemStats` is in `ItemStats` and `SettleStat`: that its keys are `ITEM_MOD_*` and
+`RESISTANCE*_NAME`, that two keys can name one amount, and that it may or may not include the enchant. The printed
+lines settle the last two item by item. An answer from P-ITEM1 or P-ITEM2 changes one of these functions.

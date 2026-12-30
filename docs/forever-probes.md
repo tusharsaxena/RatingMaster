@@ -80,13 +80,15 @@ Result:
 
 **P-ITEM1. Item stats.** From step 6, `main` → `items`: which stats `C_Item.GetItemStats` lists for each worn
 item, against its tooltip lines. Assumed: it lists the attributes and ratings printed on the item under
-`ITEM_MOD_*` keys, and a stat it leaves out is read from the tooltip's lines.
+`ITEM_MOD_*` keys and armor and resistances under `RESISTANCE*_NAME`, and a stat it leaves out is read from the
+tooltip's lines.
 
 Result:
 
 **P-ITEM2. Enchants, gems and set bonuses.** From step 6, the same items beside their `bare` reading (the link
-with the enchant and gems taken out). Assumed: the reader counts whatever the item carries, and the *Ignore
-enchants and gems* switch is not offered until this shows the two readings differ by exactly the enchant and gems.
+with the enchant and gems taken out). Assumed: nothing about whether `GetItemStats` includes them. The reader
+compares its answer with the printed lines and adds an enchant or gem it left out. The *Ignore enchants and gems*
+switch is not offered until this shows the two readings differ by exactly the enchant and gems.
 
 Result:
 

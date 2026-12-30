@@ -35,6 +35,8 @@ through `T.newAddon`, `T.bootAddon` or `T.enableAddon`, each over a fresh mock.
 | `test_bus` | the message catalog |
 | `test_slash` | `NS.COMMANDS`, the reserved verbs, `slash_rtm_registered`, `slash_rm_not_registered` |
 | `test_compat` | the client key per profile, the combat read, the secret guard |
+| `test_catalog` | every catalog row whole, `catalog_clients` |
+| `test_reader` | an item's stats, each once, and what is not counted, over the client strings in `fixture_item_strings.lua` |
 | `test_launcher` | the logo files, the broker object and its two-entry menu |
 | `test_probe` | `/rtm probe` and its two other forms: what is saved, what is refused, no secret stored |
 | `test_skinsetup` | the skin owner, the picker's preview, `/rtm skin` |

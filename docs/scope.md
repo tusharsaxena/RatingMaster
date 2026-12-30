@@ -9,7 +9,7 @@ Hover an item, and two questions are answered in its tooltip:
 - **What changes if I wear it?** The same results against what you wear in that slot.
 
 The scaffold (RM-SCAF) ships the shell only: the settings, the slash commands, the launcher, test mode's
-switch and the diagnostics report. No tooltip gets any text yet.
+switch and the diagnostics report. RM-READ adds the item reader. No tooltip gets any text yet.
 
 ## What it deliberately does not do
 

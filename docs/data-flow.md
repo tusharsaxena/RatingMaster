@@ -29,6 +29,23 @@ re-registers from current state (slash-commands-§7).
 `NS.MayShow()` answers whether tooltips get this addon's text right now: no while stood down, else what the
 General visibility setting says about combat. A tooltip module asks it before it writes anything.
 
+## From a link to numbers
+
+`NS.Reader.Read(link)` answers `{ link, equipLoc, classID, subClassID, stats, uncounted, set }`, or nil and why:
+`"pending"` while the client is fetching the item, `"secret"` when part of it may not be read, nothing for what is
+not gear. Nothing calls it yet.
+
+- `Compat.ItemStats` comes first. A stat it leaves out is read from the tooltip's lines, and `Compat.SettleStat`
+  joins the two so that each stat is counted once.
+- `NS.LineText` knows a line by the client's own strings. A string and a line are both brought to one shape
+  ("+13 Intellect" and "%c%s Intellect" are "+# intellect"), so a line is one table lookup in any language. The table is
+  built on the first read, about 3 ms offline; one item then takes about 0.3 ms.
+- Use and proc effects, set bonuses, and lines that look like a stat but match no string go in `uncounted`. A line
+  whose number `GetItemStats` already gave is left out of it.
+- `stats` uses the catalog's keys. Hit, crit, haste and the like hold the rating on the item there; the converter turns
+  them into percentages. `Catalog.INPUTS` holds the few item stats that are no result: percentages printed on the
+  item, and one weapon skill each.
+
 ## Test mode
 
 `NS.ToggleTestMode` is the one handler behind `/rtm test`, the launcher entry and the settings checkbox.

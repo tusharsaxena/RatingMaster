@@ -8,7 +8,7 @@ Every non-vendored file, in TOC load order (`RatingMaster.toc`). The folder orde
 | `locales/enUS.lua` | `NS.L` and its key-on-miss fallback; every routed string |
 | `core/Namespace.lua` | Version, chat prefix, `NS.Print`'s early form, the LibKa0s-missing line |
 | `core/Compat.lua` | The client questions, the secret guard and the combat read |
-| `core/CompatStats.lua` | The stat, item and tooltip reads, each safe where the client lacks the function |
+| `core/CompatStats.lua` | The stat, item and tooltip reads, each safe where the client lacks the function; what is assumed about `GetItemStats` |
 | `core/MediaSetup.lua` | `NS.Icon` and `NS.MediaFont` over LibKa0s-Media-1.0 |
 | `core/Constants.lua` | Brand, fonts, logo paths, the minimap row's path |
 | `core/State.lua` | Session-only state: the debug flag and test mode |
@@ -24,6 +24,9 @@ Every non-vendored file, in TOC load order (`RatingMaster.toc`). The folder orde
 | `core/Database.lua` | AceDB and the migration runner (`SCHEMA_VERSION` 1) |
 | `core/LauncherSetup.lua` | LibKa0s-Launcher-1.0: the broker object and the minimap button |
 | `defaults/Profile.lua` | The defaults tree, the only place a default is written |
+| `defaults/Catalog.lua` | Every stat: key, group, format, clients, label, and the client keys and strings that name it |
+| `modules/LineText.lua` | What a tooltip line says, told by the client's own strings |
+| `modules/Reader.lua` | An item link in, its stats and what was not counted out |
 | `modules/Diagnostics.lua` | This addon's sections of the diagnostics report |
 | `modules/Probe.lua` | `/rtm probe`, `probe combat`, `probe shift`: arming, cleaning values, saving |
 | `modules/ProbeSections.lua` | What the probe reads: talents, functions, sheet, items, comparison, strings |
@@ -38,4 +41,6 @@ Every non-vendored file, in TOC load order (`RatingMaster.toc`). The folder orde
 
 | Feature | Retail | WoW Forever | Declared in |
 |---|---|---|---|
-| Every feature in this scaffold | yes | yes | nowhere: nothing differs yet |
+| Spirit, regen, hit, ranged crit, expertise, weapon skill, the spell stats, defense, block value and resistances | no | yes | `clients` on each row of `defaults/Catalog.lua` |
+| Mastery, versatility, leech, avoidance and speed | yes | no | the same |
+| Everything else | yes | yes | nowhere |
