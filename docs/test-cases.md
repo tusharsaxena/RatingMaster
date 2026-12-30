@@ -235,7 +235,7 @@ Total.
 - score: a string that is no scale says why, and Retail leaves out what it does not have
 - score_main_attribute: a Retail gem read as every main attribute is weighed once, as yours
 
-### test_answer.lua (16)
+### test_answer.lua (17)
 
 - answer: a link comes back read, converted and compared
 - answer_cached_until_signature: a repeat is the same table, until your gear changes
@@ -251,12 +251,14 @@ Total.
 - answer: closing Pawn's window lets go of figures its scales may have changed
 - answer: turned off, it holds on to nothing; and it never grows without end
 - answer_second_copy: another copy of what you wear is compared, and the one you wear is not
+- answer_second_copy: a full store never puts a copy's answer in the worn one's place
 - answer_second_copy: a ring goes against both of yours, a unique one against its twin
 - answer_second_copy: the item tooltip's data stands in where the client has no such call
 
-### test_use_effects.lua (12)
+### test_use_effects.lua (14)
 
 - use_effect_read: the amount is the number that is neither the seconds nor the cooldown
+- use_effect_read: an amount that is the same number as its length
 - use_effect_read: any language, since no word of the line is read
 - use_effect_read: a line that does not fit the data gives nothing
 - use_effect_data: every row is well formed and names stats this client has
@@ -267,6 +269,7 @@ Total.
 - use_effect_tooltip: its line says what it gives while it is up, and the block how often
 - use_effect_tooltip: the trinket of the first smoke round, by the data as it ships
 - use_effect_tooltip: what comes off is a loss, by its slot when there are two
+- use_effect_tooltip: a loss is said when there is nothing else to say
 - use_effect_tooltip: the item you wear keeps its line, and one you show nothing of adds none
 
 ### test_stat_lists.lua (5)
@@ -584,8 +587,8 @@ Total.
 | test_converter.lua | 23 |
 | test_comparer.lua | 18 |
 | test_score.lua | 16 |
-| test_answer.lua | 16 |
-| test_use_effects.lua | 12 |
+| test_answer.lua | 17 |
+| test_use_effects.lua | 14 |
 | test_stat_lists.lua | 5 |
 | test_item_tip.lua | 37 |
 | test_tip_lines.lua | 22 |
@@ -611,4 +614,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **429** |
+| **Total** | **432** |

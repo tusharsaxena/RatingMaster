@@ -56,7 +56,8 @@ end
 
 local function amountIn(text, row)
     local numbers = LineText.Numbers(withoutCooldown(text))
-    if not (take(numbers, row.seconds) or take(numbers, row.seconds / 60)) then return nil end
+    local minutes = row.seconds / 60                       -- the client writes a minute and more in minutes
+    if not (minutes >= 1 and take(numbers, minutes) or take(numbers, row.seconds) or take(numbers, minutes)) then return nil end
     for _, n in ipairs(row.others) do take(numbers, n) end
     for _, n in ipairs(numbers) do
         if n ~= numbers[1] then return nil end

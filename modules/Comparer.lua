@@ -40,6 +40,7 @@ local Comparer = NS.Comparer
 local Compat = NS.Compat
 
 local MAIN, OFF, RANGED = 16, 17, 18
+local BOTH_HANDS = { MAIN, OFF }
 local WEAPON, ARMOR = 2, 4                       -- Enum.ItemClass
 local WAND = 19                                  -- Enum.ItemWeaponSubclass
 local NOTHING = {}
@@ -89,7 +90,7 @@ local function needsBothHands(item, ctx)
 end
 
 local function slotsOf(item, ctx)
-    if handOf(item, ctx) then return { MAIN, OFF } end
+    if handOf(item, ctx) then return BOTH_HANDS end
     return SHOTS[item.equipLoc] and { RANGED } or SLOTS[item.equipLoc]
 end
 

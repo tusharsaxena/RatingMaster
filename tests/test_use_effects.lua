@@ -88,6 +88,12 @@ test("use_effect_read: the amount is the number that is neither the seconds nor 
     assertEqual(use("Use: Hit rating up by 30 for 1 min. (2 Min Cooldown)", 3).stats.hit, 30)
 end)
 
+test("use_effect_read: an amount that is the same number as its length", function()
+    assertEqual(use("Use: Hit rating up by 60 for 1 min. (2 Min Cooldown)", 3).stats.hit, 60, "red under: 1, the minute")
+    assertEqual(use("Use: Hit rating up by 1 for 1 min. (2 Min Cooldown)", 3).stats.hit, 1)
+    assertEqual(use("Use: Hit rating up by 30 for 60 sec. (2 Min Cooldown)", 3).stats.hit, 30)
+end)
+
 test("use_effect_read: any language, since no word of the line is read", function()
     assertEqual(use("Benutzen: Erhöht 20 Sek. lang Eure Angriffskraft um 280. (2 Min. Abklingzeit)").stats.attackPower, 280)
     assertEqual(use("사용 효과: 20초 동안 전투력이 280만큼 증가합니다. (2분 재사용 대기시간)").stats.attackPower, 280)
@@ -112,7 +118,15 @@ test("use_effect_data: every row is well formed and names stats this client has"
             local seconds, cooldown, keys, rest = row:match("^(%d+) (%d+) ([%w,]+)(.*)$")
             assertTrue(seconds ~= nil and tonumber(seconds) <= 120 and tonumber(cooldown) >= tonumber(seconds), client .. " " .. spell .. ": " .. row)
             assertTrue(rest:gsub(" not [%d,]+", ""):gsub(" more", "") == "", client .. " " .. spell .. ": " .. row)
-            for key in keys:gmatch("[^,]+") do assertTrue(g.ns.Catalog.Has(key), client .. " " .. spell .. " " .. key) end
+            local given = {}
+            for key in keys:gmatch("[^,]+") do
+                assertTrue(g.ns.Catalog.Has(key), client .. " " .. spell .. " " .. key)
+                -- red under: "hitPercent,spellHitPercent", which counts spell hit twice
+                for _, result in ipairs(g.ns.Catalog.Get(key).gives or { key }) do
+                    assertTrue(not given[result], client .. " " .. spell .. " gives " .. result .. " twice")
+                    given[result] = true
+                end
+            end
         end
         assertTrue(rows > 50, client)
     end
@@ -221,6 +235,12 @@ test("use_effect_tooltip: what comes off is a loss, by its slot when there are t
     g.who.links = { [13] = "two", [14] = "two" }
     stock.new.loc, stock.two.loc = "INVTYPE_CHEST", "INVTYPE_CHEST"
     g = open(stock, { class = "HUNTER", links = { [5] = "two" } })
+    has(hover(g, "new"), "You lose on use, 17% of the time: -280")
+end)
+
+test("use_effect_tooltip: a loss is said when there is nothing else to say", function()
+    local g = open({ new = {}, old = { lines = { { AP, USE } }, spell = 1 } }, hunter())
+    g.ns.db.profile.upgrade.source = "off"
     has(hover(g, "new"), "You lose on use, 17% of the time: -280")
 end)
 

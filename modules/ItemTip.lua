@@ -14,7 +14,8 @@ local _, NS = ...
 -- lines need no mark: one that was written no longer reads as the game wrote it.
 --
 -- KEPT. An answer (modules/Answer.lua) stays the same table until something behind it changes, and what was drawn from
--- it stays with it. The settings are compared, not listened for. A repeat hover makes no garbage.
+-- it stays with it. The settings are compared, not listened for. A repeat hover makes no garbage, but for
+-- the question which copy it is when the item is one you wear.
 --
 -- STILL LOADING. An item the client is still fetching gets nothing. A bag item's comes with the next fill. For a tooltip
 -- nobody fills again, it is asked for a few times more and added to the lines there. That runs AddLine and Show from

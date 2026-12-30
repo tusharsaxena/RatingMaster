@@ -131,7 +131,7 @@ calls it.
 what is not gear). It is the one call the tooltip needs.
 
 - An answer is kept until `Context.Signature()` or the figure's settings change, or Pawn's window closes. A repeat hover
-  is a table lookup that makes no garbage. `"pending"` and `"secret"` are never kept.
+  is a table lookup that makes no garbage, but for an item you wear: about 0.1 KB to ask which copy it is. `"pending"` and `"secret"` are never kept.
 - An item whose link is that of something you wear is the worn one, unless the tooltip's `guid` says it is another copy: then it
   is compared like any other. Which one you wear is asked at each such hover, since swapping two copies changes no link.
 - What you wear is read once and shared by every item compared with it. After 500 items the store starts afresh.

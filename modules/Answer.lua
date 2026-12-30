@@ -15,7 +15,8 @@ local _, NS = ...
 --   Answer.Drop()  forget everything
 --
 -- An answer is kept until your gear, talents, specialization, role or level change (Context.Signature), your weights or the
--- figure's source change, or Pawn's window closes. A repeat hover is one table lookup. "pending" and
+-- figure's source change, or Pawn's window closes. A repeat hover is one table lookup, and for
+-- an item you wear the question which copy it is. "pending" and
 -- "secret" are never kept.
 --
 -- It hears no event and compares settings instead of listening for them. The weights are compared as a table, by
@@ -95,12 +96,10 @@ local function work(link, ctx, spare)
     return made, whyNot, late
 end
 
-local function keep(link, answer, kept)
-    if held >= MOST then
-        Answer.Drop()
-        kept = answers
-    end
+local function keep(link, answer, spare)
+    if held >= MOST then Answer.Drop() end
     held = held + 1
+    local kept = spare and spares or answers             -- after the drop, which makes both anew
     kept[link] = answer
 end
 
@@ -117,7 +116,7 @@ local function answerFor(link, spare)
         tries[link] = (tries[link] or 0) + 1
         if tries[link] < TRIES then return answer end
     end
-    keep(link, answer or false, spare and spares or answers)
+    keep(link, answer or false, spare)
     return answer
 end
 

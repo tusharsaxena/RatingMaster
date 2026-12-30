@@ -222,6 +222,16 @@ test("answer_second_copy: another copy of what you wear is compared, and the one
     end
 end)
 
+test("answer_second_copy: a full store never puts a copy's answer in the worn one's place", function()
+    local stock = { old = { { [INT] = 10 } } }
+    for i = 1, 499 do stock["item" .. i] = { { [INT] = i } } end
+    local Answer = game("forever", { links = { [5] = "old" }, change = function(m) named(m, { [5] = "Item-1" }) end }, stock)
+    for i = 1, 499 do Answer.For("item" .. i) end
+    assertEqual(Answer.For("old", "Item-2").comparison.mode, "single")
+    assertEqual(Answer.For("old", "Item-1").comparison.mode, "worn")
+    assertEqual(Answer.For("old").comparison.mode, "worn")
+end)
+
 test("answer_second_copy: a ring goes against both of yours, a unique one against its twin", function()
     local stock = { band = { { [INT] = 9 }, "INVTYPE_FINGER" }, other = { { [INT] = 4 }, "INVTYPE_FINGER" } }
     local unique = false

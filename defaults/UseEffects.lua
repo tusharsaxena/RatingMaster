@@ -13,8 +13,8 @@ local _, NS = ...
 -- SOURCE. Blizzard's own data: SpellEffect, SpellMisc, SpellDuration, SpellCooldowns, Spell, ItemEffect and ItemXItemEffect at
 -- https://wago.tools/db2, read 2026-12-30. WoW Forever is build 1.60.1.71619, Retail 12.1.7.71586.
 --
--- LEFT OUT, and so listed as not counted: an effect that stacks, fades, is random or has two amounts, one for a friend alone, one
--- longer than two minutes (a flask, not a cooldown), and one whose stat the catalog does not have. The words were tried in ten
+-- LEFT OUT, and so listed as not counted: an effect that stacks, fades, is random or has two amounts, one for a friend or a
+-- pet alone, one that your first critical hit ends, one that goes by its target's health, one longer than two minutes (a flask, not a cooldown), and one whose stat the catalog does not have. The words were tried in ten
 -- languages; two Retail effects whose other numbers differ by language were taken out.
 
 NS.UseEffects = {}
@@ -52,7 +52,7 @@ NS.UseEffects.forever = {
     [461680] = "15 90 spellDamage,healing",
     [463564] = "20 120 blockValue",
     [467754] = "20 120 spirit",
-    [468164] = "15 90 spellHitPercent,hitPercent",
+    [468164] = "15 90 hitPercent",
     [468387] = "20 120 spellCritPercent not 10",
     [468461] = "15 90 spellCritPercent not 5 more",
     [468540] = "20 120 spellCritPercent,physicalCritPercent not 50",
@@ -86,7 +86,6 @@ NS.UseEffects.forever = {
     [1251948] = "30 120 healing",
     [1287571] = "15 300 strength,agility,stamina,intellect,spirit more",  -- Golden Banana
     [1287840] = "20 300 spellHitPercent",
-    [1291101] = "20 360 critPercent",  -- Weakness Analyzer
     [1291103] = "15 360 spirit",  -- Serenity Field
     [1291105] = "15 360 blockPercent more",  -- Defender's Grip Stabilizer
     [1293820] = "20 300 dodgePercent more",  -- Toy Soldier
@@ -103,7 +102,6 @@ NS.UseEffects.retail = {
     [16470] = "10 900 armor",  -- Spire of the Stoneshaper
     [18787] = "30 900 rangedAttackPower,attackPower",  -- Cloudkeeper Legplates
     [18826] = "10 1800 armor",  -- Ring of Saviors
-    [23720] = "30 300 attackPower",  -- The Black Book
     [23723] = "20 300 haste",  -- Mind Quickening Gem
     [24498] = "15 180 crit",  -- Gri'lek's Charm of Valor
     [24542] = "15 180 haste not 5",  -- Wushoolay's Charm of Nature
@@ -153,7 +151,6 @@ NS.UseEffects.retail = {
     [48868] = "20 120 haste",  -- Fury of the Crimson Drake
     [50261] = "20 120 haste",  -- Sailor's Knotted Charm
     [50263] = "20 120 haste",  -- First Mate's Pocketwatch
-    [50708] = "20 120 attackPower",  -- Devilsaur Tooth
     [51952] = "40 120 dodge",  -- Coren's Lucky Coin
     [51955] = "20 120 attackPower,rangedAttackPower",  -- Empty Mug of Direbrew
     [51978] = "20 120 attackPower,rangedAttackPower",  -- Automated Weapon Coater
@@ -333,7 +330,6 @@ NS.UseEffects.retail = {
     [245998] = "15 90 agility",  -- Flashing Steel Talisman
     [246422] = "20 120 crit,haste,mastery,versatility",  -- Glowing Gift
     [250047] = "20 120 strength",  -- Lessons of the Darkmaster
-    [253258] = "15 60 intellect",  -- Vitality Resonator
     [268314] = "10 60 haste,speed",  -- Galecaller's Boon
     [268523] = "15 120 versatility",  -- Mercy's Psalter
     [271107] = "20 120 versatility",  -- Lustrous Golden Plumage
@@ -356,7 +352,7 @@ NS.UseEffects.retail = {
     [367896] = "15 90 mastery",  -- Instructor's Divine Bell
     [381902] = "15 90 mastery",  -- Bag of Biscuits
     [383781] = "20 120 mastery",  -- Algeth'ar Puzzle Box
-    [397399] = "15 90 crit",  -- Voidmender's Shadowgem
+    [397399] = "15 90 crit more",  -- Voidmender's Shadowgem
     [408612] = "15 90 versatility",  -- Sturdy Deepflayer Scute
     [408652] = "20 90 crit",  -- Smoldering Howler Horn
     [435493] = "30 150 crit,haste,mastery,versatility not 5 more",  -- Concoction: Kiss of Death

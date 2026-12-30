@@ -340,6 +340,9 @@ end
 -- Whether there is anything to say about this item at all, whatever the settings show.
 local function worthwhile(run, comparison)
     if run.keys[1] or run.view.badge or run.item.use then return true end
+    for _, column in ipairs(run.columns) do
+        if column.lost[1] then return true end
+    end
     return next(comparison.columns[1].rows) ~= nil or run.item.uncounted[1] ~= nil
 end
 
