@@ -1,0 +1,4 @@
+Review of RM-FB-02 (RM-VFY-FB1), two findings, both real and fixed.
+1. low, modules/ItemTip.lua: a kept block showed the worn item's name in the old color after the player changed the client's quality colors. Both clients' ColorManager.lua replaces ITEM_QUALITY_COLORS, so ItemTip compares that table by identity at each hover (Compat.QualityColors). Test first.
+2. low, tests/perf.lua: the comment on the raised byte ceilings said 5 to 6% and 6 to 10%. The raise is 5.7 to 7.8% on Retail and 8.4 to 10.8% on WoW Forever. Comment corrected, ceilings unchanged.
+Gate: 400 passed, 0 failed, 3 skipped on Retail and Forever; luacheck 0/0; perf passes on both. Nothing checked in game.
