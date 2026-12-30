@@ -1,0 +1,6 @@
+Review of milestone 3 (RM-BLOCK, RM-LINES, RM-HIDE): four findings, all confirmed by reading and offline tests, and fixed in this commit.
+1. medium, modules/ItemTip.lua: the full-detail key wiped lines an owner added after SetHyperlink. Fixed; a post-hook on ProcessInfo (Compat.HookFilled) counts the lines after each client fill, and the key refills only when that count still holds and there is an answer for the item. Tooltips built in pieces are left alone. Cost: the key does nothing over such a tooltip until the next hover (known-limitations.md, smoke TIP-9).
+2. medium, modules/TipLines.lua: in full detail one row held every result. Fixed; rows of about 60 letters, which a line of two results already needs.
+3. low, modules/TipView.lua: hidden unchanged stats read as "none of the stats". Fixed; it says "No change in the stats you show", in Gain and lose too, since a stat you do not show may change.
+4. low, modules/ItemTip.lua: the retry count was never reset. Fixed; each fill by the client resets it.
+Gate: 339 passed, 0 failed, 3 skipped on Retail and Forever; luacheck 0 warnings, 0 errors; perf budgets 0 over. Nothing checked in game.
