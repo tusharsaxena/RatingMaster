@@ -4,7 +4,7 @@ What the addon does not do, or does not know, today. What it leaves alone on pur
 
 ## Still being built
 
-- The addon adds nothing to a tooltip yet. The comparer and the tooltip block come next.
+- The addon adds nothing to a tooltip yet. The upgrade figure and the tooltip block come next.
 - Item lines, Summary, Stats, Comparison and Upgrade figure are pages with a sentence and no settings.
 - Test mode turns on and off, and shows nothing: the live preview has not been built. The first-run skin
   picker turns it on too, for the same nothing.
@@ -26,6 +26,18 @@ What the addon does not do, or does not know, today. What it leaves alone on pur
   part to Mana per 5s too, so the two are not meant to be added together.
 - On Retail no talent is counted unless a client function already includes it, and the parry a tank gets from
   Strength is not shown.
+
+## Comparing
+
+- An item is taken for the one you are wearing when their links are the same. A second identical ring or weapon in your
+  bags looks like the worn one too.
+- An active set bonus does not say how many pieces it needs. With more pieces on than a bonus must have, the addon can
+  only say it may be lost.
+- Against two weapons, a two-hander's damage per second and speed are compared with your main hand's alone.
+- A weapon for your off hand is offered once the client says you can dual wield. If a trainer has just taught you, that
+  takes a change of gear, a level or a loading screen to be noticed.
+- An item for other classes gets no comparison only if the client marks its Classes line as one you do not meet, which
+  has not been checked in the game. Otherwise it is compared like any other.
 
 ## Talents that are not counted on WoW Forever
 

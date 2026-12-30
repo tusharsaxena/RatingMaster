@@ -243,6 +243,24 @@ test("reader: a secret anywhere in the item stops the read without raising", fun
     assertEqual(fromLine.stats.stamina, 5, "a secret GetItemStats amount falls back to the printed line")
 end)
 
+test("reader: an item made for other classes is barred, and one for yours is not", function()
+    local Reader, _, m = reader("forever", { stats = { ITEM_MOD_STAMINA_SHORT = 5 }, lines = { "+5 Stamina" } })
+    m.Enum.TooltipDataUsageRequirementType = { RaceClass = 0, Level = 5 }
+    local real, line = m.C_TooltipInfo.GetHyperlink, nil
+    m.C_TooltipInfo.GetHyperlink = function(link)
+        local data = real(link)
+        table.insert(data.lines, line)
+        return data
+    end
+    local function barred(requirement, r, g, b)
+        line = { type = 43, leftText = "Classes: Warlock", requirementType = requirement, leftColor = { r = r, g = g, b = b } }
+        return Reader.Read(VEST).barred
+    end
+    assertEqual(barred(0, 1, 0.125, 0.125), true)
+    assertEqual(barred(0, 1, 1, 1), nil, "it names your class")
+    assertEqual(barred(5, 1, 0.125, 0.125), nil, "a level you will reach")
+end)
+
 test("reader: what is not gear, and a client without the reads, answer nothing", function()
     assertEqual(read("forever", { info = { "INVTYPE_BAG", 1, 0 }, stats = {}, lines = {} }), nil)
     assertEqual(read("forever", { info = { "", 0, 1 }, stats = {}, lines = {} }), nil)

@@ -26,6 +26,8 @@ test("context: the signature follows gear, level and talents, and nothing else",
     moved("a talent", "TRAIT_CONFIG_UPDATED")
     who.talents = { [11232] = 2 }
     moved("its next rank", "TRAIT_CONFIG_UPDATED")
+    who.dualWield = true
+    moved("a weapon in the off hand", "PLAYER_LEVEL_UP")
 end)
 
 test("context: asking twice reads the client once", function()

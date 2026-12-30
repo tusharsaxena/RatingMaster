@@ -40,7 +40,7 @@ These four guard every value themselves, so what they return is plain.
 |---|---|
 | `ItemFacts(link)` | the equip location, class, subclass and set id, or nil and `"pending"` or `"secret"` |
 | `ItemStats(link)` | `C_Item.GetItemStats`' plain numbers by key, or nil |
-| `ItemLines(link)` | the item's tooltip lines: text, right text, kind and whether the client grayed it; or nil and why |
+| `ItemLines(link)` | the item's tooltip lines: text, right text, kind, whether the client grayed it, and whether it names classes or races you are not; or nil and why |
 | `SettleStat(sum, most, own, added)` | one amount out of `GetItemStats`' and the printed one |
 
 ## Your character (`core/CompatStats.lua`)
@@ -52,6 +52,7 @@ These guard every value themselves too.
 | `Read(kind, index, name, ...)` | one return of a client function if it is plain and of that type; nil and `"secret"` when hidden; nil when absent |
 | `WornLink(slot)` | the link worn in a slot, or nil and why |
 | `WeaponKind(link)` | the item's class and subclass |
+| `Uniqueness(link)` | the item id, whether you may wear one alone, and its limited category and how many of it |
 | `TalentRanks()` | the ranks of each talent you have points in, by spell, or nil |
 
 ## What is assumed

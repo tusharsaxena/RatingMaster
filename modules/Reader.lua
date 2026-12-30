@@ -5,7 +5,8 @@ local _, NS = ...
 --     Item = { link, equipLoc, classID, subClassID,
 --              stats = { [catalogKey] = n },                       results' keys and Catalog.INPUTS' keys
 --              uncounted = { { kind = "use"|"proc"|"set"|"unknown", text, active } },
---              set = { id, name, worn, total } | nil }
+--              set = { id, name, worn, total } | nil,
+--              barred = true when the item names classes or races and you are none of them }
 --     why  = "pending"   the client has not got the item yet: ask again
 --            "secret"    something in it may not be read: show nothing, and do not keep the answer
 --            nil         not something you wear
@@ -101,6 +102,7 @@ end
 local function readLines(lines)
     local read = { own = {}, added = {}, unmatched = {}, uncounted = {} }
     for i = 2, #lines do                                   -- the first line is the item's name
+        read.barred = read.barred or lines[i].barred or nil
         if lines[i].text ~= "" or lines[i].right then readLine(read, lines[i]) end
     end
     return read
@@ -178,5 +180,5 @@ function Reader.Read(link)
     dropTwins(out, sum)
     if read.set then read.set.id = facts.setID end
     return { link = link, equipLoc = facts.equipLoc, classID = facts.classID, subClassID = facts.subClassID,
-             stats = out, uncounted = read.uncounted, set = read.set }
+             stats = out, uncounted = read.uncounted, set = read.set, barred = read.barred }
 end

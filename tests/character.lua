@@ -48,6 +48,7 @@ local function install(m, who)
     m.C_Item = { GetItemInfoInstant = function(link)
         return 1, "", "", "", 1, who.weapons[link] and 2 or 4, who.weapons[link] or 1
     end }
+    m.CanDualWield = function() return who.dualWield == true end
     m.C_ClassTalents = { GetActiveConfigID = function() return 7 end }
     m.C_Traits = {
         GetConfigInfo = function() return { treeIDs = { 70 } } end,

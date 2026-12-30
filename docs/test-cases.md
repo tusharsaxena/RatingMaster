@@ -88,7 +88,7 @@ Total.
 - catalog_clients: a stat is listed on the clients that have it and on no other
 - catalog: Has answers for this client, and no for a key it does not know
 
-### test_reader.lua (14)
+### test_reader.lua (15)
 
 - reader_vest: the design's vest reads as printed, with its set bonus not counted
 - reader_no_double_count: a stat both sources give is counted once
@@ -103,6 +103,7 @@ Total.
 - reader: healing and damage on one line, a loss, all resistances and a number in the sentence
 - reader: Retail reads its own stats, and a grayed line of another specialization is not yours
 - reader: a secret anywhere in the item stops the read without raising
+- reader: an item made for other classes is barred, and one for yours is not
 - reader: what is not gear, and a client without the reads, answer nothing
 
 ### test_context.lua (6)
@@ -135,6 +136,27 @@ Total.
 - convert: a printed percentage needs no conversion and joins every result it is for
 - convert: weapon skill counts for the weapon you hold, or the one you are looking at
 - convert: Retail's own rules: the main attribute alone, mastery's factor, the health factor
+
+### test_comparer.lua (18)
+
+- compare_single: against the item in that slot, stat by stat
+- compare: a curve is read where the swap lands on it, not on top of both items
+- compare_rings_two_columns: one column against each ring you wear
+- compare_trinkets: the same for trinkets, and a free slot is the one it goes in
+- compare_dual_wield: a one-hander has two places only if your off hand takes a weapon
+- compare_twohand_vs_both: a two-hander is weighed against main hand and off hand together
+- compare: with two weapons coming off, damage and speed are your main hand's, and a note says so
+- compare_onehand_vs_twohand_note: either hand against a two-hander says which hand it empties
+- compare: Titan's Grip makes a two-hander one of two
+- compare: a bow is held in both hands on Retail and has its own slot on WoW Forever
+- compare_empty: nothing comes off, so the change is the total
+- compare_worn_item: an item you wear has totals and no change
+- compare_unusable_nil: an item your class can never use, and nothing hidden that it can
+- compare_unique_equipped: a unique item goes only where its twin is
+- compare_broken_set_noted: a set bonus the swap takes away is listed, and only that one
+- compare: a two-hander that takes off two pieces of a set counts both, once
+- compare_best_needs_score: no figure, no recommendation
+- compare: a slot whose item could not be read is pending, never empty
 
 ### test_talents.lua (2)
 
@@ -334,9 +356,10 @@ Total.
 | test_slash.lua | 8 |
 | test_compat.lua | 5 |
 | test_catalog.lua | 3 |
-| test_reader.lua | 14 |
+| test_reader.lua | 15 |
 | test_context.lua | 6 |
 | test_converter.lua | 19 |
+| test_comparer.lua | 18 |
 | test_talents.lua | 2 |
 | test_probe.lua | 21 |
 | test_launcher.lua | 5 |
@@ -357,4 +380,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **215** |
+| **Total** | **234** |

@@ -33,7 +33,7 @@ General visibility setting says about combat. A tooltip module asks it before it
 
 ## From a link to numbers
 
-`NS.Reader.Read(link)` answers `{ link, equipLoc, classID, subClassID, stats, uncounted, set }`, or nil and why:
+`NS.Reader.Read(link)` answers `{ link, equipLoc, classID, subClassID, stats, uncounted, set, barred }`, or nil and why:
 `"pending"` while the client is fetching the item, `"secret"` when part of it may not be read, nothing for what is
 not gear.
 
@@ -51,7 +51,7 @@ not gear.
 ## From numbers to results
 
 `NS.Converter.Convert(item.stats, NS.Context.Get(), opts)` answers `{ [catalogKey] = { value, estimate, from } }`.
-Nothing calls it yet.
+The comparer calls it.
 
 - `NS.Context` keeps one table about your character: totals, ratings, talents, worn links. A value read outside
   combat is kept through a fight, and a secret never replaces it. Where a client function itself answers secrets in a
@@ -65,6 +65,21 @@ Nothing calls it yet.
   (health, mana, block value) is applied last. `from` keeps the points printed on the item and the talent's spell.
 - `estimate` is true only for a published formula. There is none today: every number is the client's or comes from
   Blizzard's own interface code and data.
+
+## From one item to a comparison
+
+`NS.Comparer.Compare(item, worn, ctx, opts)` answers what wearing the item would change, or nil for one your class can
+never use. `worn` is `{ [slot] = Item }` for the slots `Comparer.Slots(item, ctx)` names. Nothing calls it yet.
+
+- First it plans the swap: one item comes off, either of two, both hands, or none. The plan's `mode`, `against` and
+  `notes` are words for the tooltip to turn into text. Then each swap is one column of rows, `{ total, change, estimate }`.
+- A slot you wear something in that `worn` does not hold answers `"pending"`. It is never taken for an empty one.
+- A unique item is compared with its twin alone, since it can go nowhere else. A free slot is filled first.
+- With two weapons coming off, damage per second and speed are your main hand's. The note `weaponAgainstMainHand` says
+  so.
+- `broken` lists the set bonuses the swap loses. The client's text for an active bonus does not say how many pieces it
+  needs, so `sure` is false where the count you have leaves it open.
+- `opts.score(item, off)` gives each column its upgrade figure. `best` needs one for both columns.
 
 ## Test mode
 

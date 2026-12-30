@@ -31,6 +31,11 @@
   and `CurvePoint` for the percentage at each rank. No source, no row: list it in `docs/known-limitations.md`.
 - Add a `raises` or `turns` line to `defaults/Talents_Forever.lua`, and move `BUILD` when every row was read again.
 
+## Refresh which class can use what
+
+- Read `SkillRaceClassInfo` for each client's build at wago.tools. A class counts when any row of the skill has its bit,
+  whatever the row's level or availability. Edit `defaults/Proficiency.lua` and move the build in its two links.
+
 ## Add a perf bucket
 
 - Declare it in `core/PerfSetup.lua`, bracket the code in the gated shape (performance-§2), and add a

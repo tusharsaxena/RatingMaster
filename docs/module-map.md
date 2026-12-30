@@ -27,10 +27,12 @@ Every non-vendored file, in TOC load order (`RatingMaster.toc`). The folder orde
 | `defaults/Catalog.lua` | Every stat: key, group, format, clients, label, and the client keys and strings that name it |
 | `defaults/Formulas_Forever.lua` | The conversions Blizzard's Forever character sheet does itself, with their source |
 | `defaults/Talents_Forever.lua` | The Forever talents that raise a stat or turn one into another, a source per row |
+| `defaults/Proficiency.lua` | Which class can ever use which armor and weapon, per client, with its source |
 | `modules/LineText.lua` | What a tooltip line says, told by the client's own strings |
 | `modules/Reader.lua` | An item link in, its stats and what was not counted out |
 | `modules/Context.lua` | Your character's values as last read in plain numbers, and the signature that says when they changed |
 | `modules/Converter.lua` | Stats and a character in, results out: health, crit, attack power and so on |
+| `modules/Comparer.lua` | An item against what you wear in its slot: the swaps it allows and what each changes |
 | `modules/Diagnostics.lua` | This addon's sections of the diagnostics report |
 | `modules/Probe.lua` | `/rtm probe`, `probe combat`, `probe shift`: arming, cleaning values, saving |
 | `modules/ProbeSections.lua` | What the probe reads: talents, functions, sheet, items, comparison, strings |
@@ -49,4 +51,6 @@ Every non-vendored file, in TOC load order (`RatingMaster.toc`). The folder orde
 | Mastery, versatility, leech, avoidance and speed | yes | no | the same |
 | Talents counted, the first 20 points, Agility to crit and armor, Strength to block value | no | yes | `NS.Formulas_Forever`, handed over by `modules/Context.lua` |
 | Specialization, mastery's factor, the health modifier | yes | no | the same: read when there is no formula table |
+| Bows, guns and wands in the main hand; Titan's Grip | yes | no | the same: `modules/Comparer.lua` asks for the formula table |
+| Which armor and weapons a class can use | its own table | its own table | `NS.Proficiency`, by `Compat.ClientKey()` |
 | Everything else | yes | yes | nowhere |

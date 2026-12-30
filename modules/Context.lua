@@ -9,6 +9,7 @@ local _, NS = ...
 -- ctx = {
 --   class, level                          "MAGE", 60
 --   spec, role, primary                   Retail: specialization id, "TANK", the main attribute's index
+--   dualWield, titansGrip                 a weapon fits your off hand; a two-hander does (Retail's Fury)
 --   formulas                              NS.Formulas_Forever on WoW Forever, nil on Retail
 --   attributes = { [key] = n }            your totals, gear and buffs included
 --   ratings = { [key] = n }               your rating points, by the catalog row that has a `rating`
@@ -110,6 +111,13 @@ local function readSpecialization()
     ctx.primary = Compat.Read("number", 6, got, index, false, false, nil, sex)
 end
 
+local FURY = 72                          -- the specialization that has Titan's Grip (spell 46917)
+
+local function readHands()
+    ctx.dualWield = Compat.Read("boolean", 1, "CanDualWield")
+    ctx.titansGrip = ctx.spec == FURY
+end
+
 -- The talent rows you have points in. Answers them as text for the signature.
 local function readTalents()
     local raises, turns, said = {}, {}, {}
@@ -161,10 +169,11 @@ local function refresh()
     ctx.class = Compat.Read("string", 2, "UnitClass", "player") or ctx.class
     ctx.level = Compat.Read("number", 1, "UnitLevel", "player") or ctx.level
     readSpecialization()
+    readHands()
     local talents, gear = readTalents(), readGear()
     readNumbers()
     readShares()
-    signature = table.concat({ tostring(ctx.class), tostring(ctx.level), tostring(ctx.spec), talents, gear,
+    signature = table.concat({ tostring(ctx.class), tostring(ctx.level), tostring(ctx.spec), tostring(ctx.dualWield), talents, gear,
                                ctx.partial and "partial" or "" }, "|")
 end
 

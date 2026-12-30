@@ -130,6 +130,7 @@ Kit.run{
         "test_reader",
         "test_context",
         "test_converter",
+        "test_comparer",
         "test_talents",
         "test_probe",
         "test_launcher",

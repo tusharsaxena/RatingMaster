@@ -67,7 +67,7 @@ end
 --   Compat.ItemFacts(link)          { equipLoc, classID, subClassID, setID }, or nil and why:
 --                                   "pending" while the client is still fetching the item, "secret"
 --   Compat.ItemStats(link)          C_Item.GetItemStats as { [KEY] = number }, or nil without an answer
---   Compat.ItemLines(link)          the item's tooltip as { { text, right, kind, gray }, ... }, or nil and why
+--   Compat.ItemLines(link)          the item's tooltip as { { text, right, kind, gray, barred }, ... }, or nil and why
 --   Compat.SettleStat(...)          GetItemStats' number and the printed one, made into one
 --
 -- Everything the addon ASSUMES about GetItemStats is in ItemStats and SettleStat, so an answer from the
@@ -146,10 +146,26 @@ local function isGray(color)
     return r ~= nil and g ~= nil and b ~= nil and r < 0.7 and same(r, g) and same(g, b)
 end
 
+local function isRed(color)
+    color = plain(color, "table")
+    if not color then return false end
+    local r, g, b = plain(color.r, "number"), plain(color.g, "number"), plain(color.b, "number")
+    return r ~= nil and g ~= nil and b ~= nil and r > 0.8 and g < 0.4 and b < 0.4
+end
+
+-- A "Classes:" or "Races:" line the client colors red because you are not on it. Assumed: the line carries
+-- `requirementType`, as Blizzard_PerksProgramElements.lua reads it. Without it the item counts as usable.
+local function isBarred(line)
+    local kind = plain(line.requirementType, "number")
+    if not kind then return false end
+    local kinds = Compat.Resolve("Enum.TooltipDataUsageRequirementType")
+    return type(kinds) == "table" and kinds.RaceClass == kind and isRed(line.leftColor)
+end
+
 local function itemLine(line, kinds)
     local kind = plain(line.type, "number")
     return { text = plain(line.leftText, "string") or "", right = plain(line.rightText, "string"),
-             kind = kind and kinds[kind], gray = isGray(line.leftColor) }
+             kind = kind and kinds[kind], gray = isGray(line.leftColor), barred = isBarred(line) }
 end
 
 -- "secret" when the line is one, or hides its text; false for no line at all.
@@ -184,6 +200,9 @@ end
 --                                         the client hides it, nil alone when it has no such answer
 --   Compat.WornLink(slot)                 the link of what you wear there, or nil and why
 --   Compat.WeaponKind(link)               the item's class and subclass, from the link alone
+--   Compat.Uniqueness(link)               { id, unique, category, limit }: whether you may wear one alone, or
+--                                         only `limit` of its category; the fields the client has no answer for
+--                                         are nil
 --   Compat.TalentRanks()                  { [spell] = ranks } for the talents you have points in, or nil
 
 --- @param kind string the type the return has to be
@@ -199,6 +218,12 @@ function Compat.WornLink(slot) return Compat.Read("string", 1, "GetInventoryItem
 
 function Compat.WeaponKind(link)
     return Compat.Read("number", 6, "C_Item.GetItemInfoInstant", link), Compat.Read("number", 7, "C_Item.GetItemInfoInstant", link)
+end
+
+function Compat.Uniqueness(link)
+    local name = "C_Item.GetItemUniquenessByID"
+    return { id = Compat.Read("number", 1, "C_Item.GetItemInfoInstant", link), unique = Compat.Read("boolean", 1, name, link),
+             limit = Compat.Read("number", 3, name, link), category = Compat.Read("number", 4, name, link) }
 end
 
 local function member(t, key, kind) return t and plain(t[key], kind) or nil end
