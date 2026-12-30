@@ -135,7 +135,7 @@ local function quiet(m)
     end
 end
 
--- Every timer of the addon's, each with what starts it and its delay. `arm` leaves it armed.
+-- Every timer the addon starts with the library there, each with what starts it and its delay. `arm` leaves it armed.
 local TIMERS = {
     { "the stepper that learns the client's words", 0, function(g) g.S.RunIdle(WORDS) end },
     { "the words the client had not fetched", 2, function(g)
@@ -266,6 +266,20 @@ test("disabled 5: what was running is taken down: test mode, the skin picker, th
     NS.ToggleTestMode()
     assertFalse(NS.IsTestMode(), "test mode came back while disabled")
     enable()
+end)
+
+test("disabled 5b: what the block hung on an open tooltip goes with the disable", function()
+    local g = game()
+    g.hover()
+    local function showing()
+        local n = 0
+        for _, r in ipairs(g.tips.hung(g.tip)) do if r.alpha ~= 0 then n = n + 1 end end
+        return n
+    end
+    assertTrue(showing() > 0, "precondition: something hangs there")
+    g.off()
+    -- red under: drop block:ReleaseAll() from the stand-down of modules/ItemTip.lua
+    assertEqual(showing(), 0, "left on the open tooltip")
 end)
 
 test("disabled 6: firing every baseline event writes nothing, says nothing, shows nothing", function()
@@ -545,7 +559,7 @@ test("disabled 9: re-enabling restores the registration set from current state",
     NS.SetByPath("visibility", "never")   -- one setting changed while disabled
     enable()
     assertEqual(joined(regSet()), joined(R_on))
-    -- red under: a stand-up that answers from what it read before the disable
+    -- red under: drop NS.ReadLive() from the announce in settings/Schema.lua, so that the old value stays
     assertFalse(NS.MayShow(), "the setting changed while disabled is the one in force")
     NS.SetByPath("visibility", "always")
 end)
