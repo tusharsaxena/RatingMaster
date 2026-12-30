@@ -14,6 +14,7 @@
 |---|---|---|
 | `PLAYER_REGEN_DISABLED` | `addon:OnEnterCombat`, `addon:OnProbeCombat` | Combat ends test mode; an armed probe reads the fight |
 | `PLAYER_ENTERING_WORLD`, `PLAYER_EQUIPMENT_CHANGED`, `PLAYER_LEVEL_UP`, `PLAYER_LEVEL_CHANGED`, `PLAYER_TALENT_UPDATE`, `PLAYER_SPECIALIZATION_CHANGED`, `TRAIT_CONFIG_UPDATED`, `ACTIVE_COMBAT_CONFIG_CHANGED`, `PLAYER_ROLES_ASSIGNED` | `addon:OnCharacterChanged` | Read the character again, and drop what was worked out for the old one |
+| `SPELLS_CHANGED` | `addon:OnSpellsChanged` | The same, when a trainer has just taught you to dual wield; nothing for any other spell |
 | `UNIT_STATS`, `COMBAT_RATING_UPDATE`, `MASTERY_UPDATE`, `PLAYER_REGEN_ENABLED` | `addon:OnCharacterValues` | Read the character's numbers again at the next new item; `UNIT_STATS` for another unit is passed over |
 | `MODIFIER_STATE_CHANGED` | `addon:OnDetailKey` | Full detail on a tooltip that does not refill itself |
 | `MODIFIER_STATE_CHANGED` | the probe's own target | Only while `/rtm probe shift` is armed |
@@ -94,7 +95,8 @@ calls it.
   so.
 - `broken` lists the set bonuses the swap loses. The client's text for an active bonus does not say how many pieces it
   needs, so `sure` is false where the count you have leaves it open.
-- `opts.score(item, off)` gives each column its upgrade figure. `best` needs one for both columns.
+- `opts.score(item, off)` gives each column its upgrade figure. `best` needs one for both columns. A figure without a
+  percentage is of a worn item worth nothing or less, so that column is the better one.
 
 ## The upgrade figure
 

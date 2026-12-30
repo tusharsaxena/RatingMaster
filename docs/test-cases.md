@@ -145,9 +145,10 @@ Total.
 - reader: an item made for other classes is barred, and one for yours is not
 - reader: what is not gear, and a client without the reads, answer nothing
 
-### test_context.lua (12)
+### test_context.lua (13)
 
 - context: the signature follows gear, level and talents, and nothing else
+- context: a trainer teaches you to dual wield, and other spells change nothing
 - context: asking twice reads the client once
 - context: a character first read in a fight is read again after it, and old results with it
 - context: a value a fight changes without hiding it is left as it was
@@ -539,7 +540,7 @@ Total.
 | test_compat.lua | 5 |
 | test_catalog.lua | 3 |
 | test_reader.lua | 31 |
-| test_context.lua | 12 |
+| test_context.lua | 13 |
 | test_converter.lua | 22 |
 | test_comparer.lua | 18 |
 | test_score.lua | 14 |
@@ -569,4 +570,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **391** |
+| **Total** | **392** |

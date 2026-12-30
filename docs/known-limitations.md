@@ -51,6 +51,9 @@ What the addon does not do, or does not know, today. What it leaves alone on pur
 
 - The Stats and Upgrade figure pages offer the builds of the class you are playing. Another class's lists and weights in the
   same profile are kept, and only Defaults on the page reaches them.
+- On WoW Forever a list or weights you set before your first talent point stay with the class alone. Once a talent tree
+  has the most of your points, that tree starts with the automatic list and no weights, and with the same number of
+  points in two trees the class's own are used again. The old ones stay in the page's list of builds.
 - Change your talents or specialization with one of those two pages open, and it follows the next time you open it.
 
 ## Reading an item
@@ -89,8 +92,8 @@ What the addon does not do, or does not know, today. What it leaves alone on pur
   only say it may be lost.
 - Against two weapons, a two-hander's damage per second and speed are compared with your main hand's alone,
   in the rows and in the figure from your own weights.
-- A weapon for your off hand is offered once the client says you can dual wield. If a trainer has just taught you, that
-  takes a change of gear, a level or a loading screen to be noticed.
+- With a shield, or anything else that is no weapon, in your off hand, a one-hander is compared with your main hand
+  alone, also when you can dual wield. To see it against a second weapon, hold one.
 - An item for other classes gets no comparison only if the client marks its Classes line as one you do not meet, which
   has not been checked in the game. Otherwise it is compared like any other.
 

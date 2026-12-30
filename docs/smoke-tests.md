@@ -95,7 +95,7 @@ skin picker opens, and the settings do not. Close it and `/reload` → it does n
 - Result (Retail):
 - Result (WoW Forever):
 
-**TIP-5. Two places.** Client: both. Hover a ring, a trinket, and a one-hander while you hold two → one column for each. Hover a two-hander while you hold two items → it is against both together.
+**TIP-5. Two places.** Client: both. Hover a ring, a trinket, and a one-hander while you hold two → one column for each. With a shield in your off hand, a one-hander → against your main hand alone. Hover a two-hander while you hold two items → it is against both together.
 
 - Result (Retail):
 - Result (WoW Forever):
