@@ -193,9 +193,22 @@ test("hide: anything that is not as expected leaves every line", function()
     assertTrue(open().ns.TipCompare.Available())
 end)
 
+test("hide: the name of the second item counts as one only after a blank line", function()
+    local with = "(With |cff0070ddOrb|r equipped in your off-hand)"
+    local g = open({ delta = { "Another addon's line", with, AGILITY, HIT }, answer = function() return { AGILITY, HIT } end })
+    -- red under: a lastOf that does not ask whether the line under the header is blank, so another addon's goes too
+    assertUntouched(g)
+    g.spec.delta[1] = " "
+    assertGone(compare(g))
+end)
+
 test("hide: a hidden value anywhere leaves every line and is never compared", function()
     local function untouched(g, why)
-        local _, tip = compare(g)
+        -- A guard of its own: without one this case fails when its suite runs alone.
+        local restore = T.installSecretValue(g.m)
+        local ok, _, tip = pcall(compare, g)
+        restore()
+        assertTrue(ok, why)
         assertEqual(tip.sets, 0, why)
     end
     untouched(open({ answer = function() return { AGILITY, T.secret(HIT) } end }), "a line of the answer")

@@ -135,6 +135,21 @@ test("tip: the badge says the figure, and stays when the heading is off", functi
     assertEqual(badge().words.text, "Upgrade 30.0%", "and it comes back")
 end)
 
+test("tip_badge_room: with the heading off, the first row keeps the badge's room free at its right", function()
+    local g = open()
+    g.ns.db.profile.upgrade.weights = { [g.ns.Context.Get().build] = { intellect = 1 } }
+    g.tips.show(g.tip, "new")
+    local room = g.tip.lines[row(g, "Rating Master").at].right
+    assertTrue(type(room) == "string" and room ~= "", "precondition: the heading keeps it")
+    g.ns.SetByPath("summary.heading", false)
+    g.tips.show(g.tip, "new")
+    -- red under: a Build that gives the first row no badgeRoom, so the badge lies over the item's name
+    assertEqual(g.tip.lines[row(g, "vs. Equipped  old").at].right, room)
+    g.ns.SetByPath("summary.badge", false)
+    g.tips.show(g.tip, "new")
+    assertEqual(g.tip.lines[row(g, "vs. Equipped  old").at].right, nil, "no badge, no room")
+end)
+
 test("tip_badge_fits: the badge is Search Master's size, and its color ends where its words do", function()
     local g = open()
     g.ns.db.profile.upgrade.weights = { [g.ns.Context.Get().build] = { intellect = 1 } }
@@ -217,6 +232,21 @@ test("tip_gain_lose: what you gain and what you lose are sentences", function()
     assertTrue(has(g, "No change in the stats you show"), all(g))
 end)
 
+test("tip_gain_lose_one_side: a list of gains alone, or of losses alone, does not end in No change", function()
+    local g = open()
+    g.ns.SetByPath("summary.layout", "gain")
+    g.stock.more, g.stock.less = { { [INT] = 13, [STA] = 5, [SCRIT] = 14 } }, { { [INT] = 7, [STA] = 5, [SCRIT] = 14 } }
+    for link, amount in pairs({ more = "+45 mana", less = "-45 mana" }) do
+        g.tips.show(g.tip, link)
+        assertTrue(has(g, amount), all(g))
+        local words = {}
+        for _, r in ipairs(g.tips.hung(g.tip)) do if r.text == "Gain" or r.text == "Lose" then words[#words + 1] = r.text end end
+        assertEqual(table.concat(words, " "), link == "more" and "Gain" or "Lose")
+        -- red under: a LAYOUT.gain that asks for gains[1] alone, or for losses[1] alone, before it says No change
+        assertTrue(not has(g, "No change"), all(g))
+    end
+end)
+
 test("tip: with unchanged stats hidden, a copy of what you wear has no change, not no stats", function()
     for _, layout in ipairs({ "table", "bars", "gain" }) do
         local g = open()
@@ -259,6 +289,19 @@ test("tip: with a figure for each, the better swap is named", function()
     g.ns.Answer.Drop()
     g.tips.show(g.tip, "ring")
     assertTrue(has(g, "Best swap  Band (Ring 2)"), all(g))
+end)
+
+test("tip_badge_same_figure: two places with one figure share a badge", function()
+    local g = open({ links = { [11] = "ringA", [12] = "ringB" } })
+    g.ns.db.profile.upgrade.weights = { [g.ns.Context.Get().build] = { intellect = 1 } }
+    local function badge()
+        for _, r in ipairs(g.tips.hung(g.tip)) do if r.kind == "frame" then return r.words.text end end
+    end
+    g.stock.ringB[1] = { [INT] = 4 }
+    g.tips.show(g.tip, "ring")
+    assertTrue(has(g, "vs. Equipped  ringA, ringB"), "precondition: neither is the better one to swap\n" .. all(g))
+    -- red under: a figureOf that answers nil for two columns when neither is the best
+    assertEqual(badge(), "Upgrade 150%")
 end)
 
 test("tip: a two-hander is against both hands", function()
@@ -544,6 +587,22 @@ test("tip_disabled_writes_nothing: with the block off, the addon off or both on 
     g.ns.SetByPath("enabled", true)
     g.tips.show(g.tip, "new")
     assertEqual(select(2, all(g):gsub("Rating Master", "")), 1, "red under: hooked twice after a second start")
+end)
+
+test("tip_visibility: General visibility decides on the hover, in a fight and out of one", function()
+    local want = { always = "yes yes", inCombat = "no yes", outOfCombat = "yes no", never = "no no" }
+    local g = open()
+    for value, answer in pairs(want) do
+        assertTrue(g.ns.SetByPath("visibility", value))
+        local out = {}
+        for i, fighting in ipairs({ false, true }) do
+            g.who.fighting = fighting
+            g.tips.show(g.tip, "new")
+            out[i] = #g.tip.lines > 1 and "yes" or "no"
+        end
+        -- red under: a mayWrite in modules/ItemTip.lua that does not ask NS.MayShow
+        assertEqual(table.concat(out, " "), answer, value)
+    end
 end)
 
 -- ── The key ───────────────────────────────────────────────────────────────────────────────────
