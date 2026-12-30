@@ -96,7 +96,7 @@ skin picker opens, and the settings do not. Close it and `/reload` → it does n
 - Result (WoW Forever):
 
 **TIP-11. A use effect.** Client: both. Hover a trinket whose **Use:** raises a stat for some seconds → soft gray text after that line
-(`› +66 RAP, ...`), and under the rows **On use, 10% of the time:** with the same amounts. Wear it and hover another trinket → **You lose
+(`+66 RAP, ...`), and under the rows **On use, 10% of the time:** with the same amounts. Wear it and hover another trinket → **You lose
 on use** with the slot's name. On Upgrade figure untick Count use effects → the badge's figure changes, the lines stay.
 
 - Result (Retail):
@@ -163,7 +163,7 @@ is listed under **Not counted** is one of those named in [known-limitations.md](
 
 ## Text on item lines
 
-**LINE-1. After the stat.** Client: both. Hover an item with an attribute → a small arrow and soft gray text after it, such as `+18 Agility › +36 RAP, +0.34% ranged crit` on a hunter: short names, and only the stats set to Always on the Stats page. On Retail a line such as `+500 Haste` ends in its percentage, and in a sentence the arrow stands after the full stop. Leave and hover again → the text is there once, and nothing is cut off.
+**LINE-1. After the stat.** Client: both. Hover an item with an attribute → soft gray text after it, with no arrow before it, such as `+18 Agility +36 RAP, +0.34% ranged crit` on a hunter: short names, and only the stats set to Always on the Stats page. On Retail a line such as `+500 Haste` ends in its percentage, and in a sentence the arrow stands after the full stop. Leave and hover again → the text is there once, and nothing is cut off.
 
 - Result (Retail):
 - Result (WoW Forever):
@@ -178,7 +178,7 @@ is listed under **Not counted** is one of those named in [known-limitations.md](
 - Result (Retail):
 - Result (WoW Forever):
 
-**LINE-4. Another language.** Client: both. On a client that is not English, hover the item from LINE-1 → its stats get the text too. The words after the arrow are English.
+**LINE-4. Another language.** Client: both. On a client that is not English, hover the item from LINE-1 → its stats get the text too. The gray words are English.
 
 - Result (Retail):
 - Result (WoW Forever):

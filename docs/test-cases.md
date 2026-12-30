@@ -320,7 +320,7 @@ Total.
 ### test_tip_lines.lua (22)
 
 - lines_vest: each stat says what it gives, and the rest of the vest is as the game wrote it
-- lines: the text is in the skin's quiet gray after an arrow, and the line keeps its own color
+- lines: the text is in the skin's quiet gray with nothing before it, and the line keeps its own color
 - lines_recolored: a line another addon colored first still says what it gives, in that addon's colors
 - lines_core_first: the results set to Always in short names, and those set to With Shift with the key
 - lines_your_list: your own order and choices are followed, and Never is never said

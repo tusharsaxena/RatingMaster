@@ -96,11 +96,10 @@ local function nameless(line, items)
     return #NS.LineText.Numbers(line.words) == 1
 end
 
--- What the text looks like, one result or several: the one place to change it. An arrow and quiet gray, so the item's
+-- What the text looks like, one result or several: the one place to change it. Quiet gray and no sign before it, so the item's
 -- own words lead (owner, 2026-12-30). The game wraps a stat's line at the tooltip's width, so no row is ended here.
-local ARROW = "› "
 
-local function styled(color, parts) return Text.Colored(color, "gtip.muted", ARROW .. table.concat(parts, ", ")) end
+local function styled(color, parts) return Text.Colored(color, "gtip.muted", table.concat(parts, ", ")) end
 
 -- "+203 MP", "+0.23% spell crit"; the one percentage alone where it needs no name.
 local function partsOf(line, items)

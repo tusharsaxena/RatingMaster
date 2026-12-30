@@ -73,22 +73,22 @@ test("lines_vest: each stat says what it gives, and the rest of the vest is as t
     local lines = hover(open({ vest = vest() }), "vest")
     assertEqual(lines[2], "Soulbound")
     assertEqual(lines[3], "92 Armor")
-    assertEqual(lines[4], "+13 Intellect › +195 MP, +0.22% spell crit")
+    assertEqual(lines[4], "+13 Intellect +195 MP, +0.22% spell crit")
     assertEqual(lines[5], "Durability 80 / 80")
     -- red under: the text after the sentence's own stop, or "+1.60% spell hit" on a line that says so already
-    assertEqual(lines[6], "Equip: Increases your spell hit rating by 16. › +1.60%")
+    assertEqual(lines[6], "Equip: Increases your spell hit rating by 16. +1.60%")
     assertEqual(lines[7], "Equip: Increases damage and healing done by magical spells and effects by up to 27.")
     assertEqual(lines[8], "Bloodvine Garb (0/3)")
-    assertEqual(lines[9], "(3) Set: Improves spell hit by 20. › +2.00%")
+    assertEqual(lines[9], "(3) Set: Improves spell hit by 20. +2.00%")
 end)
 
-test("lines: the text is in the skin's quiet gray after an arrow, and the line keeps its own color", function()
+test("lines: the text is in the skin's quiet gray with nothing before it, and the line keeps its own color", function()
     local g = open({ vest = vest() })
     hover(g, "vest")
     local r, gr, b = g.ns.SkinColor("gtip.muted")
     local code = ("|cff%02x%02x%02x"):format(math.floor(r * 255 + 0.5), math.floor(gr * 255 + 0.5), math.floor(b * 255 + 0.5))
-    assertEqual(g.tip.lines[4].left, "+13 Intellect " .. code .. "› +195 MP, +0.22% spell crit|r")
-    assertEqual(g.tip.lines[6].left, "Equip: Increases your spell hit rating by 16. " .. code .. "› +1.60%|r")
+    assertEqual(g.tip.lines[4].left, "+13 Intellect " .. code .. "+195 MP, +0.22% spell crit|r")
+    assertEqual(g.tip.lines[6].left, "Equip: Increases your spell hit rating by 16. " .. code .. "+1.60%|r")
 end)
 
 -- EllesmereUI's Simplified Stats colors the amount and the stat's name, in a callback that runs before ours.
@@ -102,11 +102,11 @@ test("lines_recolored: a line another addon colored first still says what it giv
     g.tips.recolor = recolor
     local lines = hover(g, "vest")
     -- red under: the line looked up by its text alone, colors and all
-    assertEqual(lines[4], "+13 Intellect › +195 MP, +0.22% spell crit")
+    assertEqual(lines[4], "+13 Intellect +195 MP, +0.22% spell crit")
     assertEqual(lines[3], "92 Armor")
-    assertEqual(lines[6], "Equip: Increases your spell hit rating by 16. › +1.60%")
+    assertEqual(lines[6], "Equip: Increases your spell hit rating by 16. +1.60%")
     assertEqual(g.tip.lines[4].left:sub(1, 37), "|cff1eff00+13|r |cffc79c6eIntellect|r")
-    assertEqual(hover(g, "vest")[4], "+13 Intellect › +195 MP, +0.22% spell crit", "and on the next hover")
+    assertEqual(hover(g, "vest")[4], "+13 Intellect +195 MP, +0.22% spell crit", "and on the next hover")
     assertEqual(g.tip.lines[6].left:sub(-2), "|r")
 end)
 
@@ -115,7 +115,7 @@ local AGILITY = { ITEM_MOD_AGILITY_SHORT = 10 }
 test("lines_core_first: the results set to Always in short names, and those set to With Shift with the key", function()
     local core, g = one("+10 Agility", AGILITY, { class = "HUNTER" })
     -- red under: every result at once, which the owner found too long
-    assertEqual(core, "+10 Agility › +20 RAP, +0.50% ranged crit")
+    assertEqual(core, "+10 Agility +20 RAP, +0.50% ranged crit")
     g.keys.shift = true
     local all = hover(g, "item")[2]
     assertEqual(all:sub(1, #core), core, "the same first, then the rest")
@@ -131,10 +131,10 @@ test("lines_your_list: your own order and choices are followed, and Never is nev
     local build = g.ns.Context.Get().build
     g.ns.db.profile.stats.lists = { [build] = { { key = "dodge", when = "shift" }, { key = "armor", when = "always" },
         { key = "rangedAttackPower", when = "never" }, { key = "rangedCrit", when = "never" } } }
-    assertEqual(hover(g, "item")[2], "+10 Agility › +20 armor", "your list edited shows on the next hover")
+    assertEqual(hover(g, "item")[2], "+10 Agility +20 armor", "your list edited shows on the next hover")
     g.keys.shift = true
     local all = hover(g, "item")[2]
-    assertEqual(all:sub(1, #"+10 Agility › +0.50% dodge, +20 armor"), "+10 Agility › +0.50% dodge, +20 armor")
+    assertEqual(all:sub(1, #"+10 Agility +0.50% dodge, +20 armor"), "+10 Agility +0.50% dodge, +20 armor")
     assertTrue(not all:find("RAP", 1, true) and not all:find("ranged", 1, true), all)
 end)
 
@@ -142,7 +142,7 @@ test("lines_only_with_key: a line that gives nothing you set to Always is as the
     local spirit, g = one("+10 Spirit", { ITEM_MOD_SPIRIT_SHORT = 10 }, { class = "HUNTER" }, "forever")
     assertEqual(spirit, "+10 Spirit")
     g.keys.shift = true
-    assertTrue(hover(g, "item")[2]:find("+10 Spirit › ", 1, true) == 1, g.tip.lines[2].left)
+    assertTrue(hover(g, "item")[2]:find("+10 Spirit ", 1, true) == 1, g.tip.lines[2].left)
 end)
 
 test("lines_key: the setting's key counts, on a worn item's tooltip too, and full detail may be on for good", function()
@@ -224,36 +224,36 @@ end)
 test("lines: plain hit is a caster's spell hit, on the line and in the block, and a melee-only rating is not", function()
     local mage = { class = "MAGE" }
     local line, g = one("+16 Hit", { ITEM_MOD_HIT_RATING_SHORT = 16 }, mage, "forever")
-    assertEqual(line, "+16 Hit › +1.60%")
+    assertEqual(line, "+16 Hit +1.60%")
     g.ns.db.profile.summary.enabled = true
     assertTrue(table.concat(hover(g, "item"), "\n"):find("Spell hit", 1, true) ~= nil, "a row in the block")
-    assertEqual((one("+14 Critical Strike", { ITEM_MOD_CRIT_RATING_SHORT = 14 }, mage, "forever")), "+14 Critical Strike › +1.00%")
+    assertEqual((one("+14 Critical Strike", { ITEM_MOD_CRIT_RATING_SHORT = 14 }, mage, "forever")), "+14 Critical Strike +1.00%")
     assertEqual((one("+16 Hit (Melee)", { ITEM_MOD_HIT_MELEE_RATING_SHORT = 16 }, mage, "forever")), "+16 Hit (Melee)")
 end)
 
 test("lines: the item's own line and its enchant's share the stat between them", function()
     local g = open({ item = { stats = { [INT] = 12 }, lines = { "+12 Intellect", { "Enchanted: Intellect +4", ENCHANT } } } })
     local lines = hover(g, "item")
-    assertEqual(lines[2], "+12 Intellect › +180 MP, +0.20% spell crit")
-    assertEqual(lines[3], "Enchanted: Intellect +4 › +60 MP, +0.07% spell crit")
+    assertEqual(lines[2], "+12 Intellect +180 MP, +0.20% spell crit")
+    assertEqual(lines[3], "Enchanted: Intellect +4 +60 MP, +0.07% spell crit")
 end)
 
 test("lines: a line of two stats adds up both, and names a percentage", function()
     local stats = { [STA] = 5, ITEM_MOD_CRIT_RATING_SHORT = 28 }
     local line, g = one("+5 Stamina and +28 Critical Strike", stats, { class = "MAGE", primary = 4 }, "retail")
-    assertEqual(line, "+5 Stamina and +28 Critical Strike › +50 HP, +2.00% crit")
+    assertEqual(line, "+5 Stamina and +28 Critical Strike +50 HP, +2.00% crit")
     g.stock.item.lines[1] = "+28 Critical Strike"
     g.ns.Answer.Drop()
-    assertEqual(hover(g, "item")[2], "+28 Critical Strike › +2.00%")
+    assertEqual(hover(g, "item")[2], "+28 Critical Strike +2.00%")
 end)
 
 test("lines: a figure from a published formula has its mark, unless you switched the marks off", function()
     local g = open({ vest = vest() })
     local answer = g.ns.Answer.For("vest")
     answer.result.mana.estimate = true
-    assertEqual(hover(g, "vest")[4], "+13 Intellect › ~+195 MP, +0.22% spell crit")
+    assertEqual(hover(g, "vest")[4], "+13 Intellect ~+195 MP, +0.22% spell crit")
     g.ns.db.profile.summary.estimates = false
-    assertEqual(hover(g, "vest")[4], "+13 Intellect › +195 MP, +0.22% spell crit")
+    assertEqual(hover(g, "vest")[4], "+13 Intellect +195 MP, +0.22% spell crit")
 end)
 
 test("lines_secret_skipped: a line whose text the game hides is not touched, and the others are", function()
@@ -264,7 +264,7 @@ test("lines_secret_skipped: a line whose text the game hides is not touched, and
     g.tips.lines.vest = { hidden, "+13 Intellect" }
     g.tips.show(g.tip, "vest")
     assertTrue(rawequal(g.tip.lines[2].left, hidden), "written over")
-    assertEqual(bare(g.tip.lines[3].left), "+13 Intellect › +195 MP, +0.22% spell crit")
+    assertEqual(bare(g.tip.lines[3].left), "+13 Intellect +195 MP, +0.22% spell crit")
     restore()
 end)
 
@@ -273,8 +273,8 @@ test("lines_german_strings: a German client's lines are known by its own words",
         "92 Rüstung", "+13 Intelligenz", { "Anlegen: Erhöht den Zaubertrefferwert um 16.", EQUIP } } } }, nil, nil, "deDE")
     local lines = hover(g, "item")
     assertEqual(lines[2], "92 Rüstung")
-    assertEqual(lines[3], "+13 Intelligenz › +195 MP, +0.22% spell crit")
-    assertEqual(lines[4], "Anlegen: Erhöht den Zaubertrefferwert um 16. › +1.60%")
+    assertEqual(lines[3], "+13 Intelligenz +195 MP, +0.22% spell crit")
+    assertEqual(lines[4], "Anlegen: Erhöht den Zaubertrefferwert um 16. +1.60%")
 end)
 
 test("lines: a worn-item tooltip gets the text and no block, another addon's gets nothing", function()
@@ -282,7 +282,7 @@ test("lines: a worn-item tooltip gets the text and no block, another addon's get
     g.ns.db.profile.summary.enabled, g.ns.db.profile.summary.worn = true, true
     for _, name in ipairs({ "ShoppingTooltip1", "ItemRefShoppingTooltip2" }) do
         local lines = hover(g, "vest", g.tips.tooltip(name))
-        assertEqual(lines[4], "+13 Intellect › +195 MP, +0.22% spell crit", name)
+        assertEqual(lines[4], "+13 Intellect +195 MP, +0.22% spell crit", name)
         assertEqual(#lines, 9, name)
     end
     assertEqual(hover(g, "vest", g.tips.tooltip("SomeAddonsTooltip"))[4], "+13 Intellect")

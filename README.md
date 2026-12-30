@@ -33,7 +33,7 @@ and off switch.
 ### On the item's own lines
 
 A line such as `+18 Agility` gets its worth to you after it in soft gray:
-`+18 Agility › +36 RAP, +0.34% ranged crit`. A rating gets its percentage. You see the results that matter most
+`+18 Agility +36 RAP, +0.34% ranged crit`. A rating gets its percentage. You see the results that matter most
 to your build, in short names: HP is health, MP is mana, AP is attack power and RAP is ranged attack power. Hold
 **Shift** for the rest. The items you wear, shown beside the one you're hovering, get the same notes.
 

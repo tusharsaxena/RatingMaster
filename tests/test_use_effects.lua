@@ -208,7 +208,7 @@ test("use_effect_tooltip: the trinket of the first smoke round, by the data as i
     local g = open({ fang = { lines = { { FANG_LINE, USE } }, spell = FANG }, old = {} }, { class = "HUNTER", links = { [5] = "old" }, data = true })
     g.ns.db.profile.summary.uncounted = true
     local text, lines = hover(g, "fang")
-    assertTrue(lines[2]:sub(1, #FANG_LINE) == FANG_LINE and lines[2]:find("› +", 1, true) ~= nil, lines[2])     -- glyph: data
+    assertTrue(lines[2]:sub(1, #FANG_LINE) == FANG_LINE and lines[2]:find("+", 1, true) ~= nil, lines[2])
     has(text, "On use, 10% of the time: +")
     hasNot(text, "None of the stats")
 end)
