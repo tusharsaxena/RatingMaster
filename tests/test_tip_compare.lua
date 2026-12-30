@@ -95,6 +95,16 @@ test("hide_only_delta_lines: the game's changes go, and the worn item and other 
     end
 end)
 
+test("hide_recolored: changes another addon colored first go all the same", function()
+    local g = open()
+    local show = "|cffff2020-7|r |cffabd473Agility|r"
+    g.spec.answer = function() return { AGILITY, HIT } end
+    g.spec.delta = { show, HIT }
+    assertGone(compare(g))
+    g.spec.delta = { "|cffff2020-8|r |cffabd473Agility|r", HIT }                 -- another amount is not the same line
+    assertUntouched(g)
+end)
+
 test("hide: the second worn ring loses its own lines, and one the game says nothing under is left alone", function()
     local g = open({ more = { { guid = "worn2" } } })
     assertGone(compare(g, true))

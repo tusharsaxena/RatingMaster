@@ -285,10 +285,11 @@ Total.
 - tip: on Retail the block shows Retail's stats
 - tip_ratingbuster_line: with RatingBuster on, chat says once a session why each stat is explained twice
 
-### test_tip_lines.lua (18)
+### test_tip_lines.lua (19)
 
 - lines_vest: each stat says what it gives, and the rest of the vest is as the game wrote it
 - lines: the text is in the skin's yellow, and the line keeps its own color after it
+- lines_recolored: a line another addon colored first still says what it gives, in that addon's colors
 - lines_max_two: two results at most, in your order, and full detail shows them all
 - lines: many results go on rows of their own, none wider than a line of two
 - lines_idempotent: a line is written once, however often the tooltip is told of
@@ -306,9 +307,10 @@ Total.
 - lines: the key works with the block switched off, and an item still loading gets its text later
 - lines: a repeat hover makes no garbage of ours
 
-### test_tip_compare.lua (9)
+### test_tip_compare.lua (10)
 
 - hide_only_delta_lines: the game's changes go, and the worn item and other addons' lines stay
+- hide_recolored: changes another addon colored first go all the same
 - hide: the second worn ring loses its own lines, and one the game says nothing under is left alone
 - hide_swap_hint: the key hint and the name of the second item go with them
 - hide_off_untouched: the switch, the block's switch, General visibility and disable each leave them
@@ -550,8 +552,8 @@ Total.
 | test_answer.lua | 13 |
 | test_stat_lists.lua | 5 |
 | test_item_tip.lua | 33 |
-| test_tip_lines.lua | 18 |
-| test_tip_compare.lua | 9 |
+| test_tip_lines.lua | 19 |
+| test_tip_compare.lua | 10 |
 | test_preview.lua | 19 |
 | test_talents.lua | 2 |
 | test_probe.lua | 21 |
@@ -573,4 +575,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **395** |
+| **Total** | **397** |

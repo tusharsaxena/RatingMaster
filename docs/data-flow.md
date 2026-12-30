@@ -133,8 +133,9 @@ what is not gear). It is the one call the tooltip needs.
 An item tooltip is filled → `ItemTip` → `Answer.For(link)` → `TipLines.Build` → `TipLines.Write`.
 
 - The reader keeps what each line gives in `item.lines`, by the text the client sent. The tooltip's lines are looked up
-  by their text there, so an unknown line, and one another addon wrote, is left alone. A line that was written reads
-  differently after, so it cannot be written twice.
+  by their text there, so an unknown line, and one another addon wrote, is left alone. One that another
+  addon only colored, as EllesmereUI's Simplified Stats does, is looked up without its colors and keeps them. A line
+  that was written reads differently after, so it cannot be written twice.
 - A line gets its share of `answer.result`, the numbers the block shows. An item's own Intellect and its enchant's then add up
   to the block's figure.
 - Results come in the order of your stat list: the *always* ones, at most `lines.most`, and in full detail the *shift*

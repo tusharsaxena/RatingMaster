@@ -39,9 +39,15 @@ local function headerOf(tip, count)
     return nil
 end
 
+-- Whether a line reads as the client answered, whatever colors another addon gave it since.
+local function same(text, line)
+    if text == line then return true end
+    return text ~= nil and NS.LineText.Plain(text) == NS.LineText.Plain(line)
+end
+
 local function sameFrom(tip, first, lines)
     for i = 1, #lines do
-        if textOf(tip, first + i - 1) ~= lines[i] then return false end
+        if not same(textOf(tip, first + i - 1), lines[i]) then return false end
     end
     return true
 end

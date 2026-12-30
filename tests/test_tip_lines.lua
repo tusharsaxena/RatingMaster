@@ -92,6 +92,24 @@ test("lines: the text is in the skin's yellow, and the line keeps its own color 
     assertEqual(g.tip.lines[6].left, "Equip: Increases your spell hit rating by 16 " .. code .. "(+1.60%)|r.")
 end)
 
+-- EllesmereUI's Simplified Stats colors the amount and the stat's name, in a callback that runs before ours.
+local function recolor(text)
+    local sign, amount, name = text:match("^([+-]?)([%d,.]+) (%a+)$")
+    return amount and ("|cff1eff00%s%s|r |cffc79c6e%s|r"):format(sign, amount, name) or nil
+end
+
+test("lines_recolored: a line another addon colored first still says what it gives, in that addon's colors", function()
+    local g = open({ vest = vest() })
+    g.tips.recolor = recolor
+    local lines = hover(g, "vest")
+    -- red under: the line looked up by its text alone, colors and all
+    assertEqual(lines[4], "+13 Intellect (+195 mana, +0.22% spell crit)")
+    assertEqual(lines[3], "92 Armor")
+    assertEqual(lines[6], "Equip: Increases your spell hit rating by 16 (+1.60%).")
+    assertEqual(g.tip.lines[4].left:sub(1, 37), "|cff1eff00+13|r |cffc79c6eIntellect|r")
+    assertEqual(hover(g, "vest")[4], "+13 Intellect (+195 mana, +0.22% spell crit)", "and on the next hover")
+end)
+
 test("lines_max_two: two results at most, in your order, and full detail shows them all", function()
     local agility = { ITEM_MOD_AGILITY_SHORT = 10 }
     local rogue = { class = "ROGUE" }
