@@ -71,4 +71,10 @@ test("skin picker: the first login's waits for the idle moment, and one closed o
     S.RunIdle("RatingMaster:skinPicker")
     -- red under: a job that calls MaybeShowSkinPicker without asking, which shuts one `/rtm skin` opened
     T.assertEqual(up() + hid(), 0, "closed since")
+
+    ns, S, up = login()
+    ns.RunSkinVerb()
+    local before = up()
+    S.RunIdle("RatingMaster:skinPicker")
+    T.assertEqual(up(), before, "opened since: it is not shown anew")
 end)

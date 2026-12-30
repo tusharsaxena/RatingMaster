@@ -283,3 +283,24 @@ test("answer: Pawn's window closing while the addon is off drops nothing", funct
     -- red under: a hook that does not ask whether the addon stands down (slash-commands-§7)
     assertEqual(drops, 0)
 end)
+
+test("answer: an item whose effect had no words is read anew after a while", function()
+    local ns, m = character("forever", { links = {} })
+    local reads = 0
+    ns.Reader.Read = function(link)
+        reads = reads + 1
+        return { link = link, equipLoc = "INVTYPE_CHEST", classID = 4, subClassID = 1, stats = {}, uncounted = {}, lines = {},
+                 wordless = reads == 1 or nil }
+    end
+    m.__now = 100
+    ns.Answer.For("|Hitem:1|h")
+    ns.Answer.For("|Hitem:1|h")
+    assertEqual(reads, 1)
+    m.__now = 131
+    ns.Answer.For("|Hitem:1|h")
+    -- red under: a given-up item kept until your gear changes, though its words came since
+    assertEqual(reads, 2)
+    m.__now = 200
+    ns.Answer.For("|Hitem:1|h")
+    assertEqual(reads, 2, "and then it is kept like any other")
+end)

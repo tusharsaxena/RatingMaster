@@ -247,7 +247,7 @@ Total.
 - score_main_attribute: a Retail gem read as every main attribute is weighed once, as yours
 - score_for_pawn: points two of Pawn's parts share go over once, and what is left under its own name
 
-### test_answer.lua (18)
+### test_answer.lua (19)
 
 - answer: a link comes back read, converted and compared
 - answer_cached_until_signature: a repeat is the same table, until your gear changes
@@ -267,6 +267,7 @@ Total.
 - answer_second_copy: a ring goes against both of yours, a unique one against its twin
 - answer_second_copy: the item tooltip's data stands in where the client has no such call
 - answer: Pawn's window closing while the addon is off drops nothing
+- answer: an item whose effect had no words is read anew after a while
 
 ### test_use_effects.lua (14)
 
@@ -628,7 +629,7 @@ Total.
 | test_converter.lua | 23 |
 | test_comparer.lua | 18 |
 | test_score.lua | 17 |
-| test_answer.lua | 18 |
+| test_answer.lua | 19 |
 | test_use_effects.lua | 14 |
 | test_stat_lists.lua | 5 |
 | test_item_tip.lua | 44 |
@@ -656,4 +657,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **470** |
+| **Total** | **471** |

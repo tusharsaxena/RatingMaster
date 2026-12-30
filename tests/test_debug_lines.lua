@@ -112,7 +112,7 @@ test("debug_tip_loading: an item still loading, that came, or was given up", fun
     g.loading = nil
     g.m.__fireTimers()
     -- red under: a follow that writes nothing
-    assertLast(g, "Tip", 2, "nothing is loading any more for new")
+    assertLast(g, "Tip", 2, "no longer waited for: new")
     for _ = 1, 3 do g.tips.show(g.tip, "new") end
     assertEqual(lines(g, "Tip"), 2, "said once")
 

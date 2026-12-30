@@ -135,13 +135,15 @@ local function readLine(read, line)
     end
 end
 
--- An effect whose words never come is listed as not counted in the end, like the percentages below.
-local EMPTY_TRIES = 10
-local asked = {}
+-- An effect whose words never come is listed as not counted in the end, like the percentages below. By the clock: a bag
+-- item is read five times a second. It ends before modules/ItemTip.lua stops asking, which is after three seconds.
+local EMPTY_WAIT = 2.5
+local since = {}                                           -- [link] = when its words were first missing
 local function stillEmpty(read)
     if not read.pending then return false end
-    asked[read.link] = (asked[read.link] or 0) + 1
-    return asked[read.link] <= EMPTY_TRIES
+    local now = GetTime()
+    since[read.link] = since[read.link] or now
+    return now - since[read.link] < EMPTY_WAIT
 end
 
 local function readLines(lines, link)
@@ -283,5 +285,5 @@ function Reader.Read(link)
     if read.set then read.set.id = facts.setID end
     return { link = link, name = facts.name, quality = facts.quality, equipLoc = facts.equipLoc, classID = facts.classID, subClassID = facts.subClassID,
              stats = out, use = read.use, uncounted = read.uncounted, set = read.set, barred = read.barred,
-             lines = read.lines }
+             lines = read.lines, wordless = read.pending }
 end

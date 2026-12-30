@@ -122,6 +122,7 @@ end
 -- ---------------------------------------------------------------------------------------------
 
 local quietClose = false
+local offered = false                    -- the picker was up this session, whoever asked for it
 
 local function pickerSpec()
     return {
@@ -165,15 +166,17 @@ function NS.MaybeShowSkinPicker()
         return nil
     end
     if NS.Compat.InCombatLockdown() then return nil end
-    return O.SkinPicker(pickerSpec())
+    local win = O.SkinPicker(pickerSpec())
+    offered = offered or win ~= nil
+    return win
 end
 
 --- The first login's picker. Building it is work nobody asked for, so it waits for the idle moment after the login
---- (performance-§13). A picker closed since is not offered, and MaybeShowSkinPicker is not asked then: it would take down
---- one the player opened with `/rtm skin`.
+--- (performance-§13). One that was up since, or closed, is not offered: MaybeShowSkinPicker would show it anew or take
+--- down one the player opened with `/rtm skin`.
 function NS.OfferSkinPicker()
     if NS.GetSetting(PICKER_PATH) == true then return end
-    local function offer() if NS.GetSetting(PICKER_PATH) ~= true then NS.MaybeShowSkinPicker() end end
+    local function offer() if not offered and NS.GetSetting(PICKER_PATH) ~= true then NS.MaybeShowSkinPicker() end end
     local Stepper = LibStub and LibStub("LibKa0s-Stepper-1.0", true)
     if Stepper then Stepper.WhenIdle("RatingMaster:skinPicker", offer) else NS.addon:ScheduleTimer(offer, 2) end
 end
@@ -184,6 +187,7 @@ function NS.RunSkinVerb()
     local win, why
     if O and type(O.SkinVerb) == "function" then
         win, why = O.SkinVerb(pickerSpec())
+        offered = offered or win ~= nil
     else
         why = "absent"
     end

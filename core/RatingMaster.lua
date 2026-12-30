@@ -164,6 +164,7 @@ end
 -- ---------------------------------------------------------------------------------------------
 
 local function reloadProfile()
+    NS.ReadLive()               -- first, so that nothing below can leave a hover on the old profile
     NS.HideSkinPicker()
     NS:RunMigrations()
     NS.ReadLive()
@@ -180,6 +181,7 @@ end
 
 function addon:OnInitialize()
     NS:InitDB()
+    NS.ReadLive()
     NS:RunMigrations()          -- before anything reads NS.db.profile (savedvariables-§1)
     NS.ReadLive()
     NS.RegisterFadeConfig()     -- the General > Window tab drives every fade (core/WidgetsSetup.lua)

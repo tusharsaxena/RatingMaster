@@ -32,9 +32,12 @@ local TRIES = 10                         -- how often an answer whose figure is 
 local answers, spares, items, tries, held = {}, {}, {}, {}, 0      -- `spares` are the answers for a second copy
 local signature, source, weights, useEffects
 local listening = false
+local AGAIN = 30                         -- seconds until an item whose effect had no words is read anew
+local again                              -- when that is, while there is such an item
 
 function Answer.Drop()
     answers, spares, items, tries, held = {}, {}, {}, {}, 0
+    again = nil
 end
 
 -- Pawn tells nobody when a scale is edited, but its window has to close before you look at an item again. The hook cannot
@@ -44,6 +47,7 @@ local function listen()
 end
 
 local function refresh(now)
+    if again and GetTime() >= again then Answer.Drop() end
     local cfg = NS.Live.upgrade
     if now == signature and cfg.source == source and cfg.weights == weights and cfg.useEffects == useEffects then return end
     signature, source, weights, useEffects = now, cfg.source, cfg.weights, cfg.useEffects
@@ -55,6 +59,7 @@ local function itemOf(link)
     if not item then
         item, why = NS.Reader.Read(link)
         items[link] = item
+        if item and item.wordless then again = again or GetTime() + AGAIN end
     end
     return item, why
 end

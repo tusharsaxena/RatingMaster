@@ -18,6 +18,10 @@ What the addon does not do, or does not know, today. What it leaves alone on pur
   `GetItemStats` has left over. Any other line stays as it is, though its stat is counted in the block.
 - A percentage the line prints itself gets nothing more. Agility and the like show what they give, never what a talent
   makes of the attribute.
+- An effect whose words the client does not send within 2.5 seconds is listed as not counted, and looked at again half a
+  minute later.
+- Points of attack power for melee alone go to Pawn as attack power, which it counts for ranged attacks too. Only a change of
+  two use effects at once can bring that about.
 - With the block switched off, a `~` has no footnote.
 - A worn item beside the main tooltip that is still loading stays as it is until the next hover.
 - A line's text is found by comparing it whole, colors aside. An addon that puts an item's lines in other words before this

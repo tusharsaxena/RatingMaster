@@ -145,7 +145,7 @@ local function follow(tip, link, guid, why)
     local one = waiting[tip]
     if why == "secret" or not one or not one.loading or one.link ~= link then return end
     one.loading = false
-    NS.Debug("Tip", "nothing is loading any more for %s", link)
+    NS.Debug("Tip", "no longer waited for: %s", link)
 end
 
 -- The tooltips the block goes on. A worn-item tooltip beside one of them gets the text on its lines alone.
