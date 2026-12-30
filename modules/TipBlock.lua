@@ -209,7 +209,11 @@ local function drawBadge(tip, pool, at, badge)
 end
 
 -- What the last fill used and this one does not, off now: the library would take it down a frame later.
-local function hideRest(pool)
+local function hideRest(pool, badge)
+    if pool.badge and not badge then
+        pool.badge:Hide()
+        pool.badgeArt:Hide()
+    end
     for i = pool.texts + 1, #pool.text do pool.text[i]:Hide() end
     for i = pool.bars + 1, #pool.bar do
         pool.bar[i]:Hide()
@@ -234,7 +238,7 @@ local function hangAll(tip, view, first)
         if line.label then drawLabel(tip, pool, at, line.label, geometry) end
         if line.bar then drawBar(tip, pool, at, line, geometry) end
     end
-    hideRest(pool)
+    hideRest(pool, view.badge)
     return pool
 end
 

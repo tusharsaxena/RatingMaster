@@ -128,8 +128,10 @@ test("tip: the badge says the figure, and stays when the heading is off", functi
     assertEqual(badge().to.line, row(g, "Against your worn chest").at)
     g.cfg.badge = false
     g.tips.show(g.tip, "new")
-    g.m.__fireTimers()                   -- the library hides what was not hung again in the next frame
-    assertEqual(badge(), nil)
+    assertEqual(badge(), nil, "red under: the last item's figure on a line of this one for a frame")
+    g.cfg.badge = true
+    g.tips.show(g.tip, "new")
+    assertEqual(badge().text, "Upgrade 30.0%", "and it comes back")
 end)
 
 test("tip: an empty slot, an item you wear and an item of no use", function()
