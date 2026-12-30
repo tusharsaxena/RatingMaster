@@ -61,8 +61,9 @@ Ka0s Range Master's. Verbs: [slash-dispatch.md](slash-dispatch.md).
 ## Event Subscriptions
 
 All through `NS.FEATURE_EVENTS`, which the stand-down drops and the stand-up re-registers (slash-commands-§7).
-`PLAYER_REGEN_DISABLED` ends test mode and starts the probe's combat check when one is armed. Thirteen more tell
-`modules/Context.lua` that your gear, talents, role, level or numbers moved; their handlers only set a mark. Eight of those
+`PLAYER_REGEN_DISABLED` ends test mode and starts the probe's combat check when one is armed. Fourteen more tell
+`modules/Context.lua` that your gear, talents, role, level, numbers or known spells moved (a trainer teaching you to dual
+wield is the one spell that counts); their handlers only set a mark. Eight of those
 (level, talents, specialization, and your numbers) also redraw the live preview while it is up.
 `MODIFIER_STATE_CHANGED` tells `modules/ItemTip.lua` that the key for full detail moved; `/rtm probe shift` hears it too, on
 a target of its own, while it waits for its two key presses. The lifecycle and the latch:

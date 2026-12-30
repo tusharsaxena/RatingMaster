@@ -108,7 +108,8 @@ calls it.
 - Pawn's scale is the one you show for your specialization or talent tree, your own before a built-in one. With
   neither to go by, it is the class's scale that values the new item highest. LibKa0s picks it.
 - The value read from Pawn counts the enchant and gems, as the rows above the figure do. Pawn's own tooltip lines leave
-  them out, so its percentage can differ.
+  them out, so its percentage can differ. Pawn keeps nothing for an item without stats, such as a trinket with only a
+  use effect: that one counts as 0. An item with stats that Pawn has no value for yet is `"pending"`.
 - No old value above zero means no percentage. When both sides are worth nothing there is no figure.
 - Own weights take what comes off as the comparison adds it up (`Comparer.Taken`): of two weapons, the main hand's damage
   per second and speed.

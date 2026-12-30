@@ -196,6 +196,7 @@ L["Ranged attack power"] = true
 L["Ranged crit"] = true
 L["Ranged hit"] = true
 L["Ranged weapon damage per second"] = true
+L["RatingBuster is on too, so item tooltips explain each stat twice. Turn one of the two addons off to see it once."] = true
 L["Record what this client answers \226\128\148 also `/rtm probe combat` and `/rtm probe shift`"] = true
 L["Recorded %d of %d. Now do the same on an item you are wearing."] = true
 L["Reload your interface (/reload) to finish changing the skin."] = true

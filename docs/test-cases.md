@@ -207,7 +207,7 @@ Total.
 - compare_best_needs_score: no figure, no recommendation
 - compare: a slot whose item could not be read is pending, never empty
 
-### test_score.lua (14)
+### test_score.lua (15)
 
 - score_percent: new less old, over old
 - score_zero_old_value: no percentage without something to take it of
@@ -215,6 +215,7 @@ Total.
 - score_pawn_enchanted: Pawn's value counts the enchant and gems
 - score: the Pawn scale is the one you show for your specialization or tree, your own first
 - score_pawn_not_ready_nil: no figure while Pawn starts up or has not read an item, and it says to ask again
+- score_pawn_no_stats_is_zero: to Pawn too, an item with nothing but a use or proc effect is worth nothing
 - score: an error of Pawn's is no figure, and never ours
 - score_auto_order: Pawn first, then your weights, then nothing
 - score: every stat the reader knows can be weighed, each on its own
@@ -224,7 +225,7 @@ Total.
 - score_import_plain_hit_once: a scale with a plain and a spell weight values the same points once
 - score: a string that is no scale says why, and Retail leaves out what it does not have
 
-### test_answer.lua (12)
+### test_answer.lua (13)
 
 - answer: a link comes back read, converted and compared
 - answer_cached_until_signature: a repeat is the same table, until your gear changes
@@ -236,6 +237,7 @@ Total.
 - answer: something hidden answers secret, whichever item hides it, and is asked again
 - answer: an item your class can never use has results and no comparison
 - answer: a figure Pawn still owes comes at a later hover, and is not asked for without end
+- answer: with Pawn, a worn trinket without stats is the one to replace
 - answer: closing Pawn's window lets go of figures its scales may have changed
 - answer: turned off, it holds on to nothing; and it never grows without end
 
@@ -247,7 +249,7 @@ Total.
 - lists: Retail follows the main attribute, and the class before a specialization is chosen
 - lists: your own order and choice are used, with what it does not name added after it
 
-### test_item_tip.lua (32)
+### test_item_tip.lua (33)
 
 - tip_table_rows: each stat has its total and its change, in your list's order
 - tip: the figures shown, the heading, the badge and unchanged stats follow the settings
@@ -281,6 +283,7 @@ Total.
 - tip: a hover does not ask the skin for the same colors again, and a change of looks shows on the next one
 - tip: standing down stops the learning of the client's words, and standing up goes on with it
 - tip: on Retail the block shows Retail's stats
+- tip_ratingbuster_line: with RatingBuster on, chat says once a session why each stat is explained twice
 
 ### test_tip_lines.lua (18)
 
@@ -543,10 +546,10 @@ Total.
 | test_context.lua | 13 |
 | test_converter.lua | 22 |
 | test_comparer.lua | 18 |
-| test_score.lua | 14 |
-| test_answer.lua | 12 |
+| test_score.lua | 15 |
+| test_answer.lua | 13 |
 | test_stat_lists.lua | 5 |
-| test_item_tip.lua | 32 |
+| test_item_tip.lua | 33 |
 | test_tip_lines.lua | 18 |
 | test_tip_compare.lua | 9 |
 | test_preview.lua | 19 |
@@ -570,4 +573,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **392** |
+| **Total** | **395** |

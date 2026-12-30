@@ -85,7 +85,7 @@ skin picker opens, and the settings do not. Close it and `/reload` → it does n
 - Result (Retail):
 - Result (WoW Forever):
 
-**TIP-3. The badge.** Client: both. With Pawn on, hover an upgrade and a downgrade → a green **Upgrade** or red **Downgrade** badge at the right of the heading, with rounded corners and words you can read.
+**TIP-3. The badge.** Client: both. With Pawn on, hover an upgrade and a downgrade → a green **Upgrade** or red **Downgrade** badge at the right of the heading, with rounded corners and words you can read. If you can, wear a trinket that has only a use or proc effect and hover one with stats → **Upgrade** too.
 
 - Result (Retail):
 - Result (WoW Forever):
@@ -120,8 +120,9 @@ skin picker opens, and the settings do not. Close it and `/reload` → it does n
 - Result (Retail):
 - Result (WoW Forever):
 
-**TIP-10. An enchanted item.** Client: both. Hover a bag item and a worn one that carry an enchant, holding Shift → the enchant's stats are part of **This item**, and
-of the change for the worn one. On WoW Forever use an enchant with two stats, such as `Stamina +4 and Armor +32`. One that
+**TIP-10. An enchanted item.** Client: both. Two hovers, both of bag items and both holding Shift. First a bag item that carries an enchant →
+the enchant's stats are part of **This item**. Then a bag item for a slot where the piece you wear carries an enchant → the
+change counts the enchant you would lose. The worn piece itself has no block unless **Show on items you wear** is on. On WoW Forever use an enchant with two stats, such as `Stamina +4 and Armor +32`. One that
 is listed under **Not counted** is one of those named in [known-limitations.md](known-limitations.md).
 
 - Result (Retail):
@@ -137,7 +138,7 @@ is listed under **Not counted** is one of those named in [known-limitations.md](
 - Result (Retail):
 - Result (WoW Forever):
 
-**TIP-13. RatingBuster beside it.** Client: WoW Forever. With RatingBuster on too, hover five items and hold Shift → each addon writes its own text once, and no Lua error.
+**TIP-13. RatingBuster beside it.** Client: WoW Forever. Log in with RatingBuster on too → one chat line says that both explain each stat. `/rtm disable`, then `/rtm enable` → it is not said again. Then hover five items and hold Shift → each addon writes its own text once, and no Lua error.
 
 - Result (WoW Forever):
 
@@ -327,8 +328,10 @@ beside them. Close the picker → the preview goes. Pick a skin with the eye on 
 - Result (WoW Forever):
 
 **PREV-7. Its title bar, and how fast it opens.** Client: both. The title reads **Rating Master · Live preview**, with no
-"Ka0s". Point at its close mark → a one-line tooltip above it. Then `/rtm debug on` and turn test mode on → the console has a
-`[TIMING] live preview (first)` line. Write its ms down (the first open aims at 50 or less, a later one at 16).
+"Ka0s". Point at its close mark → a one-line tooltip above it. For the time, `/reload` first, because only the
+first opening of a session is marked. Then `/rtm debug on` and turn test mode on → the console has a
+`[TIMING] live preview (first)` line. Write its ms down (50 or less is the aim). Turn test mode off and on again → a
+`[TIMING] live preview` line without `(first)`, which aims at 16.
 
 - Result (Retail):
 - Result (WoW Forever):

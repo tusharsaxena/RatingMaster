@@ -582,3 +582,19 @@ test("tip: on Retail the block shows Retail's stats", function()
     assertEqual(row(g, "Intellect").right, "+3")
     assertEqual(row(g, "Spell hit"), nil)
 end)
+
+test("tip_ratingbuster_line: with RatingBuster on, chat says once a session why each stat is explained twice", function()
+    local function said(loaded)
+        local ns, m = character("forever", { change = function(m)
+            Tip.install(m)
+            m.C_AddOns.IsAddOnLoaded = function(name) return loaded and name == "RatingBuster", loaded end
+        end })
+        ns.SetByPath("enabled", false)
+        ns.SetByPath("enabled", true)
+        local count = 0
+        for _, line in ipairs(m.__printed()) do if line:find("RatingBuster", 1, true) then count = count + 1 end end
+        return count
+    end
+    assertEqual(said(true), 1, "red under: none, or one more each time the addon is turned on")
+    assertEqual(said(false), 0)
+end)

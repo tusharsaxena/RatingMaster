@@ -96,9 +96,10 @@ local function pawnReader(item, ctx)
         local sum = 0
         for _, one in ipairs(items) do
             local value = Compat.PawnValue(one.link, scale)
-            -- Pawn never keeps an item it reads no stat on, so for one of those the answer is final.
-            if not value then return nil, next(one.stats) ~= nil and "pending" or nil end
-            sum = sum + value
+            -- Pawn never keeps an item it reads no stat on, so one of those is worth nothing, as by your own weights. Any
+            -- other it has not read yet.
+            if not value and next(one.stats) ~= nil then return nil, "pending" end
+            sum = sum + (value or 0)
         end
         return sum
     end

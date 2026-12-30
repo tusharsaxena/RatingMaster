@@ -5,7 +5,7 @@
 <br>
 [![License](https://img.shields.io/badge/License-MIT-orange)](LICENSE)
 [![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)](https://github.com/tusharsaxena/WowAddonStandards)
-[![Tests](https://img.shields.io/badge/Tests-392%2F392_passing-green)](docs/automated-tests/RESULTS.md)
+[![Tests](https://img.shields.io/badge/Tests-395%2F395_passing-green)](docs/automated-tests/RESULTS.md)
 
 An item says +13 Intellect. Rating Master tells you what that means for the character
 you're playing, right in the item's tooltip: on WoW Forever, about 195 mana and a bit of spell crit.
@@ -100,6 +100,7 @@ Everything else is under **Settings → AddOns → Ka0s Rating Master** (`/rtm` 
 | -------- | ------ |
 | Why is there no table on an item I'm wearing? | There's nothing to compare it with. Turn on **Show on items you wear** on the Comparison page to see its totals. |
 | Does it work with Pawn? | Yes. Pawn's own lines stay as they are, and its scores drive the upgrade figure. |
+| Can I run it beside RatingBuster? | You can, but each stat is then explained twice. A chat line reminds you once per session. |
 | Why isn't the upgrade figure the same as Pawn's? | Pawn leaves enchants out of the percentage it prints. Rating Master counts them, so the figure matches the table under it. |
 | Why `/rtm` and not `/rm`? | `/rm` already opens Ka0s Range Master, and one addon shouldn't take another's command. |
 | Does it work in other languages? | It reads items in your game's language. The text it adds is in English. |

@@ -160,6 +160,17 @@ test("answer: a figure Pawn still owes comes at a later hover, and is not asked 
     assertEqual(pawn.asked, asked)
 end)
 
+test("answer: with Pawn, a worn trinket without stats is the one to replace", function()
+    local pawn = { values = { new = { S = { 13, 13 } }, good = { S = { 10, 10 } } }, starter = { [2] = "S" }, scales = {} }
+    local who = { spec = 63, links = { [13] = "good", [14] = "blank" }, change = function(m) fakePawn(m, pawn) end }
+    local function trinket(stats) return { stats, "INVTYPE_TRINKET", 4, 0 } end
+    local Answer = game("retail", who, { new = trinket({ [INT] = 13 }), good = trinket({ [INT] = 10 }), blank = trinket({}) })
+    local got = Answer.For("new").comparison
+    assertEqual(got.columns[1].upgrade.kind, "up")
+    assertEqual(got.columns[2].upgrade and got.columns[2].upgrade.kind, "up", "red under: no figure, no best swap and no badge")
+    assertEqual(got.best, 2)
+end)
+
 test("answer: closing Pawn's window lets go of figures its scales may have changed", function()
     local pawn = { values = { new = { S = { 12, 12 } }, old = { S = { 10, 10 } } }, starter = { [2] = "S" }, scales = {} }
     local who = { spec = 63, links = { [5] = "old" }, change = function(m) fakePawn(m, pawn) end }

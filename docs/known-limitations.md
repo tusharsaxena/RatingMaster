@@ -10,7 +10,8 @@ What the addon does not do, or does not know, today. What it leaves alone on pur
 - The live preview has no result from the game yet either: its place, its size and its layers were worked out from Blizzard's source.
 - The logo is the collection's Ka0s shield, standing in until Rating Master has its own.
 
-- Next to RatingBuster both addons write what a stat gives, so a tooltip says it twice. Nothing warns about it.
+- Next to RatingBuster both addons write what a stat gives, so a tooltip says it twice. One chat line a session says so,
+  and neither addon is turned off.
 
 ## The text on item lines
 
@@ -100,7 +101,8 @@ What the addon does not do, or does not know, today. What it leaves alone on pur
 ## The upgrade figure
 
 - It is about the item, not your whole character, and it can differ from Pawn's own figure, which leaves enchants out.
-- A trinket whose worth is all in a use or proc effect is worth nothing to it.
+- A trinket whose worth is all in a use or proc effect is worth nothing to it, with Pawn as with your
+  own weights. Against one of those there is a badge and no percentage.
 - Pawn does not say when a scale is edited. Kept figures are dropped when its window closes, so a change made any
   other way waits for a change of gear or a `/reload`.
 - A bear is valued as a cat unless you were given the tank role, or show a Pawn scale of your own.

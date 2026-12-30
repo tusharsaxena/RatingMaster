@@ -216,13 +216,25 @@ local learning = Stepper and Stepper:New({
 
 local function learn() if learning then learning:Start() else warm(1) end end
 
+-- RatingBuster writes the same facts, so each stat reads twice. One line a session says why; nothing is turned off
+-- (spec §8).
+local told = false
+local function tellOfRatingBuster()
+    if told or not Compat.Read("boolean", 1, "C_AddOns.IsAddOnLoaded", "RatingBuster") then return end
+    told = true
+    NS.Print(NS.L["RatingBuster is on too, so item tooltips explain each stat twice. Turn one of the two addons off to see it once."])
+end
+
 --- For the diagnostics report and the suites.
 function ItemTip.Counters() return hooked, counters.drawn, counters.written end
 
 NS.STAND_UP[#NS.STAND_UP + 1] = function()
     if not block then return end
     hooked = TB.HookType("Item", onItem)
-    if hooked then NS.addon:ScheduleTimer(learn, WARM_AFTER) end
+    if hooked then
+        NS.addon:ScheduleTimer(learn, WARM_AFTER)
+        tellOfRatingBuster()
+    end
     if watched then return end                                         -- these hooks stay, and do nothing while it is down
     watched = true
     Compat.HookFilled(GameTooltip, onFilled)

@@ -105,10 +105,23 @@ test("score_pawn_not_ready_nil: no figure while Pawn starts up or has not read a
     got, why = Score.Upgrade(new, { old }, own, ctx)
     assertEqual(got, nil)
     assertEqual(why, "pending")
-    -- Pawn keeps nothing for an item it reads no stat on, so asking again would never end.
-    got, why = Score.Upgrade(new, { item("old", {}) }, own, ctx)
-    assertEqual(got, nil)
+end)
+
+test("score_pawn_no_stats_is_zero: to Pawn too, an item with nothing but a use or proc effect is worth nothing", function()
+    local Score, ctx = on("retail", FIRE, pawnOf({ new = { ["Mage: Fire"] = { 120, 120 } } }))
+    local cfg, new, blank = { source = "pawn" }, item("new", { intellect = 5 }), item("blank")
+    local got, why = Score.Upgrade(new, { blank }, cfg, ctx)
+    assertEqual(got and got.kind, "up", "red under: no figure, because Pawn keeps nothing for an item without stats")
+    assertEqual(got.percent, nil)
     assertEqual(why, nil)
+    got = Score.Upgrade(blank, { new }, cfg, ctx)
+    assertEqual(got and got.kind, "down")
+    near(got.percent, 100)
+    got, why = Score.Upgrade(blank, { item("other") }, cfg, ctx)
+    assertEqual(got, nil, "nothing against nothing says nothing")
+    assertEqual(why, nil, "and asking again would never end")
+    -- An item with stats that Pawn has not read yet is still waited for.
+    assertEqual(select(2, Score.Upgrade(blank, { item("late", { intellect = 4 }) }, cfg, ctx)), "pending")
 end)
 
 test("score: an error of Pawn's is no figure, and never ours", function()

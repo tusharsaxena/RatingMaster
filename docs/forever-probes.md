@@ -71,8 +71,8 @@ sheet reads them.
 Result:
 
 **P-HP. Stamina, Agility and Spirit.** From step 6: `UnitHPPerStamina`, `GetDodgeChanceFromAttribute`,
-`GetManaRegenFromSpirit` and `GetHealthRegenFromSpirit`, beside `main` → `sheet`. Assumed: 10 health for each
-Stamina past the first 20; dodge as a fraction for your current Agility; regen per second for your current Spirit.
+`GetManaRegenFromSpirit` and `GetHealthRegenFromSpirit`, beside `main` → `sheet`. Assumed: 15 health for each
+Stamina past the first 20, which is what the run of 2026-12-30 saved; dodge as a fraction for your current Agility; regen per second for your current Spirit.
 
 Result:
 
