@@ -17,8 +17,9 @@ NS.defaults = {
             font = "", texture = "", outline = "hud", pickerSeen = false,
         },
         -- The upgrade figure (modules/Score.lua): where it comes from (auto, pawn, weights, off), and your own
-        -- weights, { [Context.Get().build] = { [Score.Keys() key] = n } }. Written whole, never in place.
-        upgrade = { source = "auto", weights = {} },
+        -- weights, { [Context.Get().build] = { [Score.Keys() key] = n } }. Written whole, never in place. `useEffects`:
+        -- whether a "Use:" effect counts, spread over its cooldown.
+        upgrade = { source = "auto", useEffects = true, weights = {} },
         -- The text after a stat on an item's own lines (modules/TipLines.lua). The decimals and the ~ are the block's settings
         -- below; the key for full detail is too.
         lines = { enabled = true },

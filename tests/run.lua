@@ -135,7 +135,7 @@ Kit.run{
         "test_converter",
         "test_comparer",
         "test_score",
-        "test_answer", "test_stat_lists", "test_item_tip", "test_tip_lines", "test_tip_compare", "test_preview",
+        "test_answer", "test_use_effects", "test_stat_lists", "test_item_tip", "test_tip_lines", "test_tip_compare", "test_preview",
         "test_talents",
         "test_probe",
         "test_launcher",

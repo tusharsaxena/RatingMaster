@@ -89,10 +89,14 @@ defaults\Talents_Forever.lua
 defaults\Proficiency.lua
 # Conventional: data and its lookup, read at CALL time by modules\ItemTip.lua.
 defaults\StatLists.lua
+# Conventional: data, read at CALL time by modules\UseEffect.lua.
+defaults\UseEffects.lua
 
 # Modules
 # LOAD-BEARING: NS.LineText, read at FILE SCOPE by modules\Reader.lua.
 modules\LineText.lua
+# Conventional: NS.UseEffect, read at CALL time; reads NS.Compat and NS.LineText at FILE SCOPE.
+modules\UseEffect.lua
 # LOAD-BEARING: NS.Reader; reads NS.Compat, NS.LineText and NS.Catalog at FILE SCOPE.
 modules\Reader.lua
 # LOAD-BEARING: NS.Context; adds its event rows to NS.FEATURE_EVENTS and NS.STAND_UP at FILE SCOPE.

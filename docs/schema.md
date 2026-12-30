@@ -12,6 +12,7 @@
 | `general.fade`, `general.fadeIn`, `general.fadeOut` | `true`, `0.2`, `0.2` | the Window tab |
 | `general.toolScale` | `1` | the Window tab's tool-window size |
 | `upgrade.source` | `"auto"` | the Upgrade figure page: `auto`, `pawn`, `weights` or `off` |
+| `upgrade.useEffects` | `true` | the Upgrade figure page: whether a use effect counts, spread over its cooldown |
 | `upgrade.weights` | `{}` | the My weights tab (Upgrade figure): `{ [build] = { [weight] = n } }`, the build being `MAGE:63` (specialization), `MAGE:2` (talent tree) or `MAGE`; written whole, never in place. On WoW Forever a tree without an entry has the class's, and `false` says it wants none (`StatLists.Yours`) |
 | `lines.enabled` | `true` | the Item lines page: whether an item's own lines get text |
 | `compare.hideGame` | `true` | the Comparison page: whether the game's own changes are taken off the worn items' tooltips; no effect while `summary.enabled` is off |

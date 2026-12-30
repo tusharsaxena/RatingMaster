@@ -112,6 +112,7 @@ local CASES = {
     ["summary.worn"] = { to = true, item = "old" },
     ["compare.hideGame"] = { to = false, game = true },
     ["upgrade.source"] = { to = "off", weights = true },
+    ["upgrade.useEffects"] = { to = false, weights = true, use = true },
 }
 
 test("settings_every_row_applies: each row of the five pages changes the next tooltip", function()
@@ -124,6 +125,7 @@ test("settings_every_row_applies: each row of the five pages changes the next to
                 assertTrue(case ~= nil, row.path .. " has no case")
                 local g = open()
                 if case.weights then g.ns.db.profile.upgrade.weights = { [g.ns.Context.Get().build] = { intellect = 1 } } end
+                if case.use then g.ns.UseEffect.Average = function(items) return items[1].link == "new" and { intellect = 5 } or nil end end
                 if case.estimate then      -- see withEstimate
                     g.ns.Answer.For("new").comparison.columns[1].rows.mana.estimate = true
                 end

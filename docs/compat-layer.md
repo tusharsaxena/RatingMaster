@@ -71,6 +71,7 @@ scale, tree and role come from LibKa0s-Verdict-1.0's reads.
 | `PawnLoaded()`, `PawnReady()` | whether Pawn is here, and whether it has started up |
 | `PawnScale(who, link)` | the name of the Pawn scale your items are valued on, or nil |
 | `PawnValue(link, scale)` | the item's value with its enchant and gems, or nil |
+| `PawnWorth(stats, scale)` | what points by Pawn's own names are worth on a scale, or nil |
 | `OnPawnWindowClosed(fn)` | whether `fn` is now called when Pawn's window closes |
 
 `PawnGetItemData` fills a hidden tooltip of its own, and item callbacks run on that one too. A tooltip callback that
@@ -81,6 +82,8 @@ reaches it must guard against meeting itself.
 | Member | Answers |
 |---|---|
 | `TooltipLink(data)` | the full link of the item a tooltip was filled with, by its guid, else its hyperlink; nil when hidden |
+| `TooltipGuid(data)` | which one of your items the tooltip is of; nil when it is none, or hidden |
+| `WornGuid(slot)` | the same of what you wear there, by `C_Item.GetItemGUID`, else the item tooltip's data |
 | `ShownLink(tip)` | the link of the item on show; nil while the tooltip is hidden |
 | `LineOf(fontString)` | the text of one line; nil when it is hidden |
 | `RefillsItself(tip)` | whether the tooltip's owner has an `UpdateTooltip`, which the client calls about five times a second |

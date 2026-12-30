@@ -3,10 +3,12 @@ local _, NS = ...
 --
 --   Score.Upgrade(item, off, cfg, ctx) -> Upgrade|nil, "pending"|nil
 --     item, off   an Item (modules/Reader.lua) and the list of Items the swap takes off; empty for an empty slot
---     cfg         { source = "auto"|"pawn"|"weights"|"off", weights = { [ctx.build] = { [weight key] = n } } }
+--     cfg         { source = "auto"|"pawn"|"weights"|"off", weights = { [ctx.build] = { [weight key] = n } },
+--                   useEffects = false to leave "Use:" effects out }
 --     Upgrade     { kind = "up"|"down"|"same"|"empty", percent, source = "pawn"|"weights" }
 --     "pending"   Pawn is still starting up, or has not read an item yet: ask again
 --   Score.Keys()                           what can be weighed on this client, { { key, label }, ... }
+--   Score.ForPawn(points)                  { [our key] = n } by Pawn's own names
 --   Score.ParseImport(text)                a Pawn scale string as { name, weights, skipped }, or nil and why
 --   Score.ImportInto(weights, build, text) a new weights table with that build's replaced, and ParseImport's answer
 --
@@ -89,7 +91,13 @@ end
 -- ── Where the value comes from ────────────────────────────────────────────────────────────────
 
 -- A value reader for one swap: function(items) -> number|nil, "pending"|nil, what the items are worth together.
-local function pawnReader(item, ctx)
+-- What the items' "Use:" effects are worth, spread over all the time: the points to weigh, or nil.
+local function averageOf(items, ctx, cfg)
+    local average = cfg.useEffects ~= false and NS.UseEffect.Average(items)
+    return average and weighable({ stats = average }, ctx) or nil
+end
+
+local function pawnReader(item, ctx, cfg)
     local scale = Compat.PawnScale(ctx, item.link)
     if not scale then return nil end
     return function(items)
@@ -101,7 +109,9 @@ local function pawnReader(item, ctx)
             if not value and next(one.stats) ~= nil then return nil, "pending" end
             sum = sum + (value or 0)
         end
-        return sum
+        -- Pawn passes over every "Use:" line, so nothing is counted twice.
+        local average = averageOf(items, ctx, cfg)
+        return average and sum + (Compat.PawnWorth(Score.ForPawn(average), scale) or 0) or sum
     end
 end
 
@@ -111,8 +121,10 @@ local function weightsReader(cfg, ctx)
     -- Several items are weighed as the comparison adds them up, so the figure and its rows say the same.
     return function(items)
         local first = items[1]
-        return byWeights({ stats = NS.Comparer.Taken(items), equipLoc = first.equipLoc, classID = first.classID,
-                           subClassID = first.subClassID }, weights, ctx)
+        local sum = byWeights({ stats = NS.Comparer.Taken(items), equipLoc = first.equipLoc, classID = first.classID,
+                                subClassID = first.subClassID }, weights, ctx)
+        for key, points in pairs(averageOf(items, ctx, cfg) or NONE) do sum = sum + points * (weights[key] or 0) end
+        return sum
     end
 end
 
@@ -121,7 +133,7 @@ local function sourceFor(item, cfg, ctx)
     local want = cfg.source or "auto"
     if (want == "auto" or want == "pawn") and Compat.PawnLoaded() then
         if not Compat.PawnReady() then return nil, nil, "pending" end
-        local read = pawnReader(item, ctx)
+        local read = pawnReader(item, ctx, cfg)
         if read then return "pawn", read end
     end
     if want == "auto" or want == "weights" then
@@ -187,6 +199,40 @@ local SHARED = {
     { key = "AllResist", into = { "fireResist", "natureResist", "frostResist", "shadowResist", "arcaneResist" },
       less = { "fireResist", "natureResist", "frostResist", "shadowResist", "arcaneResist" } },
 }
+-- Points under our keys as Pawn names them. It has one name for what counts for every kind of attack, and an effect on
+-- ranged hit or crit alone has none.
+local WHOLE = { { "Ap", "attackPower", "rangedAttackPower" }, { "HitRating", "hit", "rangedHit", "spellHit" },
+                { "CritRating", "crit", "rangedCrit", "spellCrit" }, { "HasteRating", "haste", "spellHaste" },
+                { "SpellPower", "spellDamage", "healing" },
+                { "AllResist", "fireResist", "natureResist", "frostResist", "shadowResist", "arcaneResist" } }
+local pawnName
+
+local function whole(left, row)
+    for i = 2, #row do
+        if left[row[i]] ~= left[row[2]] and Catalog.Has(row[i]) then return false end
+    end
+    return left[row[2]] ~= nil
+end
+
+function Score.ForPawn(points)
+    if not pawnName then
+        pawnName = { attackPower = "Ap", hit = "HitRating", crit = "CritRating", haste = "HasteRating" }
+        for name, key in pairs(PAWN) do pawnName[key] = name end
+    end
+    local out, left = {}, {}
+    for key, n in pairs(points) do left[key] = n end
+    for _, row in ipairs(WHOLE) do
+        if whole(left, row) then
+            out[row[1]] = left[row[2]]
+            for i = 2, #row do left[row[i]] = nil end
+        end
+    end
+    for key, n in pairs(left) do
+        if pawnName[key] then out[pawnName[key]] = n end
+    end
+    return out
+end
+
 local ABOUT = { Class = true, Spec = true }   -- who the scale is for, not a stat
 
 local function known(key) return key ~= nil and (Catalog.Has(key) or key == "meleeDps" or key == "rangedDps") end

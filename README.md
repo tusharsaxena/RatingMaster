@@ -5,7 +5,7 @@
 <br>
 [![License](https://img.shields.io/badge/License-MIT-orange)](LICENSE)
 [![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)](https://github.com/tusharsaxena/WowAddonStandards)
-[![Tests](https://img.shields.io/badge/Tests-414%2F414_passing-green)](docs/automated-tests/RESULTS.md)
+[![Tests](https://img.shields.io/badge/Tests-429%2F429_passing-green)](docs/automated-tests/RESULTS.md)
 
 An item says +13 Intellect. Rating Master tells you what that means for the character
 you're playing, right in the item's tooltip: on WoW Forever, about 195 mana and a bit of spell crit.
@@ -48,7 +48,10 @@ for both, `Best swap` names the one to replace. A two-hander is held against bot
 item your class can never use gets no table.
 
 Hold **Shift** and the table grows, along with the text on the item's lines. You get the stats set to With Shift too, and a list of what couldn't be
-counted, such as a use effect or a set bonus you'd lose.
+counted, such as a proc or a set bonus you'd lose.
+
+An effect you click, like a trinket's 30 seconds of Agility, isn't there all the time, so it gets its own line under the
+table: `On use, 10% of the time: +66 RAP`. If you'd be taking one off, it says what you lose.
 
 On the Summary page you can swap the table for bars or for two short lists of gains and losses, pick
 Ctrl or Alt instead of Shift, or keep full detail on all the time. The game has its own list of
@@ -71,6 +74,8 @@ At the top right of the table a badge says how big a step the item is: `Upgrade 
 change`, or `Empty slot`. With Pawn installed the figure comes from Pawn's scores. Without it, give each stat a
 weight on the My weights tab of the Upgrade figure page, or paste a Pawn string there to fill them in. With
 neither you get the table and no figure.
+
+Use effects count towards the figure as an average over their cooldown. Turn that off with Count use effects.
 
 ### Test mode and skins
 

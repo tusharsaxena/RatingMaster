@@ -41,7 +41,8 @@ NS.addon:OnEnable()
 -- 2026-12-30, RM-PERF: the stat lists and the block's colors are kept, so all four fell: redraw 67100 -> 60900 bytes and
 -- 45 -> 17 calls, values 68200 -> 60900 and 72 -> 46, test mode 628500 -> 627400 and 197 -> 181.
 -- 2026-12-30, RM-FB-02: an item's line says every result of its stat where it said two (the owner's ruling), and the block
--- names what you wear: redraw and values 60900 -> 69000 bytes, test mode 627400 -> 639600.
+-- names what you wear: redraw and values 60900 -> 69000 bytes, test mode 627400 -> 639600. Re-pinned the same day for use
+-- effects: one more switch on the Upgrade figure page (widgets 6 -> 9, about 25 KB), and redraw and values 69000 -> 70500.
 -- 2026-12-30, RM-FB-03: the badge is a frame of seven pieces that fits its words, made once a tooltip: test mode's first
 -- drawing 639600 -> 655600 bytes and 181 -> 186 calls. A later hover makes none of it.
 NS.Context.Get()
@@ -50,11 +51,11 @@ local B = PB.new{ counters = { api = api.count } }
 B:transition("testModeToggle", function() NS.ToggleTestMode() end, { iters = 50, ceilings = { bytes = 655600, api = 186 } })
 if not NS.IsTestMode() then NS.ToggleTestMode() end
 B:frame("previewRedraw", function() NS.bus:SendMessage(NS.MSG.SETTINGS_CHANGED, "summary.layout") end,
-    { iters = 50, ceilings = { bytes = 69000, api = 17 } })
+    { iters = 50, ceilings = { bytes = 70500, api = 17 } })
 B:frame("previewValues", function()
     NS.addon:OnCharacterValues("UNIT_STATS", "player")
     NS.addon:OnPreviewCharacter()                        -- what the frame after it draws
-end, { iters = 50, ceilings = { bytes = 69000, api = 46 } })
+end, { iters = 50, ceilings = { bytes = 70500, api = 46 } })
 if NS.IsTestMode() then NS.ToggleTestMode() end
 B:frame("reportDiagnostics", function() NS.DebugLog:BuildDiagnostics() end, { iters = 20, ceilings = { bytes = 70600, api = 6 } })
 if NS.IsTestMode() then NS.ToggleTestMode() end
@@ -97,14 +98,14 @@ local SETTINGS_CEILINGS = os.getenv("KA0S_KIT_CLIENT") == "forever" and {
     statsOpen     = { bytes = 1198800, api = 106, widgets = 25 },
     statsRows     = { bytes = 2580200, api = 200, widgets = 28 },
     statsRedraw   = { bytes = 176400, api = 10, widgets = 7 },
-    upgradeOpen   = { bytes = 147400, api = 7, widgets = 6 },
+    upgradeOpen   = { bytes = 175600, api = 7, widgets = 9 },
     weightsTab    = { bytes = 1297200, api = 10, widgets = 122 },
     weightsRedraw = { bytes = 1355600, api = 10, widgets = 122 },
 } or {
     statsOpen     = { bytes = 1188100, api = 104, widgets = 25 },
     statsRows     = { bytes = 468600, api = 35, widgets = 5 },
     statsRedraw   = { bytes = 131600, api = 8, widgets = 7 },
-    upgradeOpen   = { bytes = 140100, api = 7, widgets = 6 },
+    upgradeOpen   = { bytes = 168400, api = 7, widgets = 9 },
     weightsTab    = { bytes = 831800, api = 8, widgets = 78 },
     weightsRedraw = { bytes = 848700, api = 8, widgets = 78 },
 }

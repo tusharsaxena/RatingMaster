@@ -260,9 +260,9 @@ end)
 -- key -> what the tooltip has to say, and in full detail.
 local STATES = {
     chest = { "vs. Equipped  Worn chest", "Upgrade ", "You would lose: " },
-    ring = { "Best swap  First worn ring", "Ring 2", "Ring 1" },
+    ring = { "Best swap  First worn ring", "Ring 2", "Ring 1", "You lose on use (Ring 2), 17% of the time: " },
     twoHand = { "vs. Equipped  Worn weapon, Worn off hand", "Downgrade ", "damage per second" },
-    trinket = { "vs. Equipped  Empty slot", "Empty slot", "Use: " },
+    trinket = { "vs. Equipped  Empty slot", "Empty slot", "Use: ", "On use, 17% of the time: " },
     cloak = { "vs. Equipped  Worn cloak", "No change", "Cloak" },
     worn = { "You are wearing this", "Rating Master", "Set: " },
 }

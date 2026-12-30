@@ -46,6 +46,7 @@ through `T.newAddon`, `T.bootAddon` or `T.enableAddon`, each over a fresh mock.
 | `test_comparer` | every slot rule, both hands, unique items, broken set bonuses, the better of two (character in `character.lua`) |
 | `test_score` | the figure from Pawn and from your weights, which one is used, a Pawn string read in (`fake_pawn.lua`) |
 | `test_answer` | a link through the whole pipeline, and when a kept answer is let go |
+| `test_use_effects` | "Use:" effects: reading the amount in several languages, the data's shape, the figure with each source, the tooltip's lines |
 | `test_stat_lists` | what each class and build sees by default, eight always at most, and an edited list |
 | `test_item_tip` | the block end to end on a stand-in tooltip (`mock_tooltip.lua`): layouts, full detail, when it is drawn and when not |
 | `test_tip_lines` | the text after a stat on an item's own lines: which lines, how many results, never twice, secret lines, German strings |

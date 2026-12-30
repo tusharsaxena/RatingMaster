@@ -3,6 +3,8 @@ local _, NS = ...
 -- it fills itself again, the modifier keys, and how the client writes a large number.
 --
 --   Compat.TooltipLink(data)        the full link of the item a tooltip was filled with, or nil when it may not be read
+--   Compat.TooltipGuid(data)        which one of your items a tooltip was filled with, or nil when it is none or is hidden
+--   Compat.WornGuid(slot)           the same of the item you wear there
 --   Compat.ShownLink(tip)           the same, asked of the tooltip itself: nil while it is hidden
 --   Compat.LineOf(fontString)       the text of one line, or nil when it is hidden or there is none
 --   Compat.RefillsItself(tip)       whether the client fills this tooltip again by itself, about five times a second
@@ -37,6 +39,23 @@ function Compat.TooltipLink(data)
         if link then return link end
     end
     return plainString(data.hyperlink)
+end
+
+function Compat.TooltipGuid(data)
+    if Compat.IsSecret(data) or type(data) ~= "table" then return nil end
+    return plainString(data.guid)
+end
+
+local places = {}                          -- [slot] = the client's own name for the place, made once
+
+function Compat.WornGuid(slot)
+    if places[slot] == nil then
+        local make = Compat.Resolve("ItemLocation.CreateFromEquipmentSlot")
+        places[slot] = make and make(Compat.Resolve("ItemLocation"), slot) or false
+    end
+    local guid = places[slot] and Compat.Read("string", 1, "C_Item.GetItemGUID", places[slot])
+    if guid then return guid end
+    return Compat.TooltipGuid(Compat.Read("table", 1, "C_TooltipInfo.GetInventoryItem", "player", slot))
 end
 
 function Compat.ShownLink(tip)

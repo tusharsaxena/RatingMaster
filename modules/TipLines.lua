@@ -22,7 +22,8 @@ local _, NS = ...
 -- detail adds those set to With Shift. A line that gives only such ones is as the game wrote it until then.
 --
 -- HOW MUCH. A line's share of what the item gives (`answer.result`), so the lines and the block agree. A set
--- bonus is no part of the item: its worth is worked out alone, on top of what you wear.
+-- bonus is no part of the item: its worth is worked out alone, on top of what you wear. So is a "Use:" effect's, as it is
+-- while the effect is up.
 --
 -- A line's text is the one thing here that can be secret. It is asked for that before anything else, and passed over.
 

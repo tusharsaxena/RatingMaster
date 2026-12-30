@@ -93,8 +93,8 @@ What the addon does not do, or does not know, today. What it leaves alone on pur
 - After a change of gear in a fight, results use your totals from before it until the fight ends.
 - Weapon skill shows the largest gain among your weapons. Losing points for one weapon while gaining as many for another
   shows no change.
-- An item is taken for the one you are wearing when their links are the same. A second identical ring or weapon in your
-  bags looks like the worn one too ([issue #2](https://github.com/tusharsaxena/RatingMaster/issues/2)).
+- A second copy of an item you wear is told from the worn one by the id the tooltip gives. A link in chat has none, so there
+  the item is taken for the one you wear.
 - An active set bonus does not say how many pieces it needs. With more pieces on than a bonus must have, the addon can
   only say it may be lost.
 - Against two weapons, a two-hander's damage per second and speed are compared with your main hand's alone,
@@ -107,8 +107,13 @@ What the addon does not do, or does not know, today. What it leaves alone on pur
 ## The upgrade figure
 
 - It is about the item, not your whole character, and it can differ from Pawn's own figure, which leaves enchants out.
-- A trinket whose worth is all in a use or proc effect is worth nothing to it, with Pawn as with your
-  own weights. Against one of those there is a badge and no percentage.
+- A use effect that raises a stat for a while counts as if you used it every time it is ready, spread over its cooldown. What
+  it adds under a condition ("doubled in Snowy areas") is left out and listed as not counted.
+- Use effects are known by their spell (`defaults/UseEffects.lua`, from Blizzard's public data). One that is not in that list, that
+  stacks, fades or is random, or that heals or does damage, is not counted.
+- With Pawn, an effect that raises ranged hit or ranged crit alone adds nothing to the figure: Pawn has no name for either.
+- A trinket whose worth is all in a proc effect, or in a use effect that is not counted, is worth nothing to it, with Pawn as
+  with your own weights. Against one of those there is a badge and no percentage.
 - Pawn does not say when a scale is edited. Kept figures are dropped when its window closes, so a change made any
   other way waits for a change of gear or a `/reload`.
 - A bear is valued as a cat unless you were given the tank role, or show a Pawn scale of your own.

@@ -72,6 +72,7 @@ end
 --   Compat.QualityColor(quality)    the client's color of an item's quality: r, g, b, or nil
 --   Compat.SettleStat(...)          GetItemStats' number and the printed one, made into one
 --   Compat.StatsMayHoldEnchants()   whether GetItemStats' numbers could have an enchant's in them
+--   Compat.UseSpell(link)           the spell an item casts when you use it, or nil
 --   Compat.SpellText(spell)         a spell's description in the client's language, or nil and "pending"
 --
 -- Everything the addon ASSUMES about GetItemStats is in ItemStats and SettleStat, so an answer from the
@@ -97,6 +98,10 @@ function Compat.ItemFacts(link)
     local name = plain(info[1], "string")
     return { name = name ~= "" and name or nil, quality = plain(info[3], "number"), equipLoc = plain(info[9], "string"), classID = plain(info[12], "number"),
              subClassID = plain(info[13], "number"), setID = plain(info[16], "number") }
+end
+
+function Compat.UseSpell(link)
+    return type(link) == "string" and Compat.Read("number", 2, "C_Item.GetItemSpell", link) or nil
 end
 
 function Compat.QualityColors() return plain(ITEM_QUALITY_COLORS, "table") end

@@ -36,7 +36,7 @@ local WARM_AFTER, WARM_AGAIN, WARM_TIMES = 3, 2, 3       -- seconds after the st
 
 local weak = { __mode = "k" }
 local views = setmetatable({}, weak)                     -- [answer] = { plain = { block, lines, keyed }, full = the same }; false for none
-local waiting = setmetatable({}, weak)                   -- [tooltip] = { link, tries, armed }
+local waiting = setmetatable({}, weak)                   -- [tooltip] = { link, guid, tries, armed }
 local filled = setmetatable({}, weak)                    -- [tooltip] = its lines once the client had filled it
 local answered = setmetatable({}, weak)                  -- [tooltip] = the link whose text changes with the key
 local hooked, watched = false, false
@@ -109,10 +109,10 @@ local function viewsOf(answer, profile)
 end
 
 -- NS.Answer.For, timed while a capture runs.
-local function ask(link)
+local function ask(link, guid)
     local Perf = NS.Perf
     local t0 = Perf.on and debugprofilestop()
-    local answer, why = NS.Answer.For(link)
+    local answer, why = NS.Answer.For(link, guid)
     if t0 then Perf.Note("itemAnswer", debugprofilestop() - t0, "itemTip") end
     return answer, why
 end
@@ -121,12 +121,13 @@ end
 
 local retry
 
-local function wait(tip, link)
+local function wait(tip, link, guid)
     local one = waiting[tip]
     if not one or one.link ~= link then
         one = { link = link, tries = 0, armed = one and one.armed }
         waiting[tip] = one
     end
+    one.guid = guid
     if one.armed or one.tries >= TRIES then return end
     one.tries, one.armed = one.tries + 1, true
     NS.addon:ScheduleTimer(retry, WAIT, tip)
@@ -145,10 +146,10 @@ end
 ItemTip.Covers = covered
 
 --- Write what there is to say about `link` on `tip`. Answers whether anything was.
-local function write(tip, link)
+local function write(tip, link, guid)
     local main = covered(tip)
-    local answer, why = ask(link)
-    if why == "pending" and main then wait(tip, link) end
+    local answer, why = ask(link, guid)
+    if why == "pending" and main then wait(tip, link, guid) end
     local profile = NS.db.profile
     if main then answered[tip] = nil end
     if not answer then return false end
@@ -171,7 +172,7 @@ retry = function(tip)
     if not mayWrite(tip) or Compat.InCombatLockdown() then return end
     if Compat.ShownLink(tip) ~= one.link or block:Marked(tip, one.link) then return end
     local untouched = filled[tip] ~= nil and filled[tip] == TB.NumLines(tip)
-    if not block:Guard(write, tip, one.link) then return end
+    if not block:Guard(write, tip, one.link, one.guid) then return end
     if untouched then filled[tip] = TB.NumLines(tip) end               -- the lines just added are ours
     tip:Show()
 end
@@ -182,7 +183,7 @@ local function fill(tip, data)
     local link = Compat.TooltipLink(data)
     if not link or block:Marked(tip, link) then return false end
     if waiting[tip] then waiting[tip].tries = 0 end                    -- a new fill is a new hover
-    return write(tip, link)
+    return write(tip, link, Compat.TooltipGuid(data))
 end
 
 local function onItem(tip, data)

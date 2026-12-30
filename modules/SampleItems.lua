@@ -25,7 +25,8 @@ local WEAPON, ARMOR = 2, 4                               -- Enum.ItemClass
 local RETAIL_SIZE = 4                                    -- its items print larger numbers
 
 -- ── The items ─────────────────────────────────────────────────────────────────────────────────
--- A line is { a name of namesFor's, points }. `set` is { active or not, line }, `says` an effect nobody counts.
+-- A line is { a name of namesFor's, points }. `set` is { active or not, line }, `says` an effect nobody counts, `use` one that
+-- raises a stat for a while: { line, seconds, minutes of cooldown }.
 
 local PROC = L["Equip: Your attacks and spells sometimes shield you for 8 sec."]
 local USE = L["Use: You move faster for 10 sec."]
@@ -39,13 +40,14 @@ local SAMPLES = {
       worn = { [5] = WORN_CHEST } },
     { key = "ring", label = L["Ring"], loc = "INVTYPE_FINGER", { "main", 10 }, { "stamina", 8 }, { "crit", 12 },
       worn = { [11] = { name = L["First worn ring"], quality = 2, loc = "INVTYPE_FINGER", { "main", 6 }, { "stamina", 7 }, { "crit", 8 } },
-               [12] = { name = L["Second worn ring"], quality = 3, loc = "INVTYPE_FINGER", { "main", 14 }, { "stamina", 9 }, { "haste", 14 } } } },
+               [12] = { name = L["Second worn ring"], quality = 3, loc = "INVTYPE_FINGER", { "main", 14 }, { "stamina", 9 }, { "haste", 14 },
+                        use = { { "power", 60 }, 15, 1.5 } } } },
     { key = "twoHand", label = L["Two-hander"], loc = "INVTYPE_2HWEAPON", class = WEAPON, { "dps", 52.4 }, { "pace", 3.2 },
       { "main", 24 }, { "stamina", 15 },
       worn = { [16] = { name = L["Worn weapon"], quality = 3, loc = "INVTYPE_WEAPONMAINHAND", class = WEAPON, { "dps", 41.3 },
                         { "pace", 1.8 }, { "main", 14 }, { "stamina", 9 }, { "power", 20 } },
                [17] = { name = L["Worn off hand"], quality = 2, loc = "INVTYPE_HOLDABLE", { "main", 12 }, { "stamina", 8 }, { "crit", 14 } } } },
-    { key = "trinket", label = L["Trinket"], loc = "INVTYPE_TRINKET", { "power", 26 }, { "hit", 10 }, says = { "use", USE }, worn = {} },
+    { key = "trinket", label = L["Trinket"], loc = "INVTYPE_TRINKET", { "power", 26 }, { "hit", 10 }, says = { "use", USE }, use = { { "power", 120 }, 20, 2 }, worn = {} },
     { key = "cloak", label = L["Cloak"], loc = "INVTYPE_CLOAK", { "armor", 40 }, { "main", 8 }, { "stamina", 9 }, { "crit", 6 },
       worn = { [15] = { name = L["Worn cloak"], quality = 2, loc = "INVTYPE_CLOAK", { "armor", 40 }, { "main", 8 }, { "stamina", 9 }, { "crit", 6 } } } },
     { key = "worn", label = L["Worn"], is = 5, worn = { [5] = WORN_CHEST } },
@@ -127,6 +129,16 @@ local function addSet(run, item, def)
     addLine(item, text, active and "sem.good" or "gtip.muted")
 end
 
+local function addUse(run, item, def)
+    local line, seconds, minutes = def.use[1], def.use[2], def.use[3]
+    local gives = givesOf(run, line)
+    local text = L["Use: %s for %d sec. (%s Min Cooldown)"]:format(wordsOf(run, line, gives), seconds, minutes)
+    item.use = { stats = {}, seconds = seconds, cooldown = minutes * 60, share = seconds / (minutes * 60) }
+    for _, give in ipairs(gives) do item.use.stats[give[1]] = give[2] end
+    item.lines[text] = { gives = gives, words = text, set = "use" }
+    addLine(item, text, "sem.good", true)
+end
+
 local function itemOf(run, def)
     local item = { link = {}, name = def.name or L["Sample: %s"]:format(def.label), quality = def.quality, equipLoc = def.loc, classID = def.class or ARMOR,
                    stats = {}, uncounted = {}, lines = {}, shown = {} }
@@ -141,16 +153,17 @@ local function itemOf(run, def)
         item.uncounted[1] = { kind = def.says[1], text = def.says[2] }
         addLine(item, def.says[2], "sem.good", true)
     end
+    if def.use then addUse(run, item, def) end
     if def.set then addSet(run, item, def) end
     return item
 end
 
 -- ── The upgrade figure ────────────────────────────────────────────────────────────────────────
 
-local function exampleWeights(run)
+local function exampleWeights(run, cfg)
     local out = {}
     for name, worth in pairs(EXAMPLE) do out[run.names[name][1]] = worth end
-    return { source = "weights", weights = { [run.ctx.build] = out } }
+    return { source = "weights", useEffects = cfg.useEffects, weights = { [run.ctx.build] = out } }
 end
 
 -- Pawn is never asked about a sample: it could only look one up in the game.
@@ -158,9 +171,9 @@ local function scoring(run, cfg)
     if cfg.source == "off" or cfg.source == "weights" then return cfg, false end
     local own = NS.StatLists.Yours(cfg.weights, run.ctx)
     if cfg.source == "auto" and own and next(own) and not NS.Compat.PawnLoaded() then
-        return { source = "weights", weights = cfg.weights }, false
+        return { source = "weights", useEffects = cfg.useEffects, weights = cfg.weights }, false
     end
-    return exampleWeights(run), true
+    return exampleWeights(run, cfg), true
 end
 
 -- ── The whole ─────────────────────────────────────────────────────────────────────────────────

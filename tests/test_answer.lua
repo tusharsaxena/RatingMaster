@@ -192,3 +192,65 @@ test("answer: turned off, it holds on to nothing; and it never grows without end
     Answer.For("new")
     assertEqual(asked.new, 3)
 end)
+
+-- ── A second copy of what you wear ────────────────────────────────────────────────────────────
+
+-- The guid of what is worn in each slot, by the client's own call.
+local function named(m, guids)
+    m.ItemLocation = { CreateFromEquipmentSlot = function(_, slot) return { slot = slot } end }
+    m.C_Item.GetItemGUID = function(place) return guids[place.slot] end
+end
+
+test("answer_second_copy: another copy of what you wear is compared, and the one you wear is not", function()
+    for _, client in ipairs({ "forever", "retail" }) do
+        local guids = { [5] = "Item-1" }
+        local who = { links = { [5] = "old" }, change = function(m) named(m, guids) end }
+        local Answer = game(client, who, vests())
+        assertEqual(Answer.For("old", "Item-1").comparison.mode, "worn")
+        local copy = Answer.For("old", "Item-2")
+        assertEqual(copy.comparison.mode, "single")          -- red under: "You are wearing this" on the one in your bag
+        for key, row in pairs(copy.comparison.columns[1].rows) do assertEqual(row.change, 0, key) end
+        assertTrue(Answer.For("old", "Item-2") == copy, "kept")
+        assertEqual(Answer.For("old", "Item-1").comparison.mode, "worn", "and not in the other's place")
+        assertEqual(Answer.For("old").comparison.mode, "worn", "a link in chat says nothing about whose it is")
+        -- You put the copy on: no link changes.
+        guids[5] = "Item-2"
+        assertEqual(Answer.For("old", "Item-2").comparison.mode, "worn", "red under: the kept answer believed")
+        assertEqual(Answer.For("old", "Item-1").comparison.mode, "single")
+        guids[5] = nil
+        assertEqual(Answer.For("old", "Item-1").comparison.mode, "worn", "the game does not say which one you wear")
+    end
+end)
+
+test("answer_second_copy: a ring goes against both of yours, a unique one against its twin", function()
+    local stock = { band = { { [INT] = 9 }, "INVTYPE_FINGER" }, other = { { [INT] = 4 }, "INVTYPE_FINGER" } }
+    local unique = false
+    local who = { links = { [11] = "band", [12] = "other" }, change = function(m)
+        named(m, { [11] = "Item-1", [12] = "Item-9" })
+        m.C_Item.GetItemInfoInstant = function(link) return link == "band" and 1 or 2 end
+        m.C_Item.GetItemUniquenessByID = function(id) return unique and (id == 1 or id == "band") end
+    end }
+    local Answer = game("forever", who, stock)
+    local got = Answer.For("band", "Item-2").comparison
+    assertEqual(got.mode, "pair")
+    assertEqual(got.columns[1].rows.mana.change, 0)
+    assertEqual(got.columns[2].rows.mana.change, 75)
+    assertEqual(Answer.For("band", "Item-1").comparison.mode, "worn")
+    unique = true
+    Answer.Drop()
+    got = Answer.For("band", "Item-2").comparison
+    assertEqual(got.mode, "single", "a second one cannot be worn beside the first")
+    assertEqual(got.columns[1].slot, 11)
+    assertEqual(got.columns[1].rows.mana.change, 0)
+end)
+
+test("answer_second_copy: the item tooltip's data stands in where the client has no such call", function()
+    local who = { links = { [5] = "old" }, change = function(m)
+        m.C_Item.GetItemGUID, m.ItemLocation = nil, nil
+        m.C_TooltipInfo = m.C_TooltipInfo or {}
+        m.C_TooltipInfo.GetInventoryItem = function(_, slot) return slot == 5 and { guid = "Item-1" } or nil end
+    end }
+    local Answer = game("forever", who, vests())
+    assertEqual(Answer.For("old", "Item-1").comparison.mode, "worn")
+    assertEqual(Answer.For("old", "Item-2").comparison.mode, "single")
+end)

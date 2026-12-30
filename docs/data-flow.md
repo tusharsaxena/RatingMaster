@@ -36,7 +36,7 @@ General visibility setting says about combat. A tooltip module asks it before it
 
 ## From a link to numbers
 
-`NS.Reader.Read(link)` answers `{ link, equipLoc, classID, subClassID, stats, lines, uncounted, set, barred }`, or nil and why:
+`NS.Reader.Read(link)` answers `{ link, equipLoc, classID, subClassID, stats, lines, use, uncounted, set, barred }`, or nil and why:
 `"pending"` while the client is fetching the item, `"secret"` when part of it may not be read, nothing for what is
 not gear.
 
@@ -51,7 +51,11 @@ not gear.
   times at most.
 - An enchant joins its stats in one line ("Stamina +4 and Armor +32"). It is split at the client's own "%s and %s" and at
   `/` and commas, and counts only if every part is a stat with a name the client gave.
-- Use and proc effects, set bonuses, and lines that look like a stat but match no string go in `uncounted`. A line
+- A "Use:" effect that raises a stat for a while goes in `use`, never in `stats` (`NS.UseEffect`). `defaults/UseEffects.lua` says, by
+  the item's spell, how long it lasts, its cooldown and the stats; the line says the amount, as the one number left when the
+  seconds and the numbers the data names are taken out. No word is read, so it works in any language. A line that does not
+  fit its row stays not counted.
+- Other use and proc effects, set bonuses, and lines that look like a stat but match no string go in `uncounted`. A line
   whose number `GetItemStats` already gave is left out of it, unless another line said that number as a percentage. On
   WoW Forever an enchant's line is never left out this way.
 - `stats` uses the catalog's keys. Hit, crit, haste and the like hold the rating on the item there; the converter turns
@@ -110,7 +114,10 @@ calls it.
   neither to go by, it is the class's scale that values the new item highest. LibKa0s picks it.
 - The value read from Pawn counts the enchant and gems, as the rows above the figure do. Pawn's own tooltip lines leave
   them out, so its percentage can differ. Pawn keeps nothing for an item without stats, such as a trinket with only a
-  use effect: that one counts as 0. An item with stats that Pawn has no value for yet is `"pending"`.
+  proc effect: that one counts as 0. An item with stats that Pawn has no value for yet is `"pending"`.
+- A use effect counts spread over all the time: its points times its seconds over its cooldown, on both sides, unless
+  `upgrade.useEffects` is off. Pawn passes over every "Use:" line, so its scale is asked what those points are worth
+  (`Compat.PawnWorth`, by Pawn's own names from `Score.ForPawn`) and that is added.
 - No old value above zero means no percentage. When both sides are worth nothing there is no figure.
 - Own weights take what comes off as the comparison adds it up (`Comparer.Taken`): of two weapons, the main hand's damage
   per second and speed.
@@ -120,18 +127,20 @@ calls it.
 
 ## The kept answers
 
-`NS.Answer.For(link)` answers `{ item, result, comparison }`, or nil and why (`"pending"`, `"secret"`, or nothing for
+`NS.Answer.For(link, guid)` answers `{ item, result, comparison }`, or nil and why (`"pending"`, `"secret"`, or nothing for
 what is not gear). It is the one call the tooltip needs.
 
 - An answer is kept until `Context.Signature()` or the figure's settings change, or Pawn's window closes. A repeat hover
   is a table lookup that makes no garbage. `"pending"` and `"secret"` are never kept.
+- An item whose link is that of something you wear is the worn one, unless the tooltip's `guid` says it is another copy: then it
+  is compared like any other. Which one you wear is asked at each such hover, since swapping two copies changes no link.
 - What you wear is read once and shared by every item compared with it. After 500 items the store starts afresh.
 - If only the figure is missing, the rest is answered without it and made again at the next ask, ten times at most.
 - The weights are compared as a table, by identity. A settings write stores a new table, so never edit them in place.
 
 ## The text on the item's lines
 
-An item tooltip is filled → `ItemTip` → `Answer.For(link)` → `TipLines.Build` → `TipLines.Write`.
+An item tooltip is filled → `ItemTip` → `Answer.For(link, guid)` → `TipLines.Build` → `TipLines.Write`.
 
 - The reader keeps what each line gives in `item.lines`, by the text the client sent. The tooltip's lines are looked up
   by their text there, so an unknown line, and one another addon wrote, is left alone. One that another
@@ -153,12 +162,14 @@ An item tooltip is filled → `ItemTip` → `Answer.For(link)` → `TipLines.Bui
 
 ## The block in the tooltip
 
-An item tooltip is filled → `ItemTip` → `Answer.For(link)` → `TipView.Build` → `TipBlock.Draw`.
+An item tooltip is filled → `ItemTip` → `Answer.For(link, guid)` → `TipView.Build` → `TipBlock.Draw`.
 
 - The block goes on `GameTooltip` and `ItemRefTooltip` only, after `NS.MayShow()`, `summary.enabled` and the library's
   forbidden check. Its work runs under the library's re-entry guard, since Pawn fills a hidden tooltip of its own.
 - The tooltip is marked with the link until it is cleared. The client clears and refills a bag item's about five times a
   second, which is how a change of gear or the key for full detail shows there.
+- What a use effect gives while it is up, and what one that comes off gave, stand on lines of their own under the rows, with the
+  part of the time it can be up. Never in a row: it is not there all the time.
 - `TipView` is plain: it takes an answer, the settings, a stat list and a text size, and gives lines. It asks the game
   nothing. A view is kept with its answer, one plain and one in full detail, until a `summary` setting, a list, the skin
   or the client's quality colors change. The settings and those colors are compared at each hover, so writing one needs no message.

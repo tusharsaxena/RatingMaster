@@ -3,7 +3,8 @@
 --
 --   fakePawn(m, pawn)   pawn = { loading = bool,
 --                                values = { [link] = { [scale] = { with enchants, without } } },
---                                scales = { [name] = PawnCommon.Scales row }, starter = { [index] = name } }
+--                                scales = { [name] = PawnCommon.Scales row }, starter = { [index] = name },
+--                                worth = { [scale] = { [Pawn's name] = n } } }
 --                       and it counts the items it is asked for in pawn.asked
 return function(m, pawn)
     pawn.asked = 0
@@ -15,6 +16,12 @@ return function(m, pawn)
     m.PawnGetSingleValueFromItem = function(item, scale)
         local value = pawn.values[item.link][scale] or { 0, 0 }
         return value[1], value[2]
+    end
+    m.PawnGetItemValue = function(stats, level, sockets, scale)
+        if level or sockets then error("nothing here has a level or a socket") end
+        local sum = 0
+        for name, n in pairs(stats) do sum = sum + n * ((pawn.worth and pawn.worth[scale] or {})[name] or 0) end
+        return sum
     end
     m.PawnCommon = { Scales = pawn.scales or {} }
     m.PawnIsScaleVisible = function(name) return pawn.scales[name].shown == true end

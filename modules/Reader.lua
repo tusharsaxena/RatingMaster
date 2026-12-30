@@ -4,16 +4,17 @@ local _, NS = ...
 --   Reader.Read(link) -> Item, or nil and why
 --     Item = { link, name, quality, equipLoc, classID, subClassID,   the first two nil where the client has none
 --              stats = { [catalogKey] = n },                       results' keys and Catalog.INPUTS' keys
+--              use = { stats, seconds, cooldown, share } | nil,    a "Use:" effect (modules/UseEffect.lua); not in `stats`
 --              uncounted = { { kind = "use"|"proc"|"set"|"unknown", text, active } },
 --              set = { id, name, worn, total } | nil,
---              lines = { [text] = { gives = { { key, amount }, ... }, words, set = "active"|"inactive" } },
+--              lines = { [text] = { gives = { { key, amount }, ... }, words, set = "active"|"inactive"|"use" } },
 --              barred = true when the item names classes or races and you are none of them }
 --     why  = "pending"   the client has not got the item yet: ask again
 --            "secret"    something in it may not be read: show nothing, and do not keep the answer
 --            nil         not something you wear
 --
 -- `active` is on a set bonus alone: whether you have it now. `lines` is what each line of the tooltip gives, by its
--- text as the client sent it, for modules/TipLines.lua. A set bonus is in it, though no stat of the item's.
+-- text as the client sent it, for modules/TipLines.lua. A set bonus and a use effect are in it, though no stat of the item's.
 --
 -- Each stat is counted once. C_Item.GetItemStats comes first; a stat it leaves out is read from the
 -- tooltip's lines (modules/LineText.lua). How the two are joined is Compat.SettleStat's, not this file's.
@@ -99,6 +100,18 @@ local function readSet(read, line)
     return true
 end
 
+-- A "Use:" effect that raises a stat for a while. True when nothing of it is left to list as not counted.
+local function readUse(read, line)
+    if read.use or line.gray then return false end
+    local use, more = NS.UseEffect.Read(read.link, line.text)
+    if not use then return false end
+    local gives = {}
+    for key, amount in pairs(use.stats) do gives[#gives + 1] = { key, amount } end
+    read.use = use
+    remember(read, line, gives, nil, "use")
+    return not more
+end
+
 local function readLine(read, line)
     local speed = line.right and LineText.Speed(line.right)
     if speed then read.own.weaponSpeed = speed end
@@ -106,6 +119,7 @@ local function readLine(read, line)
     local trigger, rest = LineText.Trigger(line.text)
     if rest == "" then read.pending = true end             -- the effect's words are still on their way
     local kind = trigger or line.kind
+    if kind == "use" and readUse(read, line) then return end
     if kind == "use" or kind == "proc" then return note(read, kind, line) end
     if line.gray or kind == "off" then return idle(read, line) end
     local gives = LineText.Match(line.text)
@@ -118,8 +132,8 @@ local function readLine(read, line)
     end
 end
 
-local function readLines(lines)
-    local read = { own = {}, added = {}, idle = {}, unmatched = {}, uncounted = {}, lines = {} }
+local function readLines(lines, link)
+    local read = { link = link, own = {}, added = {}, idle = {}, unmatched = {}, uncounted = {}, lines = {} }
     for i = 2, #lines do                                   -- the first line is the item's name
         read.barred = read.barred or lines[i].barred or nil
         if lines[i].text ~= "" or lines[i].right then readLine(read, lines[i]) end
@@ -251,11 +265,11 @@ function Reader.Read(link)
     if whyLines or not (lines or stats) then return nil, whyLines or "pending" end
 
     local missing = LineText.Refresh()
-    local read = readLines(lines or {})
+    local read = readLines(lines or {}, link)
     if read.pending or awaited(read, missing) then return nil, "pending" end
     local out = join(read, stats)
     if read.set then read.set.id = facts.setID end
     return { link = link, name = facts.name, quality = facts.quality, equipLoc = facts.equipLoc, classID = facts.classID, subClassID = facts.subClassID,
-             stats = out, uncounted = read.uncounted, set = read.set, barred = read.barred,
+             stats = out, use = read.use, uncounted = read.uncounted, set = read.set, barred = read.barred,
              lines = read.lines }
 end

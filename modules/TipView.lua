@@ -213,6 +213,50 @@ local function layoutOf(run)
     return LAYOUT[run.cfg.layout] or LAYOUT.table
 end
 
+-- ── "Use:" effects ────────────────────────────────────────────────────────────────────────────
+-- On rows of their own, since they are not there all the time: what one gives while it is up, and how much of the time that
+-- can be. The upgrade figure counts them spread over all the time (modules/Score.lua).
+
+-- "+66 RAP, +0.62% crit", by your list; nil when it gives nothing you show. `way` is -1 for an effect you would lose.
+local function useText(run, use, way)
+    local out = {}
+    for _, entry in ipairs(run.list) do
+        local row = (entry.when == "always" or (entry.when == "shift" and run.detail)) and use.result[entry.key]
+        if row then
+            local amount, goes = Text.Change(entry.key, row.value * way, run.cfg.decimals)
+            if goes ~= 0 then
+                out[#out + 1] = L["%s %s"]:format(Text.Colored(run.color, Text.Tone(entry.key, goes), amount), Text.Short(entry.key))
+            end
+        end
+    end
+    return out[1] and table.concat(out, ", ") or nil
+end
+
+-- `place` names the slot, when more than one item could come off.
+local function useRow(run, use, way, place)
+    local text = useText(run, use, way)
+    if not text then return end
+    run.used = true
+    local share = math.max(1, math.floor(use.share * 100 + 0.5)) .. "%"
+    local words
+    if way > 0 then
+        words = L["On use, %s of the time: %s"]:format(share, text)
+    elseif place then
+        words = L["You lose on use (%s), %s of the time: %s"]:format(place, share, text)
+    else
+        words = L["You lose on use, %s of the time: %s"]:format(share, text)
+    end
+    add(run, { role = "note", left = words, lt = "gtip.muted", wrap = true })
+end
+
+local function useRows(run)
+    local columns = run.columns
+    if columns[1].use then useRow(run, columns[1].use, 1) end
+    for _, column in ipairs(columns) do
+        for _, use in ipairs(column.lost) do useRow(run, use, -1, columns[2] and Text.Column(column.slot)) end
+    end
+end
+
 -- ── Not counted ───────────────────────────────────────────────────────────────────────────────
 
 -- Set bonuses the swap would lose. With two places to put it, one that only one of them loses is a maybe.
@@ -295,7 +339,7 @@ end
 
 -- Whether there is anything to say about this item at all, whatever the settings show.
 local function worthwhile(run, comparison)
-    if run.keys[1] or run.view.badge then return true end
+    if run.keys[1] or run.view.badge or run.item.use then return true end
     return next(comparison.columns[1].rows) ~= nil or run.item.uncounted[1] ~= nil
 end
 
@@ -314,9 +358,9 @@ local function body(run, comparison)
     against(run, comparison)
     if run.keys[1] then
         layoutOf(run)(run, run.keys)
-    else
-        note(run, run.unchanged and UNCHANGED or L["None of the stats you show is on these items"])
     end
+    useRows(run)
+    if not (run.keys[1] or run.used) then note(run, run.unchanged and UNCHANGED or L["None of the stats you show is on these items"]) end
     uncounted(run)
     if run.estimated then note(run, L["~ worked out from a published formula, not by the game"]) end
 end

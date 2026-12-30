@@ -34,7 +34,7 @@
   tooltip is hooked and the client has the lines (`NS.TipCompare.Available()`), so not after a login with the addon off
   until it is turned on.
 - **Upgrade figure**
-  - *General*: Source, and a line saying where the figure comes from right now.
+  - *General*: Source, Count use effects, and a line saying where the figure comes from right now.
   - *My weights*: Weights for, Clear these weights…, Import a Pawn string, and a slider per stat, in sections. Stats your
     class cannot use are left out until they have a weight.
 - **Profiles**: AceDBOptions.

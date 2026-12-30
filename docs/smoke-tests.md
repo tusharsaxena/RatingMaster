@@ -95,6 +95,20 @@ skin picker opens, and the settings do not. Close it and `/reload` → it does n
 - Result (Retail):
 - Result (WoW Forever):
 
+**TIP-11. A use effect.** Client: both. Hover a trinket whose **Use:** raises a stat for some seconds → soft gray text after that line
+(`› +66 RAP, ...`), and under the rows **On use, 10% of the time:** with the same amounts. Wear it and hover another trinket → **You lose
+on use** with the slot's name. On Upgrade figure untick Count use effects → the badge's figure changes, the lines stay.
+
+- Result (Retail):
+- Result (WoW Forever):
+
+**TIP-12. A second copy.** Client: both. With two of the same item, wear one and hover the one in your bag → it is compared, and
+does not say **You are wearing this**. Hover the worn one → nothing, or its totals with Show on items you wear. Put the other copy on
+and hover both again → the same, the other way round.
+
+- Result (Retail):
+- Result (WoW Forever):
+
 **TIP-5. Two places.** Client: both. Hover a ring, a trinket, and a one-hander while you hold two → one column for each. With a shield in your off hand, a one-hander → against your main hand alone. Hover a two-hander while you hold two items → **vs. Equipped** names both.
 
 - Result (Retail):

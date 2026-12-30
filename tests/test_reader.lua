@@ -34,6 +34,7 @@ local function reader(client, item, lang)
                 return "Vest", link, 3, 65, 60, "Armor", "Cloth", 1, info[1], 1, 1, info[2], info[3], 1, 0, item.set
             end,
         }
+        m.C_Item.GetItemSpell = function() if item.use then return "Name", item.use end end
         if item.spells then
             m.C_Spell = { GetSpellDescription = function(id) return item.spells[id] end,
                           RequestLoadSpellData = function(id) item.asked = item.asked or {}; item.asked[id] = true end }

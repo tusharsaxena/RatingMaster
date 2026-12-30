@@ -9,6 +9,7 @@ local _, NS = ...
 --   Compat.PawnScale(who, link)          the name of the scale your items are valued on, or nil when it has none for
 --                                        you; who = { class, spec, tree, role }
 --   Compat.PawnValue(link, scale)        the item's value WITH its enchant and gems, or nil
+--   Compat.PawnWorth(stats, scale)       what some points are worth on a scale; stats = { [Pawn's own name] = n }
 --   Compat.OnPawnWindowClosed(fn)        fn() each time Pawn's own window closes; whether it could be asked
 --
 -- Pawn is CC BY-NC-ND: its public functions are called and none of its code is copied. Every call is under
@@ -47,6 +48,9 @@ function Compat.PawnValue(link, scale)
     local data = Compat.Read("table", 1, "PawnGetItemData", link)
     return data and Compat.Read("number", 1, "PawnGetSingleValueFromItem", data, scale) or nil
 end
+
+-- Without an item's level, Pawn adds nothing for sockets or reforging: there are none here.
+function Compat.PawnWorth(stats, scale) return Compat.Read("number", 1, "PawnGetItemValue", stats, nil, nil, scale) end
 
 -- With no tree or specialization to go by: the class's scale that values this item highest.
 local function bestOfClass(classID, link)

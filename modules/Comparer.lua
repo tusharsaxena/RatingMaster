@@ -4,7 +4,8 @@ local _, NS = ...
 --   Comparer.Compare(item, worn, ctx, opts) -> Comparison, or nil and why
 --     item, worn   Items (modules/Reader.lua); worn is { [slot] = Item }, at least the slots Slots() names
 --     ctx          Context.Get()'s
---     opts         { score = function(item, off) -> Upgrade|nil }, off being the list of Items the swap takes off
+--     opts         { score = function(item, off) -> Upgrade|nil, off being the list of Items the swap takes off;
+--                    spare = true when the item is known not to be the one you wear, though its link is the same }
 --     why          "pending" when you wear something in a slot it needs and `worn` has no Item for it, so a
 --                  slot is never called empty because its item could not be read; nil when your class can never
 --                  use the item, or it is no gear
@@ -21,12 +22,14 @@ local _, NS = ...
 --     against   what it is compared with: a SLOT_NAMES word, "twoHand", "bothHands" or "weapons"
 --     notes     { "leavesOffhandEmpty" | "leavesMainhandEmpty" | "weaponAgainstMainHand", ... }
 --     columns   { { slot, off = { Item, ... }, rows = { [catalogKey] = { total, change, estimate } },
---                   result, broken = { { text, sure }, ... }, upgrade = Upgrade|nil }, ... }
+--                   result, broken = { { text, sure }, ... }, upgrade = Upgrade|nil,
+--                   use, lost = { ... } }, ... }
 --     best      the better column's number; nil without a figure for both, or when they come out the same. A figure
 --               without a percentage is of an item worth nothing or less, which is the one to replace
 --   }
 -- A stat neither side has is in no row. `result` is the item's own Convert answer in that swap, for where each
--- total comes from. `broken` is the set bonuses you have now and would lose; `sure` is false where the client's
+-- total comes from. `use` is what the item's "Use:" effect gives while it is up, { result, share }, and `lost` the same of
+-- each item that comes off. Neither is in a row: it is not there all the time. `broken` is the set bonuses you have now and would lose; `sure` is false where the client's
 -- text does not say how many pieces the bonus needs.
 --
 -- weaponAgainstMainHand: with two weapons coming off, damage per second and speed are your main hand's alone.
@@ -156,9 +159,9 @@ local function held(item, worn, ctx, hand)
     return single(slot, worn[slot])
 end
 
-local function planFor(item, worn, ctx, slots)
+local function planFor(item, worn, ctx, slots, spare)
     for _, slot in ipairs(slots) do
-        if ctx.worn[slot] == item.link then
+        if not spare and ctx.worn[slot] == item.link then
             return plan("worn", Comparer.SLOT_NAMES[slot], { { slot = slot, off = { item } } })
         end
     end
@@ -245,19 +248,31 @@ end
 
 -- ── The whole ─────────────────────────────────────────────────────────────────────────────────
 
+-- On top of what you have now, as an active one would be.
+local function useOf(item, ctx)
+    local use = item.use
+    return use and { result = NS.Converter.Convert(use.stats, ctx), share = use.share } or nil
+end
+
+local function lostOf(off, ctx)
+    local out = {}
+    for _, item in ipairs(off) do out[#out + 1] = useOf(item, ctx) end
+    return out
+end
+
 local function column(item, swap, ctx, score)
     local without = Comparer.Taken(swap.off)
     local result = NS.Converter.Convert(item.stats, ctx, { without = without, item = item })
     local before = NS.Converter.Convert(without, ctx, { without = without })
     return { slot = swap.slot, off = swap.off, result = result, rows = rowsOf(result, before),
-             broken = broken(item, swap.off), upgrade = score and score(item, swap.off) or nil }
+             broken = broken(item, swap.off), use = useOf(item, ctx), lost = lostOf(swap.off, ctx), upgrade = score and score(item, swap.off) or nil }
 end
 
 local function wornColumn(item, swap, ctx)
     local result = NS.Converter.Convert(item.stats, ctx, { without = item.stats, item = item })
     local rows = {}
     for key, row in pairs(result) do rows[key] = { total = row.value, estimate = row.estimate } end
-    return { slot = swap.slot, off = {}, result = result, rows = rows, broken = {} }
+    return { slot = swap.slot, off = {}, result = result, rows = rows, broken = {}, use = useOf(item, ctx), lost = {} }
 end
 
 -- An Upgrade as one signed number, whichever way its percentage is signed. Without a percentage what comes off is worth
@@ -281,7 +296,7 @@ end
 function Comparer.Compare(item, worn, ctx, opts)
     local slots = Comparer.Slots(item, ctx)
     if not slots then return nil end
-    local how, why = planFor(item, worn, ctx, slots)
+    local how, why = planFor(item, worn, ctx, slots, opts and opts.spare)
     if not how then return nil, why end
     local columns = {}
     for i, swap in ipairs(how.swaps) do

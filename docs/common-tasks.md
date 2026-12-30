@@ -37,6 +37,16 @@
 - Find a spell with those words in `Spell` at wago.tools, and look its translations up too: when they differ, name one
   spell for each wording. Add a `percentInput` line to `defaults/Catalog.lua` with the results it is for.
 
+## Refresh the use effects
+
+- At wago.tools, for each client's build, take the spells `ItemEffect` starts with a use (`TriggerType` 0), and their rows in
+  `SpellEffect`, `SpellMisc`, `SpellDuration` and `SpellCooldowns`. The item's own cooldown in `ItemEffect` comes first, then its
+  category's, then the spell's.
+- Keep one that raises stats of the catalog by one amount for two minutes at most. Leave out what stacks, fades, is random or is for
+  others. Name other numbers its description prints after `not`, and add `more` when it promises more under a condition.
+- Try each row on the description in the other languages: with the seconds and the named numbers taken out, one amount has to be
+  left. Move the two builds in the header of `defaults/UseEffects.lua`.
+
 ## Refresh which class can use what
 
 - Read `SkillRaceClassInfo` for each client's build at wago.tools. A class counts when any row of the skill has its bit,

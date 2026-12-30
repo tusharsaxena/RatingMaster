@@ -32,7 +32,9 @@ Every non-vendored file, in TOC load order (`RatingMaster.toc`). The folder orde
 | `defaults/Talents_Forever.lua` | The Forever talents and racial traits that raise a stat or turn one into another, a source per row |
 | `defaults/Proficiency.lua` | Which class can ever use which armor and weapon, per client, with its source |
 | `defaults/StatLists.lua` | Which results each class and build sees, in what order and when; your edited list in its place |
+| `defaults/UseEffects.lua` | The "Use:" effects that raise a stat for a while, by spell: seconds, cooldown and stats, per client |
 | `modules/LineText.lua` | What a tooltip line says, told by the client's own strings |
+| `modules/UseEffect.lua` | What a "Use:" line gives while it is up, for how much of the time, and the average of several |
 | `modules/Reader.lua` | An item link in, its stats and what was not counted out |
 | `modules/Context.lua` | Your character's values as last read in plain numbers, and the signature that says when they changed |
 | `modules/Converter.lua` | Stats and a character in, results out: health, crit, attack power and so on |
