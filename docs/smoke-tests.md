@@ -22,7 +22,7 @@ theme below.
 | First | TIP-1, TIP-2 | [The tooltip block](#the-tooltip-block) | The table is there, and its numbers match your character sheet |
 | First | TIP-8, GAME-4, STATE-2 | [The tooltip block](#the-tooltip-block), [The game's own changes](#the-games-own-changes), [State](#state) | Fights: no error and no "blocked action" |
 | First | GAME-1 | [The game's own changes](#the-games-own-changes) | Its lines are gone and nothing else is |
-| First | LINE-1, LINE-2 | [Text on item lines](#text-on-item-lines) | The yellow text, and the same figures as the block |
+| First | LINE-1, LINE-2 | [Text on item lines](#text-on-item-lines) | The gray text, and the same figures as the block |
 | First | TIP-3..5, TIP-14 | [The tooltip block](#the-tooltip-block) | The badge, Shift, two places, the names of what you wear |
 | First | TIP-6, TIP-9, TIP-12 | [The tooltip block](#the-tooltip-block) | Beside other addons, their own lines, a full bag without a hitch |
 | Then | TIP-7, TIP-10, TIP-11, TIP-13 | [The tooltip block](#the-tooltip-block) | An item still loading, enchants, items not for you, RatingBuster |
@@ -85,7 +85,7 @@ skin picker opens, and the settings do not. Close it and `/reload` → it does n
 - Result (Retail):
 - Result (WoW Forever):
 
-**TIP-3. The badge.** Client: both. With Pawn on, hover an upgrade and a downgrade → a green **Upgrade** or red **Downgrade** badge at the right of the heading, with rounded corners and words you can read. If you can, wear a trinket that has only a use or proc effect and hover one with stats → **Upgrade** too.
+**TIP-3. The badge.** Client: both. With Pawn on, hover an upgrade and a downgrade → a green **Upgrade** or red **Downgrade** badge at the right of the heading, with rounded corners and words you can read, as tall as Search Master's badge if that addon is on. If you can, wear a trinket that has only a use or proc effect and hover one with stats → **Upgrade** too.
 
 - Result (Retail):
 - Result (WoW Forever):
@@ -149,7 +149,7 @@ is listed under **Not counted** is one of those named in [known-limitations.md](
 
 ## Text on item lines
 
-**LINE-1. After the stat.** Client: both. Hover an item with an attribute → yellow text in brackets after it, such as `+13 Intellect (+195 mana, +0.22% spell crit)`, with every result the stat gives you. On Retail a line such as `+500 Haste` ends in its percentage. Leave and hover again → the text is there once, and the tooltip is wide enough for it.
+**LINE-1. After the stat.** Client: both. Hover an item with an attribute → a small arrow and soft gray text after it, such as `+13 Intellect › +195 mana, +0.22% spell crit`, with every result the stat gives you. On Retail a line such as `+500 Haste` ends in its percentage, and in a sentence the arrow stands after the full stop. Leave and hover again → the text is there once, and the tooltip is wide enough for it.
 
 - Result (Retail):
 - Result (WoW Forever):
@@ -159,12 +159,12 @@ is listed under **Not counted** is one of those named in [known-limitations.md](
 - Result (Retail):
 - Result (WoW Forever):
 
-**LINE-3. Shift and the worn items.** Client: both. Hover an item with Agility or another stat that gives you many results → all of them, a long list over two or more rows with nothing overlapping, and the worn item's tooltip beside it has its yellow text and no block. Press, hold and let go of Shift, on a bag item and on an item link in chat → the yellow text on both tooltips stays the same and does not flicker. Do the same in a fight → no Lua error and no "blocked action" message.
+**LINE-3. Shift and the worn items.** Client: both. Hover an item with Agility or another stat that gives you many results → all of them, a long list over two or more rows with nothing overlapping, and the worn item's tooltip beside it has its gray text and no block. Press, hold and let go of Shift, on a bag item and on an item link in chat → the gray text on both tooltips stays the same and does not flicker. Do the same in a fight → no Lua error and no "blocked action" message.
 
 - Result (Retail):
 - Result (WoW Forever):
 
-**LINE-4. Another language.** Client: both. On a client that is not English, hover the item from LINE-1 → its stats get the text too. The words in the brackets are English.
+**LINE-4. Another language.** Client: both. On a client that is not English, hover the item from LINE-1 → its stats get the text too. The words after the arrow are English.
 
 - Result (Retail):
 - Result (WoW Forever):
@@ -240,7 +240,7 @@ confirm → it reads Always again.
 - Result (WoW Forever):
 
 **PANEL-4. Item lines.** Client: both. Hover an item with Agility or Intellect. The page has one box and a sentence about
-the key. Untick Show text on item lines → no yellow text, with or without Shift. Tick it again → it is back.
+the key. Untick Show text on item lines → no gray text, with or without Shift. Tick it again → it is back.
 
 - Result (Retail):
 - Result (WoW Forever):
@@ -300,7 +300,7 @@ opens both again.
 
 **PREV-2. The samples.** Client: both. Press Chest, Ring, Two-hander, Trinket, Cloak and Worn, each with Normal and With
 Shift → an upgrade, two rings side by side, a downgrade, an empty slot, no change, and an item you wear. Each names what it is
-compared with, such as **vs. Equipped  Worn chest**, and the yellow text is the same under both buttons. The figures and
+compared with, such as **vs. Equipped  Worn chest**, and the gray text is the same under both buttons. The figures and
 badge sit in line, no text is cut off or outside the tooltip's edge, and the window fits round it. The points suit your class.
 
 - Result (Retail):

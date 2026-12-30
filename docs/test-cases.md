@@ -250,11 +250,12 @@ Total.
 - lists: Retail follows the main attribute, and the class before a specialization is chosen
 - lists: your own order and choice are used, with what it does not name added after it
 
-### test_item_tip.lua (36)
+### test_item_tip.lua (37)
 
 - tip_table_rows: each stat has its total and its change, in your list's order
 - tip: the figures shown, the heading, the badge and unchanged stats follow the settings
 - tip: the badge says the figure, and stays when the heading is off
+- tip_badge_fits: the badge is Search Master's size, and its color ends where its words do
 - tip: an empty slot, an item you wear and an item of no use
 - tip_bars_scaled_per_stat: a bar is a share of its own stat, left for less and right for more
 - tip: a layout with fewer parts leaves none of the last one's on show
@@ -292,7 +293,7 @@ Total.
 ### test_tip_lines.lua (20)
 
 - lines_vest: each stat says what it gives, and the rest of the vest is as the game wrote it
-- lines: the text is in the skin's yellow, and the line keeps its own color after it
+- lines: the text is in the skin's quiet gray after an arrow, and the line keeps its own color
 - lines_recolored: a line another addon colored first still says what it gives, in that addon's colors
 - lines_every_result: every result your list has as Always or With Shift, in your order, and none set to Never
 - lines_key_changes_nothing: whatever the full detail key is and whether it is held, the lines are the same
@@ -556,7 +557,7 @@ Total.
 | test_score.lua | 15 |
 | test_answer.lua | 13 |
 | test_stat_lists.lua | 5 |
-| test_item_tip.lua | 36 |
+| test_item_tip.lua | 37 |
 | test_tip_lines.lua | 20 |
 | test_tip_compare.lua | 10 |
 | test_preview.lua | 19 |
@@ -580,4 +581,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **402** |
+| **Total** | **403** |

@@ -64,7 +64,7 @@ local function hover(g, how)
     local out = {}
     for _, text in ipairs(g.tips.texts(g.tip)) do out[#out + 1] = tostring(text) end
     for _, r in ipairs(g.tips.hung(g.tip)) do
-        out[#out + 1] = r.to.line and table.concat({ r.kind, tostring(r.text), r.to.line, tostring(r.h) }, " ") or nil
+        out[#out + 1] = r.to.line and table.concat({ r.kind, tostring(r.words and r.words.text or r.text), r.to.line, tostring(r.h) }, " ") or nil
     end
     if how.game then
         g.worn:ClearLines()

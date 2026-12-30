@@ -27,7 +27,7 @@ local L = NS.L
 local BASE = 12                                         -- the text size the widths below are for
 local GEOMETRY = { change = 66, mid = 72, bar = 120, label = 44, gap = 12 }
 local CHAR = 5                                          -- a figure takes no less than this
-local BADGE = { char = 6.6, pad = 8, gap = 12 }
+local BADGE = { char = 6.2, pad = 5, gap = 12 }           -- its words are always size 10 (modules/TipBlock.lua)
 local PER_LINE = 40                                     -- letters on one line of Gain and lose
 local HEADING = 44                                      -- letters of what it is compared with on one row
 local INDENT = "    "
@@ -263,7 +263,7 @@ end
 local function badge(run, comparison, chosenSource)
     local out = run.cfg.badge and Text.Badge(comparison, chosenSource)
     if not out then return nil end
-    out.width = math.ceil((letters(out.text) * BADGE.char + 2 * BADGE.pad) * run.geometry.scale)
+    out.width = math.ceil(letters(out.text) * BADGE.char + 2 * BADGE.pad)
     return out
 end
 
@@ -306,7 +306,7 @@ local function newRun(answer, opts)
                   geometry = geometry, color = opts.color or NS.SkinColor, lines = {} }
     run.view = { title = cfg.heading and NS.Constants.BRAND_SHORT or nil, lines = run.lines, geometry = geometry,
                  badge = badge(run, answer.comparison, opts.source) }
-    if run.view.badge then run.view.badgeRoom = blank(run.view.badge.width + BADGE.gap * geometry.scale) end
+    if run.view.badge then run.view.badgeRoom = blank(run.view.badge.width + BADGE.gap) end
     return run
 end
 

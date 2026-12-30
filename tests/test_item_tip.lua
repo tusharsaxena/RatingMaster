@@ -119,10 +119,10 @@ test("tip: the badge says the figure, and stays when the heading is off", functi
     local g = open()
     g.ns.db.profile.upgrade.weights = { [g.ns.Context.Get().build] = { intellect = 1 } }
     local function badge()
-        for _, r in ipairs(g.tips.hung(g.tip)) do if r.kind == "string" and r.justify == "CENTER" then return r end end
+        for _, r in ipairs(g.tips.hung(g.tip)) do if r.kind == "frame" then return r end end
     end
     g.tips.show(g.tip, "new")
-    assertEqual(badge().text, "Upgrade 30.0%")
+    assertEqual(badge().words.text, "Upgrade 30.0%")
     assertEqual(badge().to.line, row(g, "Rating Master").at)
     g.cfg.heading = false
     g.tips.show(g.tip, "new")
@@ -132,7 +132,28 @@ test("tip: the badge says the figure, and stays when the heading is off", functi
     assertEqual(badge(), nil, "red under: the last item's figure on a line of this one for a frame")
     g.cfg.badge = true
     g.tips.show(g.tip, "new")
-    assertEqual(badge().text, "Upgrade 30.0%", "and it comes back")
+    assertEqual(badge().words.text, "Upgrade 30.0%", "and it comes back")
+end)
+
+test("tip_badge_fits: the badge is Search Master's size, and its color ends where its words do", function()
+    local g = open()
+    g.ns.db.profile.upgrade.weights = { [g.ns.Context.Get().build] = { intellect = 1 } }
+    g.tips.show(g.tip, "new")
+    local badge
+    for _, r in ipairs(g.tips.hung(g.tip)) do if r.kind == "frame" then badge = r end end
+    assertEqual(badge.h, 14)
+    assertEqual(badge.words.font.size, 10)
+    assertEqual(badge.words.w, nil, "red under: a width reckoned from the letters, wider than the words")
+    local left, right = 0, 0
+    for _, part in ipairs(badge.parts) do
+        if part.to == badge.words then
+            if part.relPoint == "LEFT" then left = left + 1 assertEqual(part.x, -5) end
+            if part.relPoint == "RIGHT" then right = right + 1 assertEqual(part.x, 5) end
+            assertEqual(part.w, 4)
+        end
+    end
+    assertEqual(left, 2)
+    assertEqual(right, 2)
 end)
 
 test("tip: an empty slot, an item you wear and an item of no use", function()
@@ -174,7 +195,7 @@ test("tip: a layout with fewer parts leaves none of the last one's on show", fun
     g.cfg.layout = "bars"
     g.tips.show(g.tip, "new")
     for _, r in ipairs(g.tips.hung(g.tip)) do
-        assertTrue(r.kind == "texture" or r.justify == "CENTER", "left over: " .. tostring(r.text))
+        assertTrue(r.kind ~= "string", "left over: " .. tostring(r.text))
     end
 end)
 

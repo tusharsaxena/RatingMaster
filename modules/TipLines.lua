@@ -83,24 +83,25 @@ end
 
 -- The game writes a stat's line on one row, however long, and the tooltip grows to fit. So a row that is full ends here.
 -- What follows a sentence longer than a row is wrapped by the game along with it.
-local ROW, NEXT = 60, "\n    "                          -- letters: most lines with two results still fit on one row
+local ROW, NEXT, ARROW = 60, "\n", "› "   -- letters: most lines with two results still fit on one row
 
--- What the text looks like, one result or several: the one place to change it. `ends[i]` says that a row ends before
--- part `i`. inRows counts the letters it adds: two before the first part, one after each, one between two.
+-- What the text looks like, one result or several: the one place to change it. An arrow and quiet gray, so the item's
+-- own words lead (owner, 2026-12-30). `ends[i]` says that a row ends before part `i`. inRows counts the letters it
+-- adds: three before the first part, one after each but the last, one between two.
 local function styled(color, parts, ends)
     local out = parts[1]
     for i = 2, #parts do out = out .. "," .. (ends[i] and NEXT or " ") .. parts[i] end
-    return Text.Colored(color, "gtip.title", "(" .. out .. ")")
+    return Text.Colored(color, "gtip.muted", ARROW .. out)
 end
 
 local function inRows(text, parts)
-    local used = Text.Letters(text) + 2                   -- with " ("
+    local used = Text.Letters(text) + 3                   -- with " › "
     local whole, ends = used > ROW, {}
     for i, part in ipairs(parts) do
-        local more = Text.Letters(part) + 1                                   -- with its comma, or the bracket
+        local more = Text.Letters(part) + (i < #parts and 1 or 0)             -- with its comma
         local full = i > 1 and not whole and used + 1 + more > ROW
         ends[i] = full
-        if i > 1 then used = full and #NEXT - 1 or used + 1 end
+        if i > 1 then used = full and 0 or used + 1 end
         used = used + more
     end
     return ends
@@ -116,16 +117,6 @@ end
 
 -- ── The line with it ──────────────────────────────────────────────────────────────────────────
 
-local STOPS = { ".", "。" }    -- glyph: data
-
--- Before a sentence's own full stop, at the end of any other line.
-local function joined(text, words)
-    for _, stop in ipairs(STOPS) do
-        if text:sub(-#stop) == stop then return text:sub(1, -#stop - 1) .. " " .. words .. stop end
-    end
-    return text .. " " .. words
-end
-
 --- @return table|nil texts
 function TipLines.Build(answer, opts)
     local out, color = {}, opts.color or NS.SkinColor
@@ -134,7 +125,7 @@ function TipLines.Build(answer, opts)
         local items = next(points) and itemsOf(points, resultOf(line, points, answer, opts.ctx), opts)
         if items and items[1] then
             local parts = partsOf(line, items)
-            out[text] = joined(text, styled(color, parts, inRows(text, parts)))
+            out[text] = text .. " " .. styled(color, parts, inRows(text, parts))
         end
     end
     return next(out) and out or nil
@@ -173,9 +164,7 @@ local function withColors(texts, text)
     if have[text] == nil then
         local plain = NS.LineText.Plain(text)
         local with = texts[plain]
-        -- What it gives stands after the line; in a sentence it stands before the stop, and the colors are let go.
-        if with and with:sub(1, #plain) == plain then with = text .. with:sub(#plain + 1) end
-        have[text] = with or false
+        have[text] = with and text .. with:sub(#plain + 1) or false              -- what it gives stands after the line
     end
     return have[text] or nil
 end

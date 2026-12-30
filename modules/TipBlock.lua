@@ -39,7 +39,9 @@ TipBlock.Block = block
 local WHITE = "Interface\\Buttons\\WHITE8X8"
 local HEADER, ROWS = {}, {}
 local BAR_HEIGHT, AXIS_HEIGHT = 9, 14
-local BADGE_SIZE, BADGE_HEIGHT, INK = 11, 17, 0.16      -- points, height, and how much of its color the words keep
+-- Search Master's badge, so the two match on one tooltip: the words' points, its height, the room at each end, its
+-- corners, and how much of its color the words keep.
+local BADGE = { size = 10, height = 14, pad = 5, corner = 4, ink = 0.15 }
 
 -- [tooltip] = { text = { font strings }, bar = { textures }, axis = { textures } }, and how many this fill has taken.
 local kept = setmetatable({}, { __mode = "k" })
@@ -166,54 +168,79 @@ local function fontOfBadge()
     local from = badgeFont and GameTooltipText
     local face = from and from:GetFont()
     if type(face) ~= "string" or badgeFont.rtmFace == face then return badgeFont end
-    badgeFont:SetFont(face, BADGE_SIZE, "")
+    badgeFont:SetFont(face, BADGE.size, "")
     badgeFont:SetShadowOffset(0, 0)
     badgeFont.rtmFace = face
     return badgeFont
 end
 
--- The library's rounded square, its corners kept whole at any size; a plain one where the client cannot.
-local function artOfBadge(tip)
-    local art = tip:CreateTexture(nil, "ARTWORK")
-    local path = type(art.SetTextureSliceMargins) == "function" and NS.MediaBackground("Ka0s Glass")
-    art:SetTexture(path or WHITE)
-    if path then art:SetTextureSliceMargins(8, 8, 8, 8) end
+-- The library's rounded square, cut into its corners, its two ends and its middle, so the corners stay round at any size.
+local Q = 0.25
+local PIECES = {
+    { "tl", 0, Q, 0, Q }, { "tr", 1 - Q, 1, 0, Q }, { "bl", 0, Q, 1 - Q, 1 }, { "br", 1 - Q, 1, 1 - Q, 1 },
+    { "l", 0, Q, Q, 1 - Q }, { "r", 1 - Q, 1, Q, 1 - Q }, { "c", Q, 1 - Q, 0, 1 },
+}
+
+-- Hung from the ends of the words, which size themselves: the color fits them, and nothing is measured.
+local function artOfBadge(badge, words)
+    local path, art = NS.MediaBackground("Ka0s Glass") or WHITE, {}
+    for i, piece in ipairs(PIECES) do
+        local t = badge:CreateTexture(nil, "ARTWORK")
+        t:SetTexture(path)
+        t:SetTexCoord(piece[2], piece[3], piece[4], piece[5])
+        if i <= 4 then t:SetSize(BADGE.corner, BADGE.corner) end
+        art[i], art[piece[1]] = t, t
+    end
+    local half, pad = BADGE.height / 2, BADGE.pad
+    art.tl:SetPoint("TOPLEFT", words, "LEFT", -pad, half)
+    art.bl:SetPoint("BOTTOMLEFT", words, "LEFT", -pad, -half)
+    art.tr:SetPoint("TOPRIGHT", words, "RIGHT", pad, half)
+    art.br:SetPoint("BOTTOMRIGHT", words, "RIGHT", pad, -half)
+    art.l:SetPoint("TOPLEFT", art.tl, "BOTTOMLEFT")
+    art.l:SetPoint("BOTTOMRIGHT", art.bl, "TOPRIGHT")
+    art.r:SetPoint("TOPLEFT", art.tr, "BOTTOMLEFT")
+    art.r:SetPoint("BOTTOMRIGHT", art.br, "TOPRIGHT")
+    art.c:SetPoint("TOPLEFT", art.tl, "TOPRIGHT")
+    art.c:SetPoint("BOTTOMRIGHT", art.br, "BOTTOMLEFT")
     return art
+end
+
+-- One frame holds the words and the color, so they come and go together.
+local function newBadge(tip)
+    local badge = CreateFrame("Frame", nil, tip)
+    badge:SetSize(1, BADGE.height)
+    local words = badge:CreateFontString(nil, "OVERLAY", "GameTooltipText")
+    words:SetWordWrap(false)
+    words:SetPoint("RIGHT", badge, "RIGHT", -BADGE.pad, 0)
+    badge.rtmWords, badge.rtmArt = words, artOfBadge(badge, words)
+    return badge
 end
 
 local ON_RIGHT = { side = "right", point = "RIGHT" }
 
-local function drawBadge(tip, pool, at, badge)
-    if not pool.badge then
-        pool.badge, pool.badgeArt = tip:CreateFontString(nil, "OVERLAY", "GameTooltipText"), artOfBadge(tip)
-        pool.badge:SetWordWrap(false)
-    end
-    local words, art = pool.badge, pool.badgeArt
+local function drawBadge(tip, pool, at, view)
+    pool.badge = pool.badge or newBadge(tip)
+    local words, art = pool.badge.rtmWords, pool.badge.rtmArt
     local font = fontOfBadge()
     if font and words.rtmFont ~= font then
         words:SetFontObject(font)
         words.rtmFont = font
     end
-    setWords(words, badge, badge.width, "CENTER")
-    if art.rtmWidth ~= badge.width then
-        art:SetSize(badge.width, BADGE_HEIGHT)
-        art.rtmWidth = badge.width
+    if words.rtmText ~= view.text then
+        words:SetText(view.text)
+        words.rtmText = view.text
     end
-    local r, g, b = block:Color(badge.token)
+    local r, g, b = block:Color(view.token)
     if r then
-        art:SetVertexColor(r, g, b)
-        words:SetTextColor(r * INK, g * INK, b * INK)
+        for i = 1, #art do art[i]:SetVertexColor(r, g, b) end
+        words:SetTextColor(r * BADGE.ink, g * BADGE.ink, b * BADGE.ink)
     end
-    block:Hang(tip, at, art, ON_RIGHT)
-    block:Hang(tip, at, words, ON_RIGHT)
+    block:Hang(tip, at, pool.badge, ON_RIGHT)
 end
 
 -- What the last fill used and this one does not, off now: the library would take it down a frame later.
 local function hideRest(pool, badge)
-    if pool.badge and not badge then
-        pool.badge:Hide()
-        pool.badgeArt:Hide()
-    end
+    if pool.badge and not badge then pool.badge:Hide() end
     for i = pool.texts + 1, #pool.text do pool.text[i]:Hide() end
     for i = pool.bars + 1, #pool.bar do
         pool.bar[i]:Hide()

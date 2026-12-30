@@ -5,7 +5,7 @@
 <br>
 [![License](https://img.shields.io/badge/License-MIT-orange)](LICENSE)
 [![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)](https://github.com/tusharsaxena/WowAddonStandards)
-[![Tests](https://img.shields.io/badge/Tests-402%2F402_passing-green)](docs/automated-tests/RESULTS.md)
+[![Tests](https://img.shields.io/badge/Tests-403%2F403_passing-green)](docs/automated-tests/RESULTS.md)
 
 An item says +13 Intellect. Rating Master tells you what that means for the character
 you're playing, right in the item's tooltip: on WoW Forever, about 195 mana and a bit of spell crit.
@@ -32,9 +32,10 @@ and off switch.
 
 ### On the item's own lines
 
-A line such as `+13 Intellect` gets its worth to you in yellow after it: `+13 Intellect (+195 mana,
-+0.22% spell crit)`. A rating gets its percentage. Every result the stat gives you is there, with no key to hold, and
-a long list runs on to a second row. The items you wear, shown beside the one you're hovering, get the same notes.
+A line such as `+13 Intellect` gets its worth to you after it in soft gray:
+`+13 Intellect › +195 mana, +0.22% spell crit`. A rating gets its percentage. Every result the stat gives
+you is there, with no key to hold, and a long list runs on to a second row. The items you wear, shown beside
+the one you're hovering, get the same notes.
 
 To leave a result out, set it to Never on the Stats page. The Item lines page turns the text off altogether.
 

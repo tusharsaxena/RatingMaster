@@ -37,7 +37,7 @@ local function text(g)
     g.m.__fireTimers()
     local out = {}
     for _, line in ipairs(g.tips.texts(tip(g))) do out[#out + 1] = bare(line) end
-    for _, r in ipairs(g.tips.hung(tip(g))) do out[#out + 1] = r.text and bare(r.text) or tostring(r.w) end
+    for _, r in ipairs(g.tips.hung(tip(g))) do local said = r.words and r.words.text or r.text out[#out + 1] = said and bare(said) or tostring(r.w) end
     return table.concat(out, "\n")
 end
 local function has(g, words) return text(g):find(words, 1, true) ~= nil end

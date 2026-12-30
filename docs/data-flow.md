@@ -147,7 +147,8 @@ An item tooltip is filled → `ItemTip` → `Answer.For(link)` → `TipLines.Bui
 - A set bonus is no part of the item's stats. Its text says what it would add to you as you are.
 - The worn-item tooltips beside the main one (`TooltipBlock.IsComparison`) get this text and no block.
 - The texts are kept with the block's views, under the same rules, one set for both.
-- How the text looks, one result or several, is `styled` in `modules/TipLines.lua` and nothing else.
+- The text stands at the very end of the line, after a sentence's full stop too: an arrow, then the results in the quiet gray.
+  How it looks, one result or several, is `styled` in `modules/TipLines.lua` and nothing else.
 
 ## The block in the tooltip
 

@@ -118,6 +118,19 @@ function Tip.install(m)
     m.CreateFont = function(name) m[name] = newFont(name) return m[name] end
     m.GameTooltipText = LINE_FONT
 
+    -- A frame an addon makes on a tooltip is one of its regions; `text` is what the font string in it says.
+    local create = m.CreateFrame
+    m.CreateFrame = function(kind, name, parent, ...)
+        if kind ~= "Frame" or type(parent) ~= "table" or not rawget(parent, "regions") then return create(kind, name, parent, ...) end
+        local f = newRegion("frame")
+        f.parts = {}
+        local function part(k) local r = newRegion(k) f.parts[#f.parts + 1] = r return r end
+        function f.CreateTexture() return part("texture") end
+        function f:CreateFontString() self.words = part("string") return self.words end
+        parent.regions[#parent.regions + 1] = f
+        return f
+    end
+
     local own = {}
     local function make(name)
         local tip = newTooltip(m, name)
