@@ -362,7 +362,7 @@ test("builds_gone_leave_page: a reset or a clear of the class-only build goes ba
         box:__fire("OnValueChanged", "MAGE")
         box = buildBox(g.ctx, case.label)
         assertEqual(box.value, "MAGE")
-        case.button(g, { key = "MAGE", name = "Mage" })
+        case.button(g, { key = "MAGE", name = "Mage", ctx = { build = "MAGE", class = "MAGE", formulas = g.ns.Formulas_Forever } })
         g.m.StaticPopupDialogs[g.asked.name].OnAccept(nil, g.asked.data)
         box = buildBox(g.ctx, case.label)
         -- red under: a refresh of the values alone, which leaves the page on a build its dropdown does not have
@@ -370,6 +370,54 @@ test("builds_gone_leave_page: a reset or a clear of the class-only build goes ba
         assertTrue(box.list[box.value] ~= nil)
         if case.page == "stats" then assertEqual(g.ns.StatsPage.Shown().key, own.key) end
     end
+end)
+
+-- What was set before the first talent point, and then points in the second tree.
+local function grown(client)
+    local g = pages(open({ class = "MAGE", talents = { [11232] = 5 } }, client))
+    g.ns.db.profile.stats.lists = { MAGE = { { key = "armor", when = "always" } } }
+    g.ns.db.profile.upgrade.weights = { MAGE = { intellect = 1 } }
+    g.ns.Compat.TalentTree = function() return 2 end
+    g.ns.Context.Invalidate()
+    return g, g.ns.Builds.Own()
+end
+
+test("carry_over: a list and weights from before the first talent point serve the tree, until it has its own", function()
+    local g, own = grown("forever")
+    local S, W, lists = g.ns.StatsPage, g.ns.WeightsPage, g.ns.StatLists
+    assertEqual(own.key, "MAGE:2")
+    -- red under: the automatic list and no weights as soon as a tree leads
+    assertEqual(lists.For(g.ns.Context.Get())[1].key, "armor")
+    assertEqual(W.Get(own, "intellect"), 1)
+    assertTrue(hover(g):find("Upgrade", 1, true) ~= nil, hover(g))
+    S.SetWhen(own, 1, "shift")
+    W.Set(own, "health", 2)
+    local profile = g.ns.db.profile
+    assertEqual(profile.stats.lists["MAGE:2"][1].when, "shift", "an edit is the tree's own")
+    assertEqual(profile.stats.lists.MAGE[1].when, "always")
+    assertEqual(W.Get(own, "intellect") + W.Get(own, "health"), 3, "the first edit starts from what was there")
+    assertEqual(profile.upgrade.weights.MAGE.health, nil)
+end)
+
+test("carry_over_undone: back to the automatic list and no weights are kept, though the class alone has some", function()
+    local g, own = grown("forever")
+    local W, lists, ctx = g.ns.WeightsPage, g.ns.StatLists, g.ns.Context.Get()
+    show(g, "stats")
+    g.ns.StatsPage.AskReset(own)
+    g.m.StaticPopupDialogs[g.asked.name].OnAccept(nil, g.asked.data)
+    -- red under: the tree's entry taken out, so that the class's comes through again
+    assertEqual(table.concat(keys(lists.For(ctx)), " "), table.concat(keys(lists.Default(ctx)), " "))
+    W.Set(own, "intellect", 0)
+    assertEqual(W.Get(own, "intellect"), 0)
+    assertTrue(hover(g):find("Upgrade", 1, true) == nil)
+    W.Set(own, "intellect", 3)
+    assertEqual(W.Get(own, "intellect"), 3)
+end)
+
+test("carry_over_forever_only: on Retail every build has its own", function()
+    local ns = pages(open({ spec = 63, primary = 4 }, "retail")).ns
+    ns.db.profile.stats.lists = { MAGE = { { key = "armor", when = "always" } } }
+    assertTrue(ns.StatLists.For(ns.Context.Get())[1].key ~= "armor")
 end)
 
 -- ── Your own weights ──────────────────────────────────────────────────────────────────────────

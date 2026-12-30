@@ -106,7 +106,7 @@ local function pawnReader(item, ctx)
 end
 
 local function weightsReader(cfg, ctx)
-    local weights = cfg.weights and cfg.weights[ctx.build]
+    local weights = cfg.weights and NS.StatLists.Yours(cfg.weights, ctx)
     if not weights or next(weights) == nil then return nil end
     -- Several items are weighed as the comparison adds them up, so the figure and its rows say the same.
     return function(items)

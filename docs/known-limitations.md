@@ -58,9 +58,9 @@ What the addon does not do, or does not know, today. What it leaves alone on pur
 
 - The Stats and Upgrade figure pages offer the builds of the class you are playing. Another class's lists and weights in the
   same profile are kept, and only Defaults on the page reaches them.
-- On WoW Forever a list or weights you set before your first talent point stay with the class alone. Once a talent tree
-  has the most of your points, that tree starts with the automatic list and no weights, and with the same number of
-  points in two trees the class's own are used again. The old ones stay in the page's list of builds.
+- On WoW Forever a list or weights you set before your first talent point count for each talent tree you have changed nothing
+  for. The first change you make for a tree starts from them and is the tree's own. With the same number of points in two
+  trees the class's own are used again.
 - Change your talents or specialization with one of those two pages open, and it follows the next time you open it.
 
 ## Reading an item

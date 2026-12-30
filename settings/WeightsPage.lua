@@ -29,8 +29,7 @@ local function stored()
 end
 
 local function weightsOf(build)
-    local own = stored()[build.key]
-    return type(own) == "table" and own or {}
+    return NS.StatLists.Yours(stored(), build.ctx) or {}
 end
 
 function WeightsPage.Idle()
@@ -43,7 +42,9 @@ end
 local function write(build, weights)
     local out = {}
     for key, have in pairs(stored()) do out[key] = have end
-    out[build.key] = weights and next(weights) ~= nil and weights or nil
+    if weights and next(weights) == nil then weights = nil end
+    if weights == nil then weights = NS.StatLists.None(out, build.ctx) end
+    out[build.key] = weights
     return NS.SetByPath(PATH, out) == true
 end
 
@@ -79,8 +80,8 @@ end
 
 local askClear = Builds.Question("RATINGMASTER_WEIGHTS_CLEAR", "upgrade",
     L["Set every weight for %s back to 0? The numbers you chose are lost."],
-    function(key)
-        write({ key = key }, nil)
+    function(build)
+        write(build, nil)
         H.RefreshPanel(drawnOn, true)        -- the class alone is no choice any more, so the page may be another build's
     end)
 
@@ -117,7 +118,7 @@ end
 
 local function statusText()
     local source, own = NS.GetSetting("upgrade.source"), Builds.Own()
-    local pawn, mine = NS.Compat.PawnLoaded(), stored()[own.key] ~= nil
+    local pawn, mine = NS.Compat.PawnLoaded(), NS.StatLists.Yours(stored(), own.ctx) ~= nil
     if source == "off" then return L["The summary has no figure."] end
     if source == "pawn" then return pawn and L["Right now: Pawn."] or L["Right now: no figure, because Pawn is not on."] end
     if source == "auto" and pawn then return L["Right now: Pawn. Where it has no scale for you, your own weights."] end
@@ -181,7 +182,7 @@ function WeightsPage.Render(ctx)
     if more then H.TextRow(ctx, more, { gapBelow = true }) end
     Builds.Row(ctx, {
         picker = picker, stored = stored, shown = function() return shown end,
-        press = function(build) askClear(build.name, build.key) end,
+        press = function(build) askClear(build.name, build) end,
         label = L["Weights for"],
         desc = L["Whose weights these are. Yours are chosen for you, and the figure uses them. Others wait until you play them."],
         button = L["Clear these weights\226\128\166"],

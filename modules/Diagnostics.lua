@@ -50,7 +50,7 @@ end
 local function figure(out)
     local cfg, ctx = NS.db.profile.upgrade, NS.Context.Get()
     local own = 0
-    for _ in pairs(cfg.weights[ctx.build] or {}) do own = own + 1 end
+    for _ in pairs(NS.StatLists.Yours(cfg.weights, ctx) or {}) do own = own + 1 end
     out:add(TAG, "upgrade figure: source=%s build=%s weights=%s", cfg.source, ctx.build, own)
     out:add(TAG, "pawn: loaded=%s ready=%s", NS.Compat.PawnLoaded(), NS.Compat.PawnReady())
 end

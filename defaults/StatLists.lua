@@ -3,6 +3,8 @@ local _, NS = ...
 --
 --   StatLists.For(ctx) -> { { key, when }, ... }      yours for this build when you edited one, else the default
 --   StatLists.Default(ctx) -> the same shape          every result this client has, each once
+--   StatLists.Yours(map, ctx) -> table or nil         what you made for this build in one of the two maps kept by build
+--   StatLists.None(map, ctx)                          what to keep there for a build that is to have nothing
 --     when   "always" | "shift" (full detail) | "never"
 --     ctx    Context.Get()'s: class, tree, build, primary, formulas
 --
@@ -136,8 +138,23 @@ local function whole(list, ctx)
     return out
 end
 
+--- What you made for a build, in `stats.lists` or `upgrade.weights`: its own, or on WoW Forever what you made before the
+--- first talent point, under the class alone. `false` says that a build has none and wants none of the class's.
+--- @return table|nil
+function StatLists.Yours(map, ctx)
+    local own = map[ctx.build]
+    if own == nil and ctx.formulas and ctx.class then own = map[ctx.class] end
+    return type(own) == "table" and own or nil
+end
+
+--- What to keep for a build that is to have none: nothing, or `false` where the class's would come through.
+function StatLists.None(map, ctx)
+    if ctx.formulas and ctx.build ~= ctx.class and type(map[ctx.class]) == "table" then return false end
+    return nil
+end
+
 --- @return table list
 function StatLists.For(ctx)
-    local edited = NS.db.profile.stats.lists[ctx.build]
-    return type(edited) == "table" and whole(edited, ctx) or StatLists.Default(ctx)
+    local edited = StatLists.Yours(NS.db.profile.stats.lists, ctx)
+    return edited and whole(edited, ctx) or StatLists.Default(ctx)
 end

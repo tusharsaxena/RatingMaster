@@ -28,7 +28,7 @@ theme below.
 | Then | TIP-7, TIP-10, TIP-11, TIP-13 | [The tooltip block](#the-tooltip-block) | An item still loading, enchants, items not for you, RatingBuster |
 | Then | LINE-3, LINE-5 | [Text on item lines](#text-on-item-lines) | Shift adds the rest, the worn items, ranged-only and spell-only lines |
 | Then | GAME-2, GAME-3 | [The game's own changes](#the-games-own-changes) | Two places, the key hint |
-| Then | PANEL-1..10 | [Settings panel](#settings-panel) | The seven pages, Master controls, Reset all settings, the summary's rows, the list of stats, your own weights |
+| Then | PANEL-1..11 | [Settings panel](#settings-panel) | The seven pages, Master controls, Reset all settings, the summary's rows, the list of stats, your own weights |
 | Then | PREV-1..7 | [The live preview](#the-live-preview) | Test mode's preview beside the settings, its samples, what it follows, its place, its title bar and how fast it opens |
 | Then | STATE-1, STATE-3 | [State](#state) | Off and on again, General visibility |
 | Then | INSTALL-2 | [Install](#install) | The first-run skin picker |
@@ -272,6 +272,12 @@ was. Close the settings, change your specialization or talents to that build, an
 with the change in it.
 
 - Result (Retail):
+- Result (WoW Forever):
+
+**PANEL-11. Before the first talent point.** Client: WoW Forever. On a character without talent points, change a row on Stats and
+set a weight, then spend a point → your list and your weights are still in use, and both pages name the talent tree. Press Back to the
+automatic list…, Yes → the tree has the automatic list and keeps it after a reload.
+
 - Result (WoW Forever):
 
 **PANEL-9. Comparison.** Client: both. Tick Show on items you wear and hover a worn item on the character sheet → its

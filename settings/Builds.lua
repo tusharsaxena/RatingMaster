@@ -100,7 +100,7 @@ end
 local function choices(stored)
     local text, order = {}, {}
     for i, one in ipairs(Builds.List(stored)) do
-        local edited = stored[one.key] ~= nil
+        local edited = NS.StatLists.Yours(stored, one.ctx) ~= nil
         local note = one.own and edited and L["%s (chosen for you, edited)"] or one.own and L["%s (chosen for you)"]
             or edited and L["%s (edited)"] or "%s"
         text[one.key], order[i] = note:format(one.name), one.key
@@ -133,7 +133,7 @@ local function button(spec)
         local press = H.AceGUI:Create("Button")
         press:SetText(spec.button)
         press:SetRelativeWidth(H.BUTTON_PAIR_REL or 0.48)
-        local function idle() press:SetDisabled(spec.stored()[spec.shown().key] == nil) end
+        local function idle() press:SetDisabled(NS.StatLists.Yours(spec.stored(), spec.shown().ctx) == nil) end
         idle()
         press:SetCallback("OnClick", function() spec.press(spec.shown()) end)
         H.AttachTooltip(press, spec.button, spec.buttonDesc)

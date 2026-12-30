@@ -156,7 +156,7 @@ end
 -- Pawn is never asked about a sample: it could only look one up in the game.
 local function scoring(run, cfg)
     if cfg.source == "off" or cfg.source == "weights" then return cfg, false end
-    local own = cfg.weights[run.ctx.build]
+    local own = NS.StatLists.Yours(cfg.weights, run.ctx)
     if cfg.source == "auto" and own and next(own) and not NS.Compat.PawnLoaded() then
         return { source = "weights", weights = cfg.weights }, false
     end

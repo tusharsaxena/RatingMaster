@@ -33,7 +33,7 @@ Total.
 - pages: each feature page draws its tabs, every row in one of them
 - pages: General draws Master controls, Window and Skin, and no Keybindings tab
 
-### test_settings.lua (19)
+### test_settings.lua (22)
 
 - settings_every_row_applies: each row of the five pages changes the next tooltip
 - settings_every_row_offered: every default of the feature pages has its row
@@ -49,6 +49,9 @@ Total.
 - stats_defaults_ask: the Defaults of Stats and Upgrade figure ask first, and not in a fight
 - stats_list_drawn: every stat has a row once the build is done, a drop moves one, and a render keeps the rows
 - builds_gone_leave_page: a reset or a clear of the class-only build goes back to your own
+- carry_over: a list and weights from before the first talent point serve the tree, until it has its own
+- carry_over_undone: back to the automatic list and no weights are kept, though the class alone has some
+- carry_over_forever_only: on Retail every build has its own
 - weights_written_whole: a weight goes into a new table and moves the figure
 - weights_import: a Pawn string fills the build shown, and the chat says what was left out
 - weights_offered: what your class can use, and anything already weighed
@@ -547,7 +550,7 @@ Total.
 | test_loadorder.lua | 6 |
 | test_schema.lua | 7 |
 | test_pages.lua | 3 |
-| test_settings.lua | 19 |
+| test_settings.lua | 22 |
 | test_testmode.lua | 5 |
 | test_locale.lua | 6 |
 | test_database.lua | 4 |
@@ -586,4 +589,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **408** |
+| **Total** | **411** |

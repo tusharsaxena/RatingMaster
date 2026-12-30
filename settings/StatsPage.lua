@@ -39,10 +39,11 @@ end
 
 -- ── Editing ───────────────────────────────────────────────────────────────────────────────────
 
--- The list of `build` replaced, or taken out with nil.
+-- The list of `build` replaced, or taken out with nil: the automatic one then, whatever the class alone has.
 local function write(build, list)
     local out = {}
     for key, have in pairs(stored()) do out[key] = have end
+    if list == nil then list = NS.StatLists.None(out, build.ctx) end
     out[build.key] = list
     local ok = NS.SetByPath(PATH, out) == true
     H.RefreshScalars()
@@ -72,11 +73,11 @@ end
 
 local askReset = Builds.Question("RATINGMASTER_STATS_RESET", "stats",
     L["Go back to the automatic list for %s? Your own order and choices for it are lost."],
-    function(key)
-        write({ key = key }, nil)
+    function(build)
+        write(build, nil)
         H.RefreshPanel(drawnOn, true)        -- the class alone is no choice any more, so the page may be another build's
     end)
-function StatsPage.AskReset(build) askReset(build.name, build.key) end
+function StatsPage.AskReset(build) askReset(build.name, build) end
 
 -- ── Where a stat comes from ───────────────────────────────────────────────────────────────────
 
