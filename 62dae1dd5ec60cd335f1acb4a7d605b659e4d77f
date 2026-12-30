@@ -1,0 +1,12 @@
+Review of M5 (RM-VFY-M5), seven findings.
+Fixed, tests first:
+1. medium, modules/Score.lua: with Pawn, an item without stats gave no figure, no best swap and no badge. It counts as 0 now.
+2. medium, modules/ItemTip.lua: spec section 8's chat line about RatingBuster was missing. Built, once a session; it was approved and never dropped.
+Fixed, docs:
+3. low, smoke PREV-7: needs a /reload before the first opening is timed.
+4. low, smoke TIP-10: hover a bag item against an enchanted worn piece; a worn item has no block by default.
+5. low, forever-probes P-HP: 15 health for each Stamina, as measured on 2026-12-30.
+6. low, ARCHITECTURE: fourteen events, with SPELLS_CHANGED.
+Not changed here:
+7. low, a character name in the vendored quirks text and LibKa0s comments. The copies must equal upstream; for the owner to decide in WowAddonStandards and LibKa0s.
+Gate: 393 passed, 0 failed, 3 skipped on Retail and Forever; luacheck 0/0; perf 15 budgets, 0 over. Nothing checked in game.
