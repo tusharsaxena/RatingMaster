@@ -20,6 +20,14 @@ local function runVerb(name)
     end
 end
 
+-- The library runs this entry's click without a question of its own, and the picker is a feature: refused as `/rtm skin`
+-- is, while disabled and during a performance capture.
+local function openSkinPicker()
+    local refusal = NS.StoodDownRefusal()
+    if refusal then NS.Print(refusal) return end
+    NS.RunSkinVerb()
+end
+
 if not lib then
     local missing = NS.L["%s, so there is no minimap button and no broker plugin."]:format(NS.LIBKA0S_MISSING)
     local said = false
@@ -50,7 +58,7 @@ NS.Launcher = lib:New({
     minimap = minimapStore,                  -- db.global.minimap: shared with the Minimap button row
 
     openSettings   = function() NS.OpenOptionsPanel() end,
-    openSkinPicker = function() NS.RunSkinVerb() end,
+    openSkinPicker = openSkinPicker,
 
     isEnabled      = function() return NS.GetSetting("enabled") ~= false end,
     setEnabled     = function(on) runVerb(on and "enable" or "disable") end,
