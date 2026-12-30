@@ -478,7 +478,7 @@ test("tip: the same fill twice writes one block, and a repeat hover makes no gar
     -- The double's own lines are garbage, so what is measured is the tooltip with its writing taken out.
     g.tip.AddLine, g.tip.AddDoubleLine = function() end, function() end
     g.m.C_Timer.After = function() end              -- the double queues every call; the library arms one a frame
-    g.m.LibStub("LibKa0s-Core-1.0").PixelSize = function() return 1 end      -- the library's own 144 bytes a separator
+    g.m.LibStub("LibKa0s-Core-1.0").PixelSize = function() return 1 end      -- the kit's stand-in makes 144 bytes a separator
     local wiped = {}
     g.tip.ClearLines = function(self) self.lines = wiped self:__fire("OnTooltipCleared") end
     local function hover() g.tip:ClearLines() g.tips.repost(g.tip, "new", data) end

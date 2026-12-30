@@ -154,7 +154,7 @@ local function open(PB, newAddon)
     inventStrings(g.ns, g.m)
     g.ns.addon:CancelAllTimers()                                            -- the words are learned by the scenarios
     g.m.C_Timer.After = function() end                                      -- the double queues every call of the library's
-    g.m.LibStub("LibKa0s-Core-1.0").PixelSize = function() return 1 end     -- the library's own 144 bytes a separator
+    g.m.LibStub("LibKa0s-Core-1.0").PixelSize = function() return 1 end     -- the kit's stand-in makes 144 bytes a separator
     g.ns.db.profile.upgrade.weights = { [g.ns.Context.Get().build] = { intellect = 1, stamina = 0.5, crit = 0.7 } }
     g.tip = g.tips.tooltip("GameTooltip")
     keepLines(g.tip)

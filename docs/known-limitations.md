@@ -92,7 +92,7 @@ What the addon does not do, or does not know, today. What it leaves alone on pur
 - Weapon skill shows the largest gain among your weapons. Losing points for one weapon while gaining as many for another
   shows no change.
 - An item is taken for the one you are wearing when their links are the same. A second identical ring or weapon in your
-  bags looks like the worn one too.
+  bags looks like the worn one too ([issue #2](https://github.com/tusharsaxena/RatingMaster/issues/2)).
 - An active set bonus does not say how many pieces it needs. With more pieces on than a bonus must have, the addon can
   only say it may be lost.
 - Against two weapons, a two-hander's damage per second and speed are compared with your main hand's alone,

@@ -23,7 +23,7 @@ if t0 then Perf.Note("bucketName", debugprofilestop() - t0) end
 ## The budgets this addon is built to
 
 First-time work on an item under 2 ms; a repeat hover under 0.1 ms with no garbage of its own. LibKa0s's separator makes
-144 bytes each time it is drawn, which is the library's.
+144 bytes each time it is drawn, which is the kit's stand-in: the library's own function makes none.
 
 What keeps them:
 
