@@ -143,6 +143,8 @@ function Compat.SettleStat(sum, most, own, added)
     -- printed lines show it is in already. When the item prints nothing under this stat, its amount can equal the
     -- enchant's by chance ("chance to hit by 1.0%" and "+10 Hit"), which only the unproven client gets the doubt on.
     if same(sum, own + added) and (own ~= 0 or Compat.StatsMayHoldEnchants()) then return sum end
+    -- Retail's function can be a point off what the item prints (4 beside "+5 Intellect", 12.1.7). The line is what you read.
+    if own ~= 0 and Compat.StatsMayHoldEnchants() and math.abs(sum - own) <= 1 then return own + added end
     return sum + added
 end
 

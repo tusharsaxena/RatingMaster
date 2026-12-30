@@ -112,7 +112,7 @@ Total.
 - catalog_clients: a stat is listed on the clients that have it and on no other
 - catalog: Has answers for this client, and no for a key it does not know
 
-### test_reader.lua (31)
+### test_reader.lua (33)
 
 - reader_vest: the design's vest reads as printed, with its set bonus not counted
 - reader_no_double_count: a stat both sources give is counted once
@@ -142,6 +142,8 @@ Total.
 - reader: a weapon's damage per second and speed, and none of its extra damage twice
 - reader: healing and damage on one line, a loss, all resistances and a number in the sentence
 - reader: Retail reads its own stats, and a grayed line of another specialization is not yours
+- reader_idle_stat: a stat the client grays is not yours, though GetItemStats counts it
+- reader_idle_stat: the same glaive for Devourer, whose main attribute is Intellect
 - reader: a secret anywhere in the item stops the read without raising
 - reader: an item made for other classes is barred, and one for yours is not
 - reader: what is not gear, and a client without the reads, answer nothing
@@ -550,7 +552,7 @@ Total.
 | test_slash.lua | 8 |
 | test_compat.lua | 6 |
 | test_catalog.lua | 3 |
-| test_reader.lua | 31 |
+| test_reader.lua | 33 |
 | test_context.lua | 13 |
 | test_converter.lua | 22 |
 | test_comparer.lua | 18 |
@@ -581,4 +583,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **403** |
+| **Total** | **405** |

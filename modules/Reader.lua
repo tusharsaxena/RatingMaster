@@ -72,6 +72,14 @@ local function count(read, line, gives)
     for _, give in ipairs(gives) do into[give[1]] = (into[give[1]] or 0) + give[2] end
 end
 
+-- A stat the client grays does nothing for you: another specialization's main attribute. GetItemStats counts it all the
+-- same (Retail's glaives list Intellect), so it is kept in mind to leave out.
+local function idle(read, line)
+    for _, give in ipairs(LineText.Match(line.text) or {}) do read.idle[give[1]] = true end
+end
+
+local function isIdle(read, key) return read.idle[key] and not read.own[key] end
+
 -- What a line was understood to give, kept for the text written after it.
 local function remember(read, line, gives, words, set)
     if gives and gives[1] then read.lines[line.text] = { gives = gives, words = words or line.text, set = set } end
@@ -99,7 +107,7 @@ local function readLine(read, line)
     if rest == "" then read.pending = true end             -- the effect's words are still on their way
     local kind = trigger or line.kind
     if kind == "use" or kind == "proc" then return note(read, kind, line) end
-    if line.gray or kind == "off" then return end
+    if line.gray or kind == "off" then return idle(read, line) end
     local gives = LineText.Match(line.text)
     if gives then
         remember(read, line, gives)
@@ -111,7 +119,7 @@ local function readLine(read, line)
 end
 
 local function readLines(lines)
-    local read = { own = {}, added = {}, unmatched = {}, uncounted = {}, lines = {} }
+    local read = { own = {}, added = {}, idle = {}, unmatched = {}, uncounted = {}, lines = {} }
     for i = 2, #lines do                                   -- the first line is the item's name
         read.barred = read.barred or lines[i].barred or nil
         if lines[i].text ~= "" or lines[i].right then readLine(read, lines[i]) end
@@ -127,7 +135,7 @@ local function leftOver(read, stats)
     local out = {}
     for stat, value in pairs(stats or {}) do
         local key = keysOf[stat] and keysOf[stat][1]
-        if key then
+        if key and not isIdle(read, key) then
             local own, added = read.own[key] or 0, read.added[key] or 0
             out[stat] = Compat.SettleStat(value, value, own, added) - own - added
         end
@@ -185,7 +193,7 @@ local function settle(read, sum, most)
         for key in pairs(from) do keys[key] = true end
     end
     for key in pairs(keys) do
-        local value = Compat.SettleStat(sum[key], most[key], read.own[key] or 0, read.added[key] or 0)
+        local value = Compat.SettleStat(not isIdle(read, key) and sum[key] or nil, most[key], read.own[key] or 0, read.added[key] or 0)
         if value ~= 0 then out[key] = value end
     end
     return out

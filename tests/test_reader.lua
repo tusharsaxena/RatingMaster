@@ -449,6 +449,30 @@ test("reader: Retail reads its own stats, and a grayed line of another specializ
     assertEqual(uncounted(item), "")
 end)
 
+test("reader_idle_stat: a stat the client grays is not yours, though GetItemStats counts it", function()
+    -- Fel-Etched Glaive on a demon hunter whose main attribute is Agility, as `/rtm probe` saved it on Retail 12.1.7.
+    local item = read("retail", { info = { "INVTYPE_WEAPON", 2, 9 },
+        stats = { ITEM_MOD_AGILITY_SHORT = 1, ITEM_MOD_INTELLECT_SHORT = 4, ITEM_MOD_STAMINA_SHORT = 1, ITEM_MOD_HASTE_RATING_SHORT = 1 },
+        lines = { "+1 Stamina", "+1 Agility", "+1 Haste", { "+5 Intellect", TYPES.DisabledLine, nil, GRAY } } })
+    assertEqual(stats(item), "agility=1 haste=1 stamina=1", "red under: GetItemStats' Intellect taken at its word")
+    assertEqual(#item.uncounted, 0)
+    -- An enchant of that stat is one more line, and counts by itself.
+    item = read("retail", { stats = { ITEM_MOD_INTELLECT_SHORT = 4 },
+        lines = { { "+5 Intellect", TYPES.DisabledLine, nil, GRAY }, enchant("+3 Intellect") } })
+    assertEqual(stats(item), "intellect=3")
+end)
+
+test("reader_idle_stat: the same glaive for Devourer, whose main attribute is Intellect", function()
+    local function glaive(more)
+        local lines = { "+1 Stamina", { "+1 Agility", TYPES.DisabledLine, nil, GRAY }, "+5 Intellect" }
+        lines[#lines + 1] = more
+        return stats(read("retail", { info = { "INVTYPE_WEAPON", 2, 9 }, lines = lines,
+            stats = { ITEM_MOD_AGILITY_SHORT = 1, ITEM_MOD_INTELLECT_SHORT = 4, ITEM_MOD_STAMINA_SHORT = 1 } }))
+    end
+    assertEqual(glaive(), "intellect=5 stamina=1", "red under: the client's 4 beside a line that says 5")
+    assertEqual(glaive(enchant("+3 Intellect")), "intellect=8 stamina=1")
+end)
+
 test("reader: a secret anywhere in the item stops the read without raising", function()
     local item = { stats = { ITEM_MOD_STAMINA_SHORT = 5 }, lines = { "+5 Stamina", T.secret("+13 Intellect") } }
     local Reader, _, m = reader("retail", item)

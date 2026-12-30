@@ -326,4 +326,19 @@ Each needs an in-game probe, recorded with the build, before any section of this
 
 ## RatingMaster-specific quirks
 
-None yet. `/rtm probe` has not been run on Retail ([retail-probes.md](retail-probes.md)).
+Measured with `/rtm probe` on 2026-12-30, client 12.1.7, on one level 10 demon hunter without a specialization of their own yet, in
+and out of combat. No enchant, gem or wearable bag item was there to read, so those are still open ([retail-probes.md](retail-probes.md)).
+
+**`C_Item.GetItemStats` can count a main attribute the item does nothing for you with.** Many items carry two or three main attributes, and the
+tooltip grays the ones your specialization does not use (line type 42). Armor's answer left the gray one out, but a warglaive's had
+Agility 1 and Intellect 4 for a character of Agility. Which one is gray goes by specialization, not class: Devourer uses the
+Intellect. *Do:* leave out a stat whose own line is gray (`idle` in `modules/Reader.lua`), and read items again when the specialization changes.
+
+**Its number can be a point off the printed one.** That same Intellect is 4 there and "+5 Intellect" on the tooltip. Every stat in use
+matched. *Do:* take the printed one when they are that close (`Compat.SettleStat`).
+
+**In a fight your own values are secret, and the conversion of a rating is not.** `UnitStat`, `GetCombatRating`, crit, haste, attack
+power and the `...ForStat` functions are secret two seconds in; `GetCombatRatingBonusForCombatRatingValue`, `UnitHPPerStamina`,
+item stats and tooltip lines stay plain. *Do:* keep what was read before the fight (`modules/Context.lua`).
+
+**`GetDodgeChanceFromAttribute` answers a percentage here** (1.18 for 53 Agility), where WoW Forever answers a fraction.
