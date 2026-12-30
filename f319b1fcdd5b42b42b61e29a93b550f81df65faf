@@ -1,0 +1,8 @@
+Review of milestone 2 (RM-READ, RM-CONV, RM-COMP, RM-SCORE): six findings, all confirmed and fixed in this commit, test-first.
+1. high, core/CompatStats.lua: an enchant was dropped when the item's own line was a percentage or unmatched. Fixed; GetItemStats is taken to leave enchants out unless the printed amounts show otherwise. The line whose amount was counted is no longer listed as uncounted.
+2. medium, modules/Reader.lua: the enchant's own percentage was dropped with the item's. Fixed; only the item's own is dropped.
+3. medium, modules/Context.lua: answers from outdated totals were kept. Fixed; the signature carries a settling mark until a values event is heard outside combat.
+4. medium, modules/Converter.lua and Score.lua: weapon skill was summed over weapon kinds. Fixed; the largest gain counts (Context.BestSkill).
+5. low, modules/Score.lua: own weights counted both weapons' damage per second. Fixed; Score uses Comparer.Taken, so the figure and the rows agree.
+6. low, modules/Context.lua: a values-only change walked talents and gear. Fixed; it reads numbers alone, and UNIT_STATS for another unit is ignored.
+Gate: 265 passed, 0 failed, 3 skipped on Retail and Forever; luacheck 0 warnings, 0 errors. Two skips are the vendored-payload comparisons, which need a LibKa0s checkout beside the worktree. Nothing checked in game.
