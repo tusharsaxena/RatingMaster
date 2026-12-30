@@ -128,6 +128,30 @@ test("reader: an enchant is counted once, whether or not GetItemStats includes i
     assertEqual(wrapped.stats.stamina, 1709)
 end)
 
+test("reader: an enchant adds to a stat whose own line is a percentage or in words of its own", function()
+    local function enchant(text) return { text, TYPES.ItemEnchantmentPermanent } end
+    -- red under: GetItemStats' number alone, which leaves the enchant out
+    local hit = read("forever", { stats = { ITEM_MOD_HIT_RATING_SHORT = 16 },
+        lines = { "Equip: Improves your chance to hit by 1.6%.", enchant("+10 Hit") } })
+    assertEqual(stats(hit), "hit=26 rangedHit=26")
+    assertEqual(uncounted(hit), "")
+    -- The same amount twice is still two sources.
+    hit = read("forever", { stats = { ITEM_MOD_HIT_RATING_SHORT = 10 },
+        lines = { "Equip: Improves your chance to hit by 1.0%.", enchant("+10 Hit") } })
+    assertEqual(stats(hit), "hit=20 rangedHit=20")
+    local spell = read("forever", { stats = { ITEM_MOD_HIT_SPELL_RATING_SHORT = 16 },
+        lines = { "Equip: Increases your spell hit rating by 16.", enchant("+8 Hit (Spell)") } })
+    assertEqual(stats(spell), "spellHit=24")
+    assertEqual(uncounted(spell), "", "red under: the line listed although its 16 is counted")
+end)
+
+test("reader: a percentage that repeats a rating is dropped, and an enchant's own is not", function()
+    local item = read("forever", { stats = { ITEM_MOD_HIT_RATING_SHORT = 16 }, lines = {
+        "Equip: Improves your chance to hit by 1.6%.",
+        { "Equip: Improves your chance to hit by 1.0%.", TYPES.ItemEnchantmentPermanent } } })
+    assertEqual(stats(item), "hit=16 hitPercent=1 rangedHit=16")
+end)
+
 test("reader_uses_full_link: every client read gets the link whole, never the item id", function()
     local link = "|cff1eff00|Hitem:15228:0:0:0:0:0:1998:1234:60:0:0:1:28|h[Suffixed Vest]|h|r"
     local Reader, asked = reader("forever", { stats = {}, lines = { "+7 Stamina" } })

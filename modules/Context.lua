@@ -2,8 +2,9 @@ local _, NS = ...
 -- modules/Context.lua — your character, as the converter needs it: what the client last said in plain numbers.
 --
 --   Context.Get() -> ctx        one table, kept and refreshed; read it, never write to it
---   Context.Signature() -> string   changes with your gear, talents, specialization, role or level, and with
---                               nothing else: a result kept under one signature holds until it changes
+--   Context.Signature() -> string   changes with your gear, talents, specialization, role or level, and once more
+--                               when the numbers have caught up with that change. A buff does not change it. A
+--                               result kept under one signature holds until it changes
 --   Context.Invalidate()        read everything again on the next ask
 --
 -- ctx = {
@@ -28,6 +29,9 @@ local _, NS = ...
 --
 -- SECRETS. A character's values can be secret in combat, and some answer differently there. So a value read
 -- outside combat is kept through the fight, a secret never replaces it, and leaving combat reads it again.
+--
+-- SETTLING. The game says what changed before it says your new totals, and a fight holds them back until it ends. In
+-- between, new gear stands beside old numbers. The signature says so, so what was worked out then is not kept.
 
 NS.Context = {}
 local Context = NS.Context
@@ -52,7 +56,9 @@ local ctx = { attributes = {}, ratings = {}, perPoint = {}, talents = { raises =
 for name in pairs(BY_STAT) do ctx.perPoint[name] = {} end
 
 local stale, changed = true, true        -- the values, and what the signature is made of
+local settling = false                   -- something changed, and the numbers since are not known to be right
 local signature
+local parts = {}                         -- the signature's, the last two being partial and settling
 
 -- One value into its place. A secret, or anything read in a fight, never replaces a value already there.
 local function keep(into, key, value, why)
@@ -169,9 +175,31 @@ function Context.SkillOf(link, classID, subClassID)
     return classID == F.WEAPON_CLASS and F.SKILL_OF[subClassID] or nil
 end
 
-local function refresh()
-    stale, changed = false, false
-    ctx.partial = Compat.InCombatLockdown() and ctx.partial or nil      -- a fight cannot fill a hole for good
+--- The one weapon skill in `stats` that counts: points in a skill help weapons of that kind alone, so with two kinds
+--- in hand the larger amount is the gain and never the sum. `item`'s own kind counts beside the ones you wear.
+--- @return string|nil key the skill's input key
+function Context.BestSkill(stats, who, item)
+    local own = item and Context.SkillOf(nil, item.classID, item.subClassID)
+    local best
+    for key, amount in pairs(stats) do
+        if who.skills[key] or (own and own == key) then
+            local most = best and stats[best]
+            if not best or amount > most or (amount == most and key < best) then best = key end
+        end
+    end
+    return best
+end
+
+local function sign()
+    local partial, unsettled = ctx.partial and "partial" or "", settling and "settling" or ""
+    local n = #parts
+    if signature and not changed and parts[n - 1] == partial and parts[n] == unsettled then return end
+    parts[n - 1], parts[n] = partial, unsettled
+    signature = table.concat(parts, "|")
+end
+
+local function readWho()
+    if Compat.InCombatLockdown() then settling = true end                -- what is read now is read again after it
     ctx.formulas = Compat.ForClient(FOREVER) and NS.Formulas_Forever or nil
     ctx.class = Compat.Read("string", 2, "UnitClass", "player") or ctx.class
     ctx.level = Compat.Read("number", 1, "UnitLevel", "player") or ctx.level
@@ -180,10 +208,17 @@ local function refresh()
     ctx.build = part and tostring(ctx.class) .. ":" .. part or tostring(ctx.class)
     readHands()
     local talents, gear = readTalents(), readGear()
+    parts = { tostring(ctx.class), tostring(ctx.level), tostring(ctx.build), tostring(ctx.role), tostring(ctx.dualWield), talents, gear, "", "" }
+end
+
+-- Who you are is read again only when that changed: the talent walk is far dearer than the numbers.
+local function refresh()
+    ctx.partial = Compat.InCombatLockdown() and ctx.partial or nil      -- a fight cannot fill a hole for good
+    if changed then readWho() end
     readNumbers()
     readShares()
-    signature = table.concat({ tostring(ctx.class), tostring(ctx.level), tostring(ctx.build), tostring(ctx.role), tostring(ctx.dualWield), talents, gear,
-                               ctx.partial and "partial" or "" }, "|")
+    sign()
+    stale, changed = false, false
 end
 
 function Context.Get()
@@ -200,11 +235,19 @@ end
 function Context.Invalidate() stale, changed = true, true end
 
 -- ── The game's events ─────────────────────────────────────────────────────────────────────────
--- Both only mark. UNIT_STATS comes for anyone near you, and its unit can be secret, so it is not looked at:
--- a mark costs nothing and the next new item reads the numbers once.
+-- Both only mark: a mark costs nothing, and the next new item reads the numbers once.
 
-function NS.addon:OnCharacterChanged() Context.Invalidate() end
-function NS.addon:OnCharacterValues() stale = true end
+function NS.addon:OnCharacterChanged()
+    Context.Invalidate()
+    settling = true
+end
+
+-- UNIT_STATS comes for anyone near you. A unit the game hides may be you.
+function NS.addon:OnCharacterValues(_, unit)
+    if not Compat.IsSecret(unit) and unit ~= nil and unit ~= "player" then return end
+    stale = true
+    if settling and not Compat.InCombatLockdown() then settling, changed = false, true end
+end
 
 for _, event in ipairs({ "PLAYER_ENTERING_WORLD", "PLAYER_EQUIPMENT_CHANGED", "PLAYER_LEVEL_UP", "PLAYER_LEVEL_CHANGED",
                          "PLAYER_TALENT_UPDATE", "PLAYER_SPECIALIZATION_CHANGED", "TRAIT_CONFIG_UPDATED",

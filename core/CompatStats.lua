@@ -109,6 +109,8 @@ end
 
 local function same(a, b) return math.abs(a - b) < 0.001 end
 
+local LEAVES_OUT = { "forever" }           -- where GetItemStats was seen to leave enchants out
+
 --- One stat's amount, counted once. GetItemStats comes first; the printed lines settle what it leaves open.
 --- @param sum number|nil what GetItemStats' keys for this stat add up to; nil when it has none
 --- @param most number|nil the largest of those keys
@@ -119,9 +121,11 @@ function Compat.SettleStat(sum, most, own, added)
     if not sum then return own + added end
     -- Two keys can be two names for one amount (spell power and spell damage): the lines say which.
     if not same(sum, most) and (same(most, own) or same(most, own + added)) then sum = most end
-    -- An answer that matches the item's own lines alone has left the enchant and gems out.
-    if added ~= 0 and own ~= 0 and same(sum, own) then return sum + added end
-    return sum
+    -- GetItemStats leaves the enchant out (seen on WoW Forever, assumed on Retail), so it is added unless the
+    -- printed lines show it is in already. When the item prints nothing under this stat, its amount can equal the
+    -- enchant's by chance ("chance to hit by 1.0%" and "+10 Hit"), which only the unproven client gets the doubt on.
+    if same(sum, own + added) and (own ~= 0 or not Compat.ForClient(LEAVES_OUT)) then return sum end
+    return sum + added
 end
 
 local LINE_KINDS = { ItemSpellTriggerOnUse = "use", ItemSpellTriggerOnEquip = "equip", ItemSpellTriggerOnProc = "proc",

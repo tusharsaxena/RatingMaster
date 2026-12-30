@@ -29,11 +29,15 @@ What the addon does not do, or does not know, today. What it leaves alone on pur
 
 ## Comparing
 
+- After a change of gear in a fight, results use your totals from before it until the fight ends.
+- Weapon skill shows the largest gain among your weapons. Losing points for one weapon while gaining as many for another
+  shows no change.
 - An item is taken for the one you are wearing when their links are the same. A second identical ring or weapon in your
   bags looks like the worn one too.
 - An active set bonus does not say how many pieces it needs. With more pieces on than a bonus must have, the addon can
   only say it may be lost.
-- Against two weapons, a two-hander's damage per second and speed are compared with your main hand's alone.
+- Against two weapons, a two-hander's damage per second and speed are compared with your main hand's alone,
+  in the rows and in the figure from your own weights.
 - A weapon for your off hand is offered once the client says you can dual wield. If a trainer has just taught you, that
   takes a change of gear, a level or a loading screen to be noticed.
 - An item for other classes gets no comparison only if the client marks its Classes line as one you do not meet, which

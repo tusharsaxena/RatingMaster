@@ -183,6 +183,17 @@ test("convert: weapon skill counts for the weapon you hold, or the one you are l
     near(convert("forever", who, { skillDaggers = 7 }, { item = { classID = 2, subClassID = 15 } }).weaponSkill, 7)
 end)
 
+test("convert: points in several weapon skills are worth the best one, since each has its own weapon", function()
+    local edge = { skillSwords = 7, skillDaggers = 7 }
+    local who = { links = { [16] = "sword", [17] = "dagger", [18] = "bow" }, weapons = { sword = 7, dagger = 15, bow = 2 } }
+    local got = convert("forever", who, edge).weaponSkill
+    near(got, 7, "red under: 14, which no weapon gains")
+    assertEqual(#got.from, 1)
+    got = convert("forever", who, { skillSwords = 3, skillBows = 5, skillAxes = 9 }).weaponSkill
+    near(got, 5)
+    assertEqual(got.from[1].key, "skillBows")
+end)
+
 test("convert: Retail's own rules: the main attribute alone, mastery's factor, the health factor", function()
     local who = { class = "WARRIOR", spec = 73, role = "TANK", primary = 1, mastery = 1.5, healthFactor = 1.1 }
     local got = convert("retail", who, { strength = 10, agility = 10, mastery = 20, stamina = 10, armor = 50 })

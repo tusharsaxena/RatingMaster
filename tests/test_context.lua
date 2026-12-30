@@ -65,6 +65,65 @@ test("context: a value a fight changes without hiding it is left as it was", fun
     assertEqual(ns.Context.Get().healthPerSpirit, before)
 end)
 
+test("context: after a change of gear the numbers are provisional until they are read outside combat", function()
+    local ns, m, who = character("forever", {})
+    ns.Context.Get()
+    who.fighting, who.links[16] = true, "staff"
+    m.__fire("PLAYER_EQUIPMENT_CHANGED")
+    who.stats[4] = 210
+    m.__fire("UNIT_STATS", "player")
+    local during = ns.Context.Signature()
+    assertEqual(ns.Context.Get().attributes.intellect, 200)
+    who.fighting = false
+    m.__fire("PLAYER_REGEN_ENABLED")
+    local after = ns.Context.Signature()
+    assertTrue(after ~= during, "red under: results of the old numbers kept")
+    assertEqual(ns.Context.Get().attributes.intellect, 210)
+    m.__fire("UNIT_STATS", "player")
+    assertEqual(ns.Context.Signature(), after, "and once is enough")
+end)
+
+test("context: another unit's stats do not settle a change of gear, and one the game hides does", function()
+    local ns, m, who = character("forever", { change = T.installSecretValue })
+    ns.Context.Signature()
+    who.links[5] = "vest"
+    m.__fire("PLAYER_EQUIPMENT_CHANGED")
+    local gap = ns.Context.Signature()
+    m.__fire("UNIT_STATS", "party1")
+    assertEqual(ns.Context.Signature(), gap)
+    m.__fire("UNIT_STATS", T.secret("player"))
+    assertTrue(ns.Context.Signature() ~= gap)
+end)
+
+test("context: a change of numbers walks neither the talents nor the gear", function()
+    local walks = 0
+    local ns, m, who = character("forever", { talents = { [11232] = 1 }, change = function(m)
+        local node, link = m.C_Traits.GetNodeInfo, m.GetInventoryItemLink
+        m.C_Traits.GetNodeInfo = function(...) walks = walks + 1; return node(...) end
+        m.GetInventoryItemLink = function(...) walks = walks + 1; return link(...) end
+    end })
+    ns.Context.Get()
+    assertTrue(walks > 0)
+    walks, who.stats[4] = 0, 300
+    m.__fire("UNIT_STATS", "player")
+    assertEqual(ns.Context.Get().attributes.intellect, 300)
+    assertEqual(walks, 0)
+end)
+
+test("context: a character first read in a fight reads only numbers again while it lasts", function()
+    local walks = 0
+    local ns, m = character("forever", { fighting = true, hide = T.secret, change = function(m)
+        T.installSecretValue(m)
+        local link = m.GetInventoryItemLink
+        m.GetInventoryItemLink = function(...) walks = walks + 1; return link(...) end
+    end })
+    local first = ns.Context.Signature()
+    walks = 0
+    m.__fire("UNIT_STATS", "player")
+    assertEqual(ns.Context.Signature(), first)
+    assertEqual(walks, 0)
+end)
+
 test("context: standing up again reads the character afresh", function()
     local ns, _, who = character("forever", {})
     local first = ns.Context.Signature()

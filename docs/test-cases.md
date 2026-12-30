@@ -88,12 +88,14 @@ Total.
 - catalog_clients: a stat is listed on the clients that have it and on no other
 - catalog: Has answers for this client, and no for a key it does not know
 
-### test_reader.lua (15)
+### test_reader.lua (17)
 
 - reader_vest: the design's vest reads as printed, with its set bonus not counted
 - reader_no_double_count: a stat both sources give is counted once
 - reader: two GetItemStats keys for one amount are one amount when the line says so
 - reader: an enchant is counted once, whether or not GetItemStats includes it
+- reader: an enchant adds to a stat whose own line is a percentage or in words of its own
+- reader: a percentage that repeats a rating is dropped, and an enchant's own is not
 - reader_uses_full_link: every client read gets the link whole, never the item id
 - reader_pending: an item the client has not got yet answers pending, and reads once it has
 - reader_use_effect_uncounted: use, proc and unknown effects are listed and never counted
@@ -106,17 +108,21 @@ Total.
 - reader: an item made for other classes is barred, and one for yours is not
 - reader: what is not gear, and a client without the reads, answer nothing
 
-### test_context.lua (7)
+### test_context.lua (11)
 
 - context: the signature follows gear, level and talents, and nothing else
 - context: asking twice reads the client once
 - context: a character first read in a fight is read again after it, and old results with it
 - context: a value a fight changes without hiding it is left as it was
+- context: after a change of gear the numbers are provisional until they are read outside combat
+- context: another unit's stats do not settle a change of gear, and one the game hides does
+- context: a change of numbers walks neither the talents nor the gear
+- context: a character first read in a fight reads only numbers again while it lasts
 - context: standing up again reads the character afresh
 - context: what your own weights are kept under: class and tree, class and specialization, or class alone
 - context: Retail keeps its specialization and reads no talent table
 
-### test_converter.lua (19)
+### test_converter.lua (20)
 
 - convert_spell_hit_16_is_2: 16 spell hit rating is 2%
 - convert_spell_crit_28_is_2: 28 spell crit rating is 2%, and says what it came from
@@ -136,6 +142,7 @@ Total.
 - convert: item armor is raised alone, and only for the class whose talent it is
 - convert: a printed percentage needs no conversion and joins every result it is for
 - convert: weapon skill counts for the weapon you hold, or the one you are looking at
+- convert: points in several weapon skills are worth the best one, since each has its own weapon
 - convert: Retail's own rules: the main attribute alone, mastery's factor, the health factor
 
 ### test_comparer.lua (18)
@@ -159,7 +166,7 @@ Total.
 - compare_best_needs_score: no figure, no recommendation
 - compare: a slot whose item could not be read is pending, never empty
 
-### test_score.lua (12)
+### test_score.lua (13)
 
 - score_percent: new less old, over old
 - score_zero_old_value: no percentage without something to take it of
@@ -170,14 +177,17 @@ Total.
 - score: an error of Pawn's is no figure, and never ours
 - score_auto_order: Pawn first, then your weights, then nothing
 - score: every stat the reader knows can be weighed, each on its own
+- score: a second weapon's damage and points in a second weapon skill are not added to your weights
 - score_import_spell_power_and_hit: a Pawn string brings the stats LibKa0s's own reader drops
 - score: a Pawn stat that is several weights here keeps its worth
 - score: a string that is no scale says why, and Retail leaves out what it does not have
 
-### test_answer.lua (10)
+### test_answer.lua (12)
 
 - answer: a link comes back read, converted and compared
 - answer_cached_until_signature: a repeat is the same table, until your gear changes
+- answer: gear changed in a fight is worked out again after it, from the right totals
+- answer: an item seen between a change of gear and the game's new totals is worked out again
 - answer: a repeat hover makes no garbage
 - answer: your weights and the figure's source take effect at once
 - answer: an item or a worn item that is still loading is pending, and never kept
@@ -385,12 +395,12 @@ Total.
 | test_slash.lua | 8 |
 | test_compat.lua | 5 |
 | test_catalog.lua | 3 |
-| test_reader.lua | 15 |
-| test_context.lua | 7 |
-| test_converter.lua | 19 |
+| test_reader.lua | 17 |
+| test_context.lua | 11 |
+| test_converter.lua | 20 |
 | test_comparer.lua | 18 |
-| test_score.lua | 12 |
-| test_answer.lua | 10 |
+| test_score.lua | 13 |
+| test_answer.lua | 12 |
 | test_talents.lua | 2 |
 | test_probe.lua | 21 |
 | test_launcher.lua | 5 |
@@ -411,4 +421,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **257** |
+| **Total** | **267** |

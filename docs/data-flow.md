@@ -14,7 +14,7 @@
 |---|---|---|
 | `PLAYER_REGEN_DISABLED` | `addon:OnEnterCombat`, `addon:OnProbeCombat` | Combat ends test mode; an armed probe reads the fight |
 | `PLAYER_ENTERING_WORLD`, `PLAYER_EQUIPMENT_CHANGED`, `PLAYER_LEVEL_UP`, `PLAYER_LEVEL_CHANGED`, `PLAYER_TALENT_UPDATE`, `PLAYER_SPECIALIZATION_CHANGED`, `TRAIT_CONFIG_UPDATED`, `ACTIVE_COMBAT_CONFIG_CHANGED`, `PLAYER_ROLES_ASSIGNED` | `addon:OnCharacterChanged` | Read the character again, and drop what was worked out for the old one |
-| `UNIT_STATS`, `COMBAT_RATING_UPDATE`, `MASTERY_UPDATE`, `PLAYER_REGEN_ENABLED` | `addon:OnCharacterValues` | Read the character's numbers again at the next new item |
+| `UNIT_STATS`, `COMBAT_RATING_UPDATE`, `MASTERY_UPDATE`, `PLAYER_REGEN_ENABLED` | `addon:OnCharacterValues` | Read the character's numbers again at the next new item; `UNIT_STATS` for another unit is passed over |
 | `MODIFIER_STATE_CHANGED` | the probe's own target | Only while `/rtm probe shift` is armed |
 
 All but the last are registered from `NS.FEATURE_EVENTS` by the stand-up and dropped by the stand-down, which also
@@ -38,7 +38,8 @@ General visibility setting says about combat. A tooltip module asks it before it
 not gear.
 
 - `Compat.ItemStats` comes first. A stat it leaves out is read from the tooltip's lines, and `Compat.SettleStat`
-  joins the two so that each stat is counted once.
+  joins the two so that each stat is counted once. `GetItemStats` leaves enchants out, so an enchant's line is added
+  unless the printed amounts show it is in already.
 - `NS.LineText` knows a line by the client's own strings. A string and a line are both brought to one shape
   ("+13 Intellect" and "%c%s Intellect" are "+# intellect"), so a line is one table lookup in any language. The table is
   built on the first read, about 3 ms offline; one item then takes about 0.3 ms.
@@ -58,6 +59,10 @@ The comparer calls it.
   fight, `perPoint` stands in: what one more point was worth when it could last be read.
 - `NS.Context.Signature()` changes with gear, talents, specialization, role and level, so a result can be kept under it. It
   also changes when a character first seen in a fight can be read properly.
+- The game reports new gear before your new totals, and in a fight the old totals are kept until it ends. Until the
+  numbers have caught up outside combat the signature says `settling`, and what was worked out meanwhile is dropped after.
+- `UNIT_STATS` and its like read the numbers alone. The talents and worn links are read again only when they may have changed.
+- Points in several weapon skills count as the best one of the weapons you hold, never as their sum.
 - A conversion need not be a straight line, so each is what you have with the item less what you have without it.
   `opts.without` takes the worn item's stats off first. For a swap, convert both items `without` the worn one: the two
   totals then differ by exactly what changes.
@@ -94,6 +99,8 @@ calls it.
 - The value read from Pawn counts the enchant and gems, as the rows above the figure do. Pawn's own tooltip lines leave
   them out, so its percentage can differ.
 - No old value above zero means no percentage. When both sides are worth nothing there is no figure.
+- Own weights take what comes off as the comparison adds it up (`Comparer.Taken`): of two weapons, the main hand's damage
+  per second and speed.
 - Own weights are per printed point, and add up: plain attack power counts for `attackPower` and for
   `rangedAttackPower`. A Pawn string's `Ap`, `SpellPower` and `AllResist` are shared out so that such an item keeps its
   worth. A stat this client does not have, or no row for, comes back in `skipped`.

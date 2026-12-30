@@ -58,6 +58,32 @@ test("answer_cached_until_signature: a repeat is the same table, until your gear
     assertTrue(second.comparison.columns[1].rows.mana.change < 0)
 end)
 
+test("answer: gear changed in a fight is worked out again after it, from the right totals", function()
+    local stock = vests()
+    stock.old[1][INT], stock.new[1][INT] = 10, 15
+    local Answer, _, _, m, who = game("forever", { stats = { 40, 50, 100, 25, 120 }, links = {} }, stock)
+    assertTrue(Answer.For("new") ~= nil)
+    who.fighting, who.links[5], who.stats[4] = true, "old", 35
+    m.__fire("PLAYER_EQUIPMENT_CHANGED")
+    m.__fire("UNIT_STATS", "player")
+    Answer.For("new")
+    who.fighting = false
+    m.__fire("PLAYER_REGEN_ENABLED")
+    -- Without the old vest you have 25, so all 15 are past the first 20.
+    assertEqual(Answer.For("new").result.mana.value, 225, "red under: 155, from 25 less the vest's 10")
+end)
+
+test("answer: an item seen between a change of gear and the game's new totals is worked out again", function()
+    local Answer, _, _, m, who = game("forever", { stats = { 40, 50, 100, 35, 120 }, links = { [5] = "other" } }, vests())
+    Answer.For("new")
+    who.links[5] = nil
+    m.__fire("PLAYER_EQUIPMENT_CHANGED")
+    Answer.For("new")
+    who.stats[4] = 15
+    m.__fire("UNIT_STATS", "player")
+    assertEqual(Answer.For("new").result.mana.value, 5 + 8 * 15, "13 Intellect on top of 15")
+end)
+
 test("answer: a repeat hover makes no garbage", function()
     local Answer = game("forever", { links = { [5] = "old" } }, vests())
     Answer.For("new"); Answer.For("bag")

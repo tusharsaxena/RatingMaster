@@ -115,7 +115,10 @@ local function leftOver(read, stats)
     local out = {}
     for stat, value in pairs(stats or {}) do
         local key = keysOf[stat] and keysOf[stat][1]
-        if key then out[stat] = value - (read.own[key] or 0) - (read.added[key] or 0) end
+        if key then
+            local own, added = read.own[key] or 0, read.added[key] or 0
+            out[stat] = Compat.SettleStat(value, value, own, added) - own - added
+        end
     end
     return out
 end
@@ -146,12 +149,13 @@ local function settle(read, sum, most)
     return out
 end
 
--- A line that prints a percentage GetItemStats already gave as a rating is the same stat twice.
-local function dropTwins(stats, sum)
+-- The item's own line that prints a percentage GetItemStats already gave as a rating is the same stat twice. An
+-- enchant's is not: GetItemStats leaves enchants out.
+local function dropTwins(stats, sum, added)
     for _, row in ipairs(Catalog.INPUTS) do
         if row.unit == "percent" and stats[row.key] then
             for _, key in ipairs(row.gives) do
-                if sum[key] then stats[row.key] = nil end
+                if sum[key] then stats[row.key] = added[row.key] end
             end
         end
     end
@@ -177,7 +181,7 @@ function Reader.Read(link)
         if not accounted(line, left) then note(read, "unknown", line) end
     end
     local out = settle(read, sum, most)
-    dropTwins(out, sum)
+    dropTwins(out, sum, read.added)
     if read.set then read.set.id = facts.setID end
     return { link = link, equipLoc = facts.equipLoc, classID = facts.classID, subClassID = facts.subClassID,
              stats = out, uncounted = read.uncounted, set = read.set, barred = read.barred }

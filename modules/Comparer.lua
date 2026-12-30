@@ -10,6 +10,8 @@ local _, NS = ...
 --                  use the item, or it is no gear
 --   Comparer.Slots(item, ctx) -> the slots whose Items Compare may need, or nil when it would answer nil anyway
 --
+--   Comparer.Taken(off) -> { [catalogKey] = n }   what a list of Items gives together, for a swap
+--
 --   Comparison = {
 --     mode      "single"  one item comes off
 --               "pair"    it can take either of two worn items' place: one column each
@@ -168,8 +170,8 @@ end
 
 -- ── What a swap changes ───────────────────────────────────────────────────────────────────────
 
--- The stats that come off, added up; a second weapon's own damage and speed left out.
-local function taken(off)
+--- The stats that come off, added up; a second weapon's own damage and speed left out. Read it, never write to it.
+function Comparer.Taken(off)
     if not off[2] then return off[1] and off[1].stats or NOTHING end
     local out = {}
     for i, item in ipairs(off) do
@@ -241,7 +243,7 @@ end
 -- ── The whole ─────────────────────────────────────────────────────────────────────────────────
 
 local function column(item, swap, ctx, score)
-    local without = taken(swap.off)
+    local without = Comparer.Taken(swap.off)
     local result = NS.Converter.Convert(item.stats, ctx, { without = without, item = item })
     local before = NS.Converter.Convert(without, ctx, { without = without })
     return { slot = swap.slot, off = swap.off, result = result, rows = rowsOf(result, before),

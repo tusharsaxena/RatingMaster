@@ -16,7 +16,8 @@ local _, NS = ...
 --
 -- OWN WEIGHTS are per printed point (a point of rating, not a percentage) and add up: what counts for two
 -- results is weighed once for each, so plain attack power is worth its Attack power weight plus its Ranged attack
--- power weight. LibKa0s's own scorer knows twelve stats and none of WoW Forever's spell stats, which is why
+-- power weight. With two weapons coming off, damage per second and speed are the main hand's, as in the comparison.
+-- LibKa0s's own scorer knows twelve stats and none of WoW Forever's spell stats, which is why
 -- the wider list is here.
 
 NS.Score = {}
@@ -43,10 +44,7 @@ local function pointsFor(rating, percent)
     return each and each > 0 and percent * 100 / each or nil
 end
 
-local function addInput(into, input, amount, item, ctx)
-    local used = input.unit == "percent" or ctx.skills[input.key]
-        or NS.Context.SkillOf(nil, item.classID, item.subClassID) == input.key
-    if not used then return end
+local function addInput(into, input, amount)
     for _, key in ipairs(input.gives) do
         local points = amount
         if input.unit == "percent" then points = pointsFor(Catalog.Get(key).rating, amount) or 0 end
@@ -56,13 +54,13 @@ end
 
 -- The item's stats under the keys that can be weighed.
 local function weighable(item, ctx)
-    local out = {}
+    local out, skill = {}, NS.Context.BestSkill(item.stats, ctx, item)
     for key, amount in pairs(item.stats) do
         local row = Catalog.Get(key)
         if row and row.group then
             out[key] = (out[key] or 0) + amount
-        elseif row then
-            addInput(out, row, amount, item, ctx)
+        elseif row and (row.unit == "percent" or key == skill) then
+            addInput(out, row, amount)
         end
     end
     if out.weaponDps then out[SHOTS[item.equipLoc] and "rangedDps" or "meleeDps"] = out.weaponDps end
@@ -89,22 +87,31 @@ end
 
 -- ── Where the value comes from ────────────────────────────────────────────────────────────────
 
--- A value reader for one swap: function(item) -> number|nil, "pending"|nil.
+-- A value reader for one swap: function(items) -> number|nil, "pending"|nil, what the items are worth together.
 local function pawnReader(item, ctx)
     local scale = Compat.PawnScale(ctx, item.link)
     if not scale then return nil end
-    return function(one)
-        local value = Compat.PawnValue(one.link, scale)
-        -- Pawn never keeps an item it reads no stat on, so for one of those the answer is final.
-        if not value and next(one.stats) ~= nil then return nil, "pending" end
-        return value
+    return function(items)
+        local sum = 0
+        for _, one in ipairs(items) do
+            local value = Compat.PawnValue(one.link, scale)
+            -- Pawn never keeps an item it reads no stat on, so for one of those the answer is final.
+            if not value then return nil, next(one.stats) ~= nil and "pending" or nil end
+            sum = sum + value
+        end
+        return sum
     end
 end
 
 local function weightsReader(cfg, ctx)
     local weights = cfg.weights and cfg.weights[ctx.build]
     if not weights or next(weights) == nil then return nil end
-    return function(one) return byWeights(one, weights, ctx) end
+    -- Several items are weighed as the comparison adds them up, so the figure and its rows say the same.
+    return function(items)
+        local first = items[1]
+        return byWeights({ stats = NS.Comparer.Taken(items), equipLoc = first.equipLoc, classID = first.classID,
+                           subClassID = first.subClassID }, weights, ctx)
+    end
 end
 
 -- The source in use and its reader; nil when there is none, and "pending" while Pawn starts up.
@@ -140,14 +147,10 @@ function Score.Upgrade(item, off, cfg, ctx)
     local source, read, why = sourceFor(item, cfg or NONE, ctx)
     if not source then return nil, why end
     if not off[1] then return { kind = "empty", source = source } end
-    local new, whyNew = read(item)
+    local new, whyNew = read({ item })
     if not new then return nil, whyNew end
-    local old = 0
-    for _, one in ipairs(off) do
-        local value, whyOld = read(one)
-        if not value then return nil, whyOld end
-        old = old + value
-    end
+    local old, whyOld = read(off)
+    if not old then return nil, whyOld end
     return figure(new, old, source)
 end
 

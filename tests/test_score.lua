@@ -169,6 +169,22 @@ test("score: every stat the reader knows can be weighed, each on its own", funct
     near(worth({ attackPower = 1, rangedAttackPower = 2 }, { attackPower = 10, rangedAttackPower = 10 }), 30)
 end)
 
+test("score: a second weapon's damage and points in a second weapon skill are not added to your weights", function()
+    local function arm(link, equipLoc, kind, stats) return item(link, stats, { equipLoc = equipLoc, classID = 2, subClassID = kind }) end
+    local worn = { arm("main", "INVTYPE_WEAPON", 7, { weaponDps = 50, strength = 5 }), arm("off", "INVTYPE_WEAPON", 7, { weaponDps = 50, strength = 5 }) }
+    local new = arm("two", "INVTYPE_2HWEAPON", 8, { weaponDps = 65 })
+    local got = weighed({ weaponDps = 1 }, new, worn)
+    assertEqual(got.kind, "up", "red under: 65 against 100, beside a row that says +15")
+    near(got.percent, 30)
+    got = weighed({ meleeDps = 1 }, new, worn)
+    near(got.percent, 30)
+    near(weighed({ strength = 1 }, item("n", { strength = 15 }), worn).percent, 50)
+    local Score, ctx = on("forever", { links = { [16] = "sword", [17] = "dagger" }, weapons = { sword = 7, dagger = 15 } })
+    got = Score.Upgrade(item("gloves", { skillSwords = 7, skillDaggers = 7 }), { item("old", { skillSwords = 7 }) },
+        { source = "weights", weights = { [ctx.build] = { weaponSkill = 1 } } }, ctx)
+    assertEqual(got.kind, "same", "red under: the gloves weighed once for each weapon")
+end)
+
 test("score_import_spell_power_and_hit: a Pawn string brings the stats LibKa0s's own reader drops", function()
     local Score = on("forever")
     local got = Score.ParseImport('( Pawn: v1: "Fire: raid": Class=Mage, Intellect=0.4, SpellPower=1, SpellHitRating=1.5, HitRating=0.2, '

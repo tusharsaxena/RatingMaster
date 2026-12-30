@@ -61,11 +61,10 @@ end
 
 -- The stats that are no result of their own: a percentage printed as one, and the skill of one weapon kind.
 local function inputs(run)
-    local item = run.item
-    local own = item and NS.Context.SkillOf(nil, item.classID, item.subClassID)
+    local skill = NS.Context.BestSkill(run.stats, run.ctx, run.item)
     for _, input in ipairs(Catalog.Inputs()) do
         local amount = run.stats[input.key]
-        if amount and (input.unit == "percent" or run.ctx.skills[input.key] or own == input.key) then
+        if amount and (input.unit == "percent" or input.key == skill) then
             for _, key in ipairs(input.gives) do add(run, key, amount, input.key, amount) end
         end
     end
