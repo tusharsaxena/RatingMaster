@@ -1,0 +1,30 @@
+budget: testModeToggle transition ok ms=2.062/32 bytes=523586/655600 api=182/186
+budget: previewRedraw frame ok ms=0.404/32 bytes=55877/69000 api=16/17
+budget: previewValues frame ok ms=0.524/32 bytes=55877/69000 api=42/46
+budget: reportDiagnostics frame ok ms=0.598/32 bytes=68427/70600 api=5/6
+budget: words_step step ok ms=0.242/10 bytes=152950/156100 api=0/0 steps=4/4
+budget: hover_first frame ok ms=7.845/32 bytes=607338/706800 api=112/114
+budget: hover_bag_sweep frame ok ms=19.356/120 bytes=1958853/2212400 api=395/403
+budget: gear_change frame ok ms=8.933/32 bytes=679300/776800 api=800/816
+budget: hover_repeat frame ok ms=38.043/100 bytes=748/6144 api=0/0
+budget: statsOpen open ok ms=3.019/100 bytes=1164815/1188100 api=101/104 widgets=25/25
+budget: statsRows step ok ms=1.564/10 bytes=459408/468600 api=34/35 steps=1 widgets=5/5
+budget: statsRedraw transition ok ms=0.574/32 bytes=128984/131600 api=7/8 widgets=7/7
+budget: upgradeOpen open ok ms=0.302/100 bytes=137310/140100 api=6/7 widgets=6/6
+budget: weightsTab transition ok ms=1.731/32 bytes=764349/831800 api=7/8 widgets=74/78
+budget: weightsRedraw transition ok ms=1.397/32 bytes=793173/848700 api=7/8 widgets=74/78
+budget: 15 checks, 0 over (factor 2)
+
+Ka0s Rating Master — offline perf  (v0.1.0, label 'offline')
+
+scenario                  iters      ms/iter     api/iter   bytes/iter
+settingsRead              10000      0.00045          0.0          0.0
+mayShow                   10000      0.00057          0.0          0.0
+hoverRepeatOff             2000      0.06689          0.0          1.6
+hoverRepeatOn              2000      0.06883          4.0          1.9
+tooltipFillOnly            2000      0.00372          0.0          0.0
+itemFirstAnswer             500      0.56931          8.0      57329.1
+itemFirstHover              500      0.80383         14.0      75140.0
+characterRead               500      0.11126         85.0       8656.1
+
+timings are for orientation only — compare scenarios within a run, never across machines
