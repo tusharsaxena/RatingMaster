@@ -1,0 +1,30 @@
+budget: testModeToggle transition ok ms=3.037/32 bytes=523978/655600 api=182/186
+budget: previewRedraw frame ok ms=0.634/32 bytes=56269/70500 api=16/17
+budget: previewValues frame ok ms=0.758/32 bytes=56269/70500 api=42/46
+budget: reportDiagnostics frame ok ms=1.059/32 bytes=68427/70600 api=5/6
+budget: words_step step ok ms=0.254/10 bytes=152950/156100 api=0/0 steps=4/4
+budget: hover_first frame ok ms=9.230/32 bytes=616628/706800 api=112/114
+budget: hover_bag_sweep frame ok ms=25.027/120 bytes=1981682/2212400 api=395/403
+budget: gear_change frame ok ms=12.629/32 bytes=688590/776800 api=800/816
+budget: hover_repeat frame ok ms=55.884/100 bytes=748/6144 api=0/0
+budget: statsOpen open ok ms=2.662/100 bytes=1164815/1188100 api=101/104 widgets=25/25
+budget: statsRows step ok ms=1.683/10 bytes=459408/468600 api=34/35 steps=1 widgets=5/5
+budget: statsRedraw transition ok ms=0.766/32 bytes=128984/131600 api=7/8 widgets=7/7
+budget: upgradeOpen open ok ms=0.362/100 bytes=165062/168400 api=6/7 widgets=9/9
+budget: weightsTab transition ok ms=1.983/32 bytes=776685/831800 api=7/8 widgets=74/78
+budget: weightsRedraw transition ok ms=1.913/32 bytes=793221/848700 api=7/8 widgets=74/78
+budget: 15 checks, 0 over (factor 2)
+
+Ka0s Rating Master — offline perf  (v0.1.0, label 'offline')
+
+scenario                  iters      ms/iter     api/iter   bytes/iter
+settingsRead              10000      0.00049          0.0          0.0
+mayShow                   10000      0.00062          0.0          0.0
+hoverRepeatOff             2000      0.07928          0.0          1.6
+hoverRepeatOn              2000      0.09211          4.0          1.9
+tooltipFillOnly            2000      0.00428          0.0          0.0
+itemFirstAnswer             500      0.74593          8.0      58350.5
+itemFirstHover              500      1.00363         14.0      76158.6
+characterRead               500      0.11435         85.0       8656.1
+
+timings are for orientation only — compare scenarios within a run, never across machines

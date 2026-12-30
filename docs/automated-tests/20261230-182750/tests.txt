@@ -1,0 +1,435 @@
+  PASS  loadorder: the runner loads exactly the TOC's files and the library XML's files
+  PASS  loadorder: FONT_MONO resolved from the Media seam, not the fallback (MediaSetup before Constants)
+  PASS  loadorder: NS.Print is reclaimed from AceConsole and is the same object as NS.Util.print
+  PASS  toc: the dual-client shape (toc-file-§3): one Interface line with both numbers, no load gating
+  PASS  clients: the client is read in core/Compat.lua alone (clients-§3)
+  PASS  loadorder: the one MakeCloseButton wrapper is the only caller of the library factory
+  PASS  schema: every row resolves against the defaults tree
+  PASS  schema: every row carries a group, a label and a desc (options-ui-§13)
+  PASS  schema: the Master controls come first, in the frameless set (options-ui-§15)
+  PASS  schema: a write through the seam lands in the profile
+  PASS  schema: the minimap row says SHOWN while LibDBIcon's stored key says hidden (launcher-§3)
+  PASS  schema: the reset-all veto keeps the minimap row and every profile row out of the walk
+  PASS  schema: Reset all settings refuses in combat on the press and on the accept, through the library
+  PASS  pages: the panel lists the seven pages in the design's order
+  PASS  pages: each feature page draws its tabs, every row in one of them
+  PASS  pages: General draws Master controls, Window and Skin, and no Keybindings tab
+  PASS  settings_every_row_applies: each row of the five pages changes the next tooltip
+  PASS  settings_every_row_offered: every default of the feature pages has its row
+  PASS  settings_choices_drawn: each choice of a dropdown is one the tooltip knows
+  PASS  settings_game_lines_offer: no switch where the client's changes cannot be reached
+  PASS  settings_estimates_offer: Mark estimates with ~ is there only while a number can be one
+  PASS  settings_pages_say: the pages draw with the block off, and a row that does nothing then is disabled
+  PASS  settings_maps_listed: the list and the weights read as words in chat
+  PASS  stats_edit_forks_list: an edit writes your own list whole, for that build alone
+  PASS  stats_edit_applies: a stat set to Never leaves the next tooltip, and its row dims
+  PASS  stats_reset_follows_class: the automatic list is the build's own again, after a question
+  PASS  stats_other_build: a list for another build of your class leaves yours alone
+  PASS  stats_defaults_ask: the Defaults of Stats and Upgrade figure ask first, and not in a fight
+  PASS  stats_list_drawn: every stat has a row once the build is done, a drop moves one, and a render keeps the rows
+  PASS  builds_gone_leave_page: a reset or a clear of the class-only build goes back to your own
+  PASS  carry_over: a list and weights from before the first talent point serve the tree, until it has its own
+  PASS  carry_over_undone: back to the automatic list and no weights are kept, though the class alone has some
+  PASS  carry_over_forever_only: on Retail every build has its own
+  PASS  weights_written_whole: a weight goes into a new table and moves the figure
+  PASS  weights_import: a Pawn string fills the build shown, and the chat says what was left out
+  PASS  weights_idle_attribute: on Retail a main attribute that is not yours is not kept from a Pawn string
+  PASS  weights_offered: what your class can use, and anything already weighed
+  PASS  weights_page: both tabs draw, and the sliders are off while Pawn or nothing gives the figure
+  PASS  settings: the fonts and the skin picker's faces are loaded in the idle slot after login
+  PASS  testmode: every turn is announced once, with the new state
+  PASS  testmode: it refuses to start in combat, on one line, and stays off
+  PASS  testmode: the Master-controls row reads and writes the same mode, and stores nothing
+  PASS  visibility: each of the four values answers in and out of combat
+  PASS  visibility: nothing may show while the addon is off
+  PASS  locale: the TOC loads one enUS file, locales/enUS.lua
+  PASS  locale: every enUS key is written once
+  PASS  locale: the scan finds routed literals in the addon's files
+  PASS  locale: enUS carries every string routed through NS.L
+  PASS  locale: every enUS key is still read by the addon's files
+  PASS  locale: every character the addon can put on screen is one its fonts have
+  PASS  database: the defaults stamp 0 and the runner raises it to the code's target
+  PASS  database: the runner is idempotent
+  PASS  database: the store is the addon's own; nothing names another addon's SavedVariables
+  PASS  database: a fresh profile wears the library's per-client default skin (skinning-§2)
+  PASS  bus: each message is declared once, PascalCase on the wire
+  PASS  bus: every settings write is told once with its path, and a profile's reset without one
+  PASS  bus: the catalog is strict, so a misspelled constant raises instead of going silent
+  PASS  bus: a subscriber on its own target receives a published message
+  PASS  slash: every entry is a positional triple
+  PASS  slash: the reserved verbs are all present, `skin` directly after `config`
+  PASS  slash: /rtm test flips test mode and says where it stands
+  PASS  slash: a frameless addon ships no verb for a frame, a window or a simulator
+  PASS  slash: the stub's one library string is pinned to the live major
+  PASS  slash: on a library-absent load, /rtm enable still lands through writeThrough
+  PASS  slash_rtm_registered: /rtm and /ratingmaster both reach the dispatcher
+  PASS  slash_rm_not_registered: /rm is left to Ka0s Range Master
+  PASS  compat: the client key matches the kit profile this run loads
+  PASS  compat: ForClient reads a declaration for this client, and refuses an unknown one
+  PASS  compat: the combat read answers a plain boolean, and the API's absence answers no
+  PASS  compat: Call keeps every return in its place, whatever nils sit between them
+  PASS  compat: the guard tells a secret from a plain value
+  PASS  compat: an item's name and quality are plain or absent, and so is a quality's color
+  PASS  catalog: every row has a group, a format and a label, and no key is used twice
+  PASS  catalog_clients: a stat is listed on the clients that have it and on no other
+  PASS  catalog: Has answers for this client, and no for a key it does not know
+  PASS  reader_vest: the design's vest reads as printed, with its set bonus not counted
+  PASS  reader_no_double_count: a stat both sources give is counted once
+  PASS  reader: two GetItemStats keys for one amount are one amount when the line says so
+  PASS  reader: an enchant is counted once, whether or not GetItemStats includes it
+  PASS  reader: an enchant adds to a stat whose own line is a percentage or in words of its own
+  PASS  reader: a percentage that repeats a rating is dropped, and an enchant's own is not
+  PASS  reader_uses_full_link: every client read gets the link whole, never the item id
+  PASS  reader_pending: an item the client has not got yet answers pending, and reads once it has
+  PASS  reader_use_effect_uncounted: use, proc and unknown effects are listed and never counted
+  PASS  reader_enchant_two_stats: an enchant that names two stats counts both, beside the item's own
+  PASS  reader: an enchant's stat may stand before or after its amount, alone or with others
+  PASS  reader: a gem that names two of Retail's stats counts both
+  PASS  reader_retail_gems: a gem's two ratings, one amount for either attribute, and the primary stat
+  PASS  reader: an enchant with a part nobody can name is listed whole and never half counted
+  PASS  reader_ranged_hit_percent: the percentage lines for one kind of attack are read by the client's words
+  PASS  reader_plain_hit_is_spell_hit_too: plain hit and crit count for spells, one kind of attack's do not
+  PASS  reader: a ranged percentage stands beside a hit rating and repeats only a ranged one
+  PASS  reader: a spell's words still on their way make a percentage line wait, but not for ever
+  PASS  reader: a resistance GetItemStats names twice is counted once
+  PASS  reader: attack power against one kind of enemy is listed and is no attack power
+  PASS  reader: armor printed on two lines and given as one number is that number
+  PASS  reader: a rating the item prints as a percentage does not answer for another line's number
+  PASS  reader_pending: an item the client knows nothing of yet is pending, whatever it says of its stats
+  PASS  reader: the client's words learned in steps are the ones learned at once, and a read halfway has them all
+  PASS  reader_localized_strings: a German client reads the same item from its own words
+  PASS  reader: words one language uses for two stats are not guessed between
+  PASS  reader: a weapon's damage per second and speed, and none of its extra damage twice
+  PASS  reader: healing and damage on one line, a loss, all resistances and a number in the sentence
+  PASS  reader: Retail reads its own stats, and a grayed line of another specialization is not yours
+  PASS  reader_idle_stat: a stat the client grays is not yours, though GetItemStats counts it
+  PASS  reader_idle_stat: the same glaive for Devourer, whose main attribute is Intellect
+  PASS  reader: a secret anywhere in the item stops the read without raising
+  PASS  reader: an item made for other classes is barred, and one for yours is not
+  PASS  reader: what is not gear, and a client without the reads, answer nothing
+  PASS  context: the signature follows gear, level and talents, and nothing else
+  PASS  context: a trainer teaches you to dual wield, and other spells change nothing
+  PASS  context: asking twice reads the client once
+  PASS  context: a character first read in a fight is read again after it, and old results with it
+  PASS  context: a value a fight changes without hiding it is left as it was
+  PASS  context: after a change of gear the numbers are provisional until they are read outside combat
+  PASS  context: another unit's stats do not settle a change of gear, and one the game hides does
+  PASS  context: a change of numbers walks neither the talents nor the gear
+  PASS  context: a character first read in a fight reads only numbers again while it lasts
+  PASS  context: standing up again reads the character afresh
+  PASS  context: what your own weights are kept under: class and tree, class and specialization, or class alone
+  PASS  context: Retail keeps its specialization and reads no talent table
+  PASS  context: a change of gear does not walk the talents again, and any other change does
+  PASS  convert_spell_hit_16_is_1_6: 16 spell hit rating is 1.6%
+  PASS  convert_spell_crit_28_is_2: 28 spell crit rating is 2%, and says what it came from
+  PASS  convert_int_13_mana_202_8: 13 Intellect with a talent worth 4% is 202.8 mana
+  PASS  convert_first_20_stat_points: the first 20 give one each
+  PASS  convert_dr_marginal_retail: a rating is worth what it adds on top of yours
+  PASS  convert: a swap's two totals differ by exactly what changes
+  PASS  convert_warrior_no_mana: a class without mana gets none, from any stat
+  PASS  convert_shield_class_block_value: 1 for each 20 Strength you reach, for the shield classes
+  PASS  convert_missing_api_drops_line: no function, no line, and nothing in its place
+  PASS  convert_secret_uses_last_plain: in a fight the last plain values do the work
+  PASS  convert_low_level: a level 1 character with nothing to divide by
+  PASS  convert_client_answer_not_estimate: only a published formula carries the mark
+  PASS  convert: Agility gives crit, dodge, armor and both attack powers on WoW Forever
+  PASS  convert: Spirit's mana regen is its own result, and a talent sends part of it on while you cast
+  PASS  convert: a talent that raises a whole result raises its parts with it
+  PASS  convert_racial: a race's own percentage counts for that race alone, and with its talents
+  PASS  convert: item armor is raised alone, and only for the class whose talent it is
+  PASS  convert: a printed percentage needs no conversion and joins every result it is for
+  PASS  convert: each kind of hit and crit is worth what its own rating index says
+  PASS  convert: weapon skill counts for the weapon you hold, or the one you are looking at
+  PASS  convert: points in several weapon skills are worth the best one, since each has its own weapon
+  PASS  convert: Retail's own rules: the main attribute alone, mastery's factor, the health factor
+  PASS  convert_main_unknown: without a specialization the class says which attribute counts
+  PASS  compare_single: against the item in that slot, stat by stat
+  PASS  compare: a curve is read where the swap lands on it, not on top of both items
+  PASS  compare_rings_two_columns: one column against each ring you wear
+  PASS  compare_trinkets: the same for trinkets, and a free slot is the one it goes in
+  PASS  compare_dual_wield: a one-hander has two places only if your off hand takes a weapon
+  PASS  compare_twohand_vs_both: a two-hander is weighed against main hand and off hand together
+  PASS  compare: with two weapons coming off, damage and speed are your main hand's, and a note says so
+  PASS  compare_onehand_vs_twohand_note: either hand against a two-hander says which hand it empties
+  PASS  compare: Titan's Grip makes a two-hander one of two
+  PASS  compare: a bow is held in both hands on Retail and has its own slot on WoW Forever
+  PASS  compare_empty: nothing comes off, so the change is the total
+  PASS  compare_worn_item: an item you wear has totals and no change
+  PASS  compare_unusable_nil: an item your class can never use, and nothing hidden that it can
+  PASS  compare_unique_equipped: a unique item goes only where its twin is
+  PASS  compare_broken_set_noted: a set bonus the swap takes away is listed, and only that one
+  PASS  compare: a two-hander that takes off two pieces of a set counts both, once
+  PASS  compare_best_needs_score: no figure, no recommendation
+  PASS  compare: a slot whose item could not be read is pending, never empty
+  PASS  score_percent: new less old, over old
+  PASS  score_zero_old_value: no percentage without something to take it of
+  PASS  score_empty_slot: an empty slot has its own word, and only where a figure would be shown
+  PASS  score_pawn_enchanted: Pawn's value counts the enchant and gems
+  PASS  score: the Pawn scale is the one you show for your specialization or tree, your own first
+  PASS  score_pawn_not_ready_nil: no figure while Pawn starts up or has not read an item, and it says to ask again
+  PASS  score_pawn_no_stats_is_zero: to Pawn too, an item with nothing but a use or proc effect is worth nothing
+  PASS  score: an error of Pawn's is no figure, and never ours
+  PASS  score_auto_order: Pawn first, then your weights, then nothing
+  PASS  score: every stat the reader knows can be weighed, each on its own
+  PASS  score: a second weapon's damage and points in a second weapon skill are not added to your weights
+  PASS  score_import_spell_power_and_hit: a Pawn string brings the stats LibKa0s's own reader drops
+  PASS  score: a Pawn stat that is several weights here keeps its worth
+  PASS  score_import_plain_hit_once: a scale with a plain and a spell weight values the same points once
+  PASS  score: a string that is no scale says why, and Retail leaves out what it does not have
+  PASS  score_main_attribute: a Retail gem read as every main attribute is weighed once, as yours
+  PASS  answer: a link comes back read, converted and compared
+  PASS  answer_cached_until_signature: a repeat is the same table, until your gear changes
+  PASS  answer: gear changed in a fight is worked out again after it, from the right totals
+  PASS  answer: an item seen between a change of gear and the game's new totals is worked out again
+  PASS  answer: a repeat hover makes no garbage
+  PASS  answer: your weights and the figure's source take effect at once
+  PASS  answer: an item or a worn item that is still loading is pending, and never kept
+  PASS  answer: something hidden answers secret, whichever item hides it, and is asked again
+  PASS  answer: an item your class can never use has results and no comparison
+  PASS  answer: a figure Pawn still owes comes at a later hover, and is not asked for without end
+  PASS  answer: with Pawn, a worn trinket without stats is the one to replace
+  PASS  answer: closing Pawn's window lets go of figures its scales may have changed
+  PASS  answer: turned off, it holds on to nothing; and it never grows without end
+  PASS  answer_second_copy: another copy of what you wear is compared, and the one you wear is not
+  PASS  answer_second_copy: a full store never puts a copy's answer in the worn one's place
+  PASS  answer_second_copy: a ring goes against both of yours, a unique one against its twin
+  PASS  answer_second_copy: the item tooltip's data stands in where the client has no such call
+  PASS  use_effect_read: the amount is the number that is neither the seconds nor the cooldown
+  PASS  use_effect_read: an amount that is the same number as its length
+  PASS  use_effect_read: any language, since no word of the line is read
+  PASS  use_effect_read: a line that does not fit the data gives nothing
+  PASS  use_effect_data: every row is well formed and names stats this client has
+  PASS  use_effect_item: it is no stat of the item, and a part that depends is still listed
+  PASS  use_effect_score: your weights count it spread over its cooldown, on both sides, by the switch
+  PASS  use_effect_score: Pawn is asked what the average is worth, by its own names
+  PASS  use_effect_score: points by Pawn's names, one name for what counts for every attack
+  PASS  use_effect_tooltip: its line says what it gives while it is up, and the block how often
+  PASS  use_effect_tooltip: the trinket of the first smoke round, by the data as it ships
+  PASS  use_effect_tooltip: what comes off is a loss, by its slot when there are two
+  PASS  use_effect_tooltip: a loss is said when there is nothing else to say
+  PASS  use_effect_tooltip: the item you wear keeps its line, and one you show nothing of adds none
+  PASS  lists_at_most_eight_always: every class and build, on both clients
+  PASS  lists: a list names every result the client has, once, and nothing else
+  PASS  lists: a build sees what it is played for and nothing it cannot use
+  PASS  lists: Retail follows the main attribute, and the class before a specialization is chosen
+  PASS  lists: your own order and choice are used, with what it does not name added after it
+  PASS  tip_table_rows: each stat has its total and its change, in your list's order
+  PASS  tip: the figures shown, the heading, the badge and unchanged stats follow the settings
+  PASS  tip: the badge says the figure, and stays when the heading is off
+  PASS  tip_badge_fits: the badge is Search Master's size, and its color ends where its words do
+  PASS  tip: an empty slot, an item you wear and an item of no use
+  PASS  tip_bars_scaled_per_stat: a bar is a share of its own stat, left for less and right for more
+  PASS  tip: a layout with fewer parts leaves none of the last one's on show
+  PASS  tip_gain_lose: what you gain and what you lose are sentences
+  PASS  tip: with unchanged stats hidden, a copy of what you wear has no change, not no stats
+  PASS  tip_two_columns_any_layout: two rings are always one table of two changes
+  PASS  tip: with a figure for each, the better swap is named
+  PASS  tip: a two-hander is against both hands
+  PASS  tip_vs_equipped: the worn item's name is in its quality's color, after words in the values' own
+  PASS  tip_vs_name_missing: a name or a quality the client has not got is words that are true, or a plain name
+  PASS  tip_vs_long_names: names that do not fit go on rows of their own, clear of the badge
+  PASS  tip_shift_adds: the key brings the rest of your list, under the same heads and with no line under a stat
+  PASS  tip: what is not counted is listed in full detail, and can be switched off
+  PASS  tip_estimate_footnote_only_when_shown: the mark and its footnote come together
+  PASS  tip_item_not_loaded: no block, then one of its own accord once the item is there
+  PASS  tip: an item that never loads is given up, and a tooltip that moved on is left alone
+  PASS  tip: a link opened again is asked for afresh, however often it was asked for before
+  PASS  tip_gear_change_drops_cache: the next fill is against what you wear now
+  PASS  tip: your list edited, or the skin changed, shows on the next fill
+  PASS  tip: the client's quality colors changed show on the next fill, on an item seen before
+  PASS  tip: the same fill twice writes one block, and a repeat hover makes no garbage of ours
+  PASS  tip_reentry_guard: a tooltip filled while the answer is worked out gets nothing and breaks nothing
+  PASS  tip_forbidden_untouched: a forbidden tooltip, another addon's and a worn-item one are left alone
+  PASS  tip: a link the game hides is left alone
+  PASS  tip_disabled_writes_nothing: with the block off, the addon off or both on again
+  PASS  tip: the key refills a tooltip nobody else refills, out of combat alone
+  PASS  tip: the key leaves a tooltip alone when its owner wrote on it after the game, or we have nothing to say
+  PASS  tip: the key works under another addon's lines, and on a block that came late
+  PASS  tip: the client's words are made ready before the first hover
+  PASS  tip: a hover does not ask the skin for the same colors again, and a change of looks shows on the next one
+  PASS  tip: standing down stops the learning of the client's words, and standing up goes on with it
+  PASS  tip: on Retail the block shows Retail's stats
+  PASS  tip_ratingbuster_line: with RatingBuster on, chat says once a session why each stat is explained twice
+  PASS  lines_vest: each stat says what it gives, and the rest of the vest is as the game wrote it
+  PASS  lines: the text is in the skin's quiet gray with nothing before it, and the line keeps its own color
+  PASS  lines_recolored: a line another addon colored first still says what it gives, in that addon's colors
+  PASS  lines_core_first: the results set to Always in short names, and those set to With Shift with the key
+  PASS  lines_your_list: your own order and choices are followed, and Never is never said
+  PASS  lines_only_with_key: a line that gives nothing you set to Always is as the game wrote it until the key
+  PASS  lines_key: the setting's key counts, on a worn item's tooltip too, and full detail may be on for good
+  PASS  lines_key_refill: with the block off the key still brings a tooltip's lines, if it changes any
+  PASS  lines_idempotent: a line is written once, however often the tooltip is told of
+  PASS  lines_unknown_left_alone: words of no client string, use effects and grayed lines
+  PASS  lines: a number is only taken for the game's when no other line could mean it
+  PASS  lines: what a line prints itself is not said again
+  PASS  lines: plain hit is a caster's spell hit, on the line and in the block, and a melee-only rating is not
+  PASS  lines: the item's own line and its enchant's share the stat between them
+  PASS  lines: a line of two stats adds up both, and names a percentage
+  PASS  lines: a figure from a published formula has its mark, unless you switched the marks off
+  PASS  lines_secret_skipped: a line whose text the game hides is not touched, and the others are
+  PASS  lines_german_strings: a German client's lines are known by its own words
+  PASS  lines: a worn-item tooltip gets the text and no block, another addon's gets nothing
+  PASS  lines: the block and the lines have a switch each
+  PASS  lines: an item still loading gets its text later, all of it
+  PASS  lines: a repeat hover makes no garbage of ours
+  PASS  hide_only_delta_lines: the game's changes go, and the worn item and other addons' lines stay
+  PASS  hide_recolored: changes another addon colored first go all the same
+  PASS  hide: the second worn ring loses its own lines, and one the game says nothing under is left alone
+  PASS  hide_swap_hint: the key hint and the name of the second item go with them
+  PASS  hide_off_untouched: the switch, the block's switch, General visibility and disable each leave them
+  PASS  hide: another addon's tooltip and a forbidden one keep theirs, a chat link's does not
+  PASS  hide: anything that is not as expected leaves every line
+  PASS  hide: a hidden value anywhere leaves every line and is never compared
+  PASS  hide: a tooltip filled again asks the client nothing new, until its numbers move
+  PASS  hide: the manager and its tables are only read
+  PASS  preview: test mode opens the settings with the preview beside them
+  PASS  preview_closes_with_settings: closing the settings ends test mode, hiding the interface does not
+  PASS  preview: turning test mode off takes the preview down and leaves the settings open
+  PASS  preview_refused_in_combat: it does not start in a fight, and a fight ends it
+  PASS  preview: it stays on a page of ours that is open, and says so when the settings cannot open
+  PASS  preview: the test strip says so under the title bar, and ends the mode
+  PASS  preview: a companion window has a close mark and no other
+  PASS  preview: it docks at the right, and at the left where the right has no room
+  PASS  preview: the skin picker's opening leaves test mode and the settings alone, its eye starts it
+  PASS  preview_follows_setting: a changed option shows at once, on every row that writes to the tooltip
+  PASS  preview: it follows your list of stats, your weights, a reset and another profile
+  PASS  preview: several settings changed at once draw it once
+  PASS  preview: the view buttons are Normal and your key, and go when full detail is all there is
+  PASS  preview: a new specialization or level redraws it
+  PASS  preview_follows_values: your new numbers redraw it a frame after the game says them, once
+  PASS  preview_samples_show_every_state: up, down, the same, two rings, an empty slot, worn, for every class
+  PASS  preview: the badge's figure is the scorer's, and an example says it is one
+  PASS  preview_samples_never_reach_client: no client function is given a sample, and Pawn is not asked
+  PASS  preview: your worn gear and your kept answers are untouched by it
+  PASS  talents: every row has its two links, its ranks and one thing it does
+  PASS  talents: no talent does the same thing twice
+  PASS  probe_records_all_sections: one run saves every section of the design's list
+  PASS  probe: a ring compared one to one is asked against every worn ring, a two-hander once
+  PASS  probe: the read-out is a console report with one pointer, and leaves logging off
+  PASS  probe_missing_api_is_absent: a client with none of it still saves a whole record
+  PASS  probe: a function that raises is saved as its error, and the rest still run
+  PASS  probe_secret_never_stored: a secret becomes the word, wherever it sits
+  PASS  probe: a number the saved file cannot hold is written as a word, and no function gets in
+  PASS  probe_refused_in_combat: every form refuses on one line and saves nothing
+  PASS  probe: an unknown word answers the usage line
+  PASS  probe: only the newest five runs are kept
+  PASS  probe combat: one fight is read twice, as kinds only, and it disarms
+  PASS  probe combat: a fight that ends too soon says so and waits for the next
+  PASS  probe combat: a read that raises is saved as its error, and the rest is kept
+  PASS  probe combat: a part that cannot run at all still leaves the other parts
+  PASS  probe shift: two presses record whether the open tooltip was filled again
+  PASS  probe shift: a press on the wrong kind of item says so and is not counted
+  PASS  probe shift: an item the client will not name is still recorded, as unknown and with no secret
+  PASS  probe shift: another key, a release and a tooltip that is not an item are ignored
+  PASS  probe shift: a client with no tooltip callback says so and saves that answer
+  PASS  probe: turning the addon off drops an armed check
+  PASS  probe: without LibKa0s it still saves, and the read-out goes to chat
+  PASS  launcher: the object is the brand, the 128 px logo, registered once OnEnable runs
+  PASS  launcher: the logo files are the ones the paths name (layout-§4)
+  PASS  launcher: left-click opens the settings panel through the same opener as /rtm config
+  PASS  launcher: the menu is Enabled and Test mode (launcher-§2)
+  PASS  launcher: each entry runs the verb's own handler and reads its state
+  PASS  skin: this addon is a registered owner wearing its stored choice
+  PASS  skin: writing the skin row applies it through the owner
+  PASS  skin: the picker's preview is the test mode (skinning-§10)
+  PASS  skin: /rtm skin opens the library's picker
+  PASS  skin: Ignore settings panel defaults to on, Ignore fonts to off (skinning-§3)
+  PASS  perf: the perf window's title is the short brand
+  PASS  perf: itemTip and itemAnswer are reached by a hover, gameLines by a comparison, while a capture is on, and by none while it is off
+  PASS  parity: the Core stub publishes every NS member core/CoreSetup.lua publishes live
+  PASS  parity: the DebugLog stub carries the whole live surface
+  PASS  parity: the Options stub carries every helper the degraded build can reach
+  PASS  parity: the Slash stub carries every dispatcher member the addon calls
+  PASS  parity: the Launcher stub carries the whole live surface
+  PASS  parity: the Lifecycle stub carries the whole live surface
+  PASS  parity: the Bus stub carries the library's whole surface
+  PASS  parity: the Schema stub carries the library's lib-level surface, and its instance a live one's
+  PASS  parity: the Perf stub carries every member the addon reaches
+  PASS  parity: the degraded load completes: options, slash and launcher answer, and test mode says why it cannot start
+  PASS  libs/LibKa0s is the LibKa0s release CLAUDE.md says this addon bundles
+  PASS  tests/_kit is the test kit that shipped with that release
+  PASS  the automated-test runner is recorded executable (100755)
+  PASS  disabled 1: the enabled addon registers something to stand down from
+  PASS  disabled 2-3: writing `enabled` through the seam leaves NOTHING registered
+  PASS  disabled 4: no timer is left armed
+  PASS  disabled 4b: a raising stand-down step still leaves nothing registered or armed
+  PASS  disabled 5: what was running is taken down: test mode, the skin picker, the tooltip text's yes
+  PASS  disabled 6: firing every baseline event writes nothing, says nothing, shows nothing
+  PASS  disabled 7: every live verb answers, and each feature verb refuses on one line
+  PASS  disabled 7b: under the perf hold alone every feature verb refuses on the capture line and writes nothing
+  PASS  disabled 8: the launcher's clicks while disabled
+  PASS  disabled 9: re-enabling restores the registration set from current state
+  PASS  disabled 10: releasing ONE hold does not resurrect an addon the other holds down
+  PASS  diagnostics: the console's title is the short brand, the report's markers the full one
+  PASS  diagnostics: the report carries this addon's sections and raises in none
+  PASS  diagnostics: stood down, the state section says so and reads nothing else
+  PASS  diagnostics: the integrations section names the client and the launcher
+  PASS  diagnostics: the timing section says how long the live preview took to open
+  PASS  diagnostics contract: both forms run the report
+  PASS  diagnostics contract: the debug word is matched in any case
+  PASS  diagnostics contract: both markers carry the brand and the end counts the report
+  PASS  diagnostics contract: the report appends after what the console already holds
+  PASS  diagnostics contract: the report lands with logging off and turns it on for the session
+  SKIP  diagnostics contract: an addon that opts out lands the report and leaves logging off — this addon keeps the default (Kit.diagnostics.enablesLogging is not false), so its report turns logging on; the case above holds it
+  PASS  diagnostics contract: with logging already on, the report writes no second enable line
+  PASS  diagnostics contract: both forms run while the addon is disabled
+  PASS  diagnostics contract: no other name runs the report
+  PASS  eol: every tracked file carries the terminator .gitattributes declares for it
+  PASS  eol: .gitattributes is line-endings-§5's canonical body for this repo kind
+  PASS  prose: no authored file carries a British spelling from localization-§5's published list
+  PASS  prose: the gate carries localization-§5's two lists whole, and nothing of its own
+  PASS  prose self-test: the carve-out suppresses the named generated folder, and only it
+  PASS  prose self-test: a path the carve-out does not name is not covered by one that looks like it
+  PASS  prose self-test: a carve-out that is not a set of path strings is a failure, not a silence
+  PASS  prose self-test: a TOC's file lines are read as paths, and its directives and comments are not
+  PASS  prose self-test: a .pkgmeta's ignore block is read, and the keys around it are not
+  PASS  prose self-test: an ignore entry covers a path exactly, by folder, and by wildcard
+  PASS  prose self-test: the carve-out admits a generated dump and refuses a file the TOC loads
+  PASS  prose self-test: a waiver-file exclusion meets the same two refusals as the carve-out
+  PASS  prose self-test: each list is refused on the matching rule its own scan uses
+  PASS  prose self-test: the scan and the refusals read the added exclusions through one reader
+  PASS  prose self-test: a narrowing is refused by what it suppresses, not by how it is written
+  PASS  prose self-test: the disclosure names what each entry suppressed, and says when it is bounded
+  PASS  prose self-test: the seed-research, test-sim and settings-rework bundles are skipped, docs/testing.md is not
+  PASS  prose self-test: a malformed waived is a failure, not a silence
+  PASS  layoutcap: every authored file over the 1500-line cap is named in the census
+  PASS  layoutcap: no census row outlives the breach it records
+  PASS  layoutcap: every over-cap census row carries one of layout-§1's three terminal states
+  PASS  layoutcap: the census and the exempt set agree about which paths were exempted
+  PASS  layoutcap: an empty census is written as a result rather than left standing empty
+  PASS  layoutcap self-test: the parser reads the census nested under the register, and stops there
+  PASS  layoutcap self-test: a census outside its register, or at the wrong level, is not read
+  PASS  layoutcap self-test: an over-cap file missing from the census is reported, and an exempt one is not
+  PASS  layoutcap self-test: a census row that outlives its breach is reported
+  PASS  layoutcap self-test: an over-cap row that names no terminal state is reported
+  PASS  layoutcap self-test: the census and the exempt set are held to naming the same paths
+  PASS  layoutcap self-test: a census that states nothing is told apart from one that states none
+  PASS  layoutcap self-test: the exempt set takes folders as well as paths
+  PASS  lizard sighted: every hazard lizard loses a function over is neutralized
+  PASS  lizard sighted: fields, strings, comments and look-alike names come through unchanged
+  PASS  lizard sighted: a method definition is rewritten to its dot form with self
+  PASS  lizard sighted: no line is added or removed, CRLF included
+  PASS  lizard sighted: a multi-line loop header keeps its line count
+  PASS  lizard sighted: countFunctions counts the keyword, not strings, comments or longer names
+  PASS  lizard sighted: listedCounts reads the per-file table, once per file
+  PASS  lizard sighted: parity names every file whose counts differ, and only those
+  PASS  lizard sighted: lizard lists every function of a hazard fixture once it is sanitized
+  PASS  skin values: every host row carries its file, substring, why and a cause id or kit row category
+  PASS  skin values: no typed value outside the kit's categories and the host's rows
+  PASS  skin values: the check is falsifiable, a planted value of each shape is reported
+  PASS  skin switch: the check is falsifiable, a surface that redraws a literal is reported
+  PASS  skin switch: the check is falsifiable, a bar whose texture never moves is reported
+  PASS  skin switch: the debug console changes
+  PASS  skin switch: the debug console changes with the Scope ignored
+  PASS  skin switch: the live preview changes
+  PASS  skin switch: the live preview changes with the Scope ignored
+  PASS  client globals: no call of a global a client lacks
+  PASS  client globals: every allowlist row has a reason and a finding to excuse
+  PASS  client globals: the check is falsifiable, a planted bare call is flagged for both clients
+  PASS  toc paths: every core/modules/settings path a TOC comment names exists
+  PASS  toc paths: the check is falsifiable, a planted stale path fails and a live one passes
+  PASS  foreverdb loads: no addon code loads ForeverDB, ForeverDB_Full or ForeverDB_Locales itself
+  PASS  foreverdb loads: every allowlist row has a path, a reason and a load to excuse
+  PASS  foreverdb loads: the check is falsifiable, a planted load is flagged and a comment is not
+
+432 passed, 0 failed, 1 skipped, 433 total

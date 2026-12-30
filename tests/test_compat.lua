@@ -1,0 +1,95 @@
+-- tests/test_compat.lua — core/Compat.lua: the client questions routed to
+-- LibKa0s-Compat-1.0, the combat read and the secret guard (compat, clients-§3).
+local T = _G.RTM_TEST
+local NS, M = T.NS, T.mocks
+local test, assertEqual, assertTrue = T.test, T.assertEqual, T.assertTrue
+
+test("compat: the client key matches the kit profile this run loads", function()
+    -- red under: a stub that reads the wrong WOW_PROJECT_* constant
+    assertEqual(NS.Compat.ClientKey(), T.forever and "forever" or "retail")
+    assertEqual(NS.Compat.IsForever(), T.forever)
+    assertEqual(NS.Compat.IsRetail(), not T.forever)
+end)
+
+test("compat: ForClient reads a declaration for this client, and refuses an unknown one", function()
+    assertEqual(NS.Compat.ForClient(nil), true)
+    assertEqual(NS.Compat.ForClient({ "forever" }), T.forever)
+    assertEqual(NS.Compat.ForClient({ "retail" }), not T.forever)
+    assertTrue(not pcall(NS.Compat.ForClient, { "classic" }), "an unknown token raises")
+end)
+
+test("compat: the combat read answers a plain boolean, and the API's absence answers no", function()
+    local real = M.InCombatLockdown
+    M.InCombatLockdown = function() return true end
+    local on = NS.Compat.InCombatLockdown()
+    M.InCombatLockdown = nil
+    -- red under: a read that calls an absent global
+    local ok, absent = pcall(NS.Compat.InCombatLockdown)
+    M.InCombatLockdown = real
+    assertEqual(on, true)
+    assertTrue(ok, tostring(absent))
+    assertEqual(absent, false)
+end)
+
+test("compat: Call keeps every return in its place, whatever nils sit between them", function()
+    local holes = {}
+    rawset(_G, "PlantedCall", function() return unpack(holes, 1, holes.n) end)
+    holes = { nil, 2, nil, n = 3 }
+    local status, short = NS.Compat.Call("PlantedCall")
+    holes = { n = 18, [17] = "craft" }
+    for i = 1, 15 do holes[i] = i end
+    local _, long = NS.Compat.Call("PlantedCall")
+    rawset(_G, "PlantedCall", function() error("planted", 0) end)
+    local failed, message = NS.Compat.Call("PlantedCall")
+    rawset(_G, "PlantedCall", nil)
+    assertEqual(status, "ok")
+    assertEqual(short.n, 3)
+    -- red under: table.remove(out, 1) to drop the status, which trusts the length of a list with holes
+    assertEqual(short[2], 2)
+    assertEqual(short[3], nil)
+    assertEqual(long.n, 18)
+    assertEqual(long[15], 15)
+    assertEqual(long[17], "craft")
+    assertEqual(long[18], nil)
+    assertEqual(failed, "error")
+    assertEqual(message[1], "planted")
+end)
+
+test("compat: the guard tells a secret from a plain value", function()
+    local restore = T.installSecretValue(M)
+    local secret, plain, none = NS.Compat.IsSecret(T.secret(13)), NS.Compat.IsSecret(13), NS.Compat.IsSecret(nil)
+    restore()
+    -- red under: a guard that answers no for everything
+    assertEqual(secret, true)
+    assertEqual(plain, false)
+    assertEqual(none, false)
+end)
+
+test("compat: an item's name and quality are plain or absent, and so is a quality's color", function()
+    local ns, m = dofile("tests/character.lua")("retail")
+    local info
+    m.C_Item = { GetItemInfo = function() return unpack(info, 1, 16) end }
+    info = { "Vest", "link", 3 }
+    local facts = ns.Compat.ItemFacts("link")
+    assertEqual(facts.name, "Vest")
+    assertEqual(facts.quality, 3)
+    info = { "", "link" }
+    facts = ns.Compat.ItemFacts("link")
+    assertEqual(facts.name, nil, "red under: a heading that ends in nothing")
+    assertEqual(facts.quality, nil)
+    m.ITEM_QUALITY_COLORS = nil
+    assertEqual(ns.Compat.QualityColor(3), nil)
+    local restore = T.installSecretValue(m)
+    m.ITEM_QUALITY_COLORS = { [2] = { r = 0, g = 1, b = 0 }, [3] = { r = T.secret(0), g = 0, b = 1 } }
+    info = { "Vest", "link", T.secret(3) }
+    local quality, shown, hidden = ns.Compat.ItemFacts("link").quality, select("#", ns.Compat.QualityColor(2)), ns.Compat.QualityColor(3)
+    info = { T.secret("Vest"), "link", 3 }
+    local none, why = ns.Compat.ItemFacts("link")
+    restore()
+    assertEqual(quality, nil)
+    assertEqual(shown, 3)
+    assertEqual(hidden, nil)
+    assertEqual(none, nil)
+    assertEqual(why, "secret")
+    assertEqual(ns.Compat.QualityColor(nil), nil)
+end)

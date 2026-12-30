@@ -1,0 +1,155 @@
+## Interface: 120107, 16001
+## Title: Ka0s Rating Master
+## Notes: See what an item's stats give your character, and what you gain or lose by wearing it.
+## Author: add1kted2ka0s
+## Version: 0.1.0
+## IconTexture: Interface\AddOns\RatingMaster\media\logos\ratingmaster.logo.128.tga
+## SavedVariables: RatingMasterDB, RatingMasterPerfDB
+## OptionalDeps: Ace3, LibStub, CallbackHandler-1.0, LibSharedMedia-3.0, LibDataBroker-1.1, LibDBIcon-1.0, EllesmereUI
+## DefaultState: enabled
+## Category-enUS: Tooltip
+## X-License: MIT
+## X-Standard: https://github.com/tusharsaxena/WowAddonStandards
+# X-Curse-Project-ID: not published on CurseForge yet
+
+# Libraries (must load first) -- vendored in libs/
+libs\LibStub\LibStub.lua
+libs\CallbackHandler-1.0\CallbackHandler-1.0.lua
+libs\AceAddon-3.0\AceAddon-3.0.lua
+libs\AceEvent-3.0\AceEvent-3.0.lua
+libs\AceTimer-3.0\AceTimer-3.0.lua
+libs\AceDB-3.0\AceDB-3.0.lua
+libs\AceDBOptions-3.0\AceDBOptions-3.0.lua
+libs\AceConsole-3.0\AceConsole-3.0.lua
+libs\AceGUI-3.0\AceGUI-3.0.xml
+# LOAD-BEARING: after AceGUI. AceConfigDialog resolves AceGUI-3.0 at file load (settings\Profiles.lua).
+libs\AceConfig-3.0\AceConfig-3.0.xml
+# ONE line: the .xml is itself the file list (library-stack-§7). After Ace3.
+libs\LibKa0s\LibKa0s.xml
+libs\LibSharedMedia-3.0\lib.xml
+# The launcher's two libraries (launcher-§1); conventional, resolved at Register time.
+libs\LibDataBroker-1.1\LibDataBroker-1.1.lua
+libs\LibDBIcon-1.0\lib.xml
+
+# Locales
+# LOAD-BEARING: creates NS.L, which core\Namespace.lua and every settings\ file read at FILE SCOPE.
+locales\enUS.lua
+
+# Core -- dependency-correct order (layout-§1)
+# Conventional unless marked LOAD-BEARING: an unmarked line reaches the others at CALL time.
+# LOAD-BEARING: NS.name, NS.version, NS.PREFIX and NS.LIBKA0S_MISSING, read by every file below.
+core\Namespace.lua
+# LOAD-BEARING: NS.Compat, the client questions and the secret guard; before every file that asks the client.
+core\Compat.lua
+# LOAD-BEARING: adds the stat, item and tooltip reads to NS.Compat, resolved at FILE SCOPE.
+core\CompatStats.lua
+# LOAD-BEARING: adds the Pawn, talent tree and role reads to NS.Compat, resolved at FILE SCOPE.
+core\CompatPawn.lua
+# LOAD-BEARING: adds the tooltip, key and number-text reads to NS.Compat, resolved at FILE SCOPE.
+core\CompatTooltip.lua
+# LOAD-BEARING: adds the reads of the game's own item comparison to NS.Compat, resolved at FILE SCOPE.
+core\CompatCompare.lua
+# LOAD-BEARING: NS.MediaFont, which core\Constants.lua resolves FONT_MONO from at FILE SCOPE.
+core\MediaSetup.lua
+# LOAD-BEARING: NS.Constants (the brand, the logos), read at FILE SCOPE by the setup files below.
+core\Constants.lua
+core\State.lua
+core\EnvSetup.lua
+# LOAD-BEARING: NS.Print / NS.Util.print and the SafeRegister family; before everything that prints.
+core\CoreSetup.lua
+# LOAD-BEARING: RegisterOwner at FILE SCOPE; NS.DEFAULT_SKIN is read by defaults\Profile.lua and the
+# skin option lists by settings\General.lua, both at FILE SCOPE.
+core\SkinSetup.lua
+# LOAD-BEARING: NS.MSG and NS.bus; the catalog must exist before any module subscribes at load.
+core\Bus.lua
+# Conventional: NS.RegisterFadeConfig, called from OnInitialize.
+core\WidgetsSetup.lua
+# LOAD-BEARING: NS.Lifecycle, which core\PerfSetup.lua hands LibKa0s-Perf-1.0 at FILE SCOPE.
+core\LifecycleSetup.lua
+# LOAD-BEARING: NS.Perf, a file-scope upvalue in any module that brackets a hot path.
+core\PerfSetup.lua
+# LOAD-BEARING: after Constants (FONT_MONO), State (the flag) and CoreSetup (the printer); before any NS.Debug call.
+core\DebugLogSetup.lua
+# LOAD-BEARING: NewAddon(NS, ...) and the NS.Print reclaim at FILE SCOPE, so it follows core\CoreSetup.lua.
+core\RatingMaster.lua
+core\Database.lua
+# Conventional: builds the launcher object at load; Register() runs from OnEnable.
+core\LauncherSetup.lua
+
+# Defaults (the only place a default is written -- savedvariables-§2)
+# LOAD-BEARING: NS.defaults, read at FILE SCOPE by settings\General.lua; reads NS.DEFAULT_SKIN
+# (core\SkinSetup.lua) at FILE SCOPE.
+defaults\Profile.lua
+# LOAD-BEARING: NS.Catalog, read at FILE SCOPE by modules\Reader.lua; reads NS.L at FILE SCOPE.
+defaults\Catalog.lua
+# Conventional: data, read at CALL time by modules\Context.lua.
+defaults\Formulas_Forever.lua
+defaults\Talents_Forever.lua
+# Conventional: data, read at CALL time by modules\Comparer.lua.
+defaults\Proficiency.lua
+# Conventional: data and its lookup, read at CALL time by modules\ItemTip.lua.
+defaults\StatLists.lua
+# Conventional: data, read at CALL time by modules\UseEffect.lua.
+defaults\UseEffects.lua
+
+# Modules
+# LOAD-BEARING: NS.LineText, read at FILE SCOPE by modules\Reader.lua.
+modules\LineText.lua
+# Conventional: NS.UseEffect, read at CALL time; reads NS.Compat and NS.LineText at FILE SCOPE.
+modules\UseEffect.lua
+# LOAD-BEARING: NS.Reader; reads NS.Compat, NS.LineText and NS.Catalog at FILE SCOPE.
+modules\Reader.lua
+# LOAD-BEARING: NS.Context; adds its event rows to NS.FEATURE_EVENTS and NS.STAND_UP at FILE SCOPE.
+modules\Context.lua
+# LOAD-BEARING: NS.Converter; reads NS.Compat and NS.Catalog at FILE SCOPE.
+modules\Converter.lua
+# LOAD-BEARING: NS.Comparer; reads NS.Compat at FILE SCOPE.
+modules\Comparer.lua
+# LOAD-BEARING: NS.Score; reads NS.Compat, NS.Catalog and NS.L at FILE SCOPE.
+modules\Score.lua
+# LOAD-BEARING: NS.Answer; adds its row to NS.STAND_DOWN at FILE SCOPE.
+modules\Answer.lua
+# LOAD-BEARING: NS.TipText, read at FILE SCOPE by modules\TipView.lua; reads NS.Compat and NS.L at FILE SCOPE.
+modules\TipText.lua
+# LOAD-BEARING: NS.TipView; reads NS.TipText and NS.L at FILE SCOPE.
+modules\TipView.lua
+# LOAD-BEARING: NS.TipLines; reads NS.TipText and NS.Compat at FILE SCOPE.
+modules\TipLines.lua
+# LOAD-BEARING: NS.TipBlock.Block, read at FILE SCOPE by modules\ItemTip.lua; reads NS.Perf at FILE SCOPE.
+modules\TipBlock.lua
+# LOAD-BEARING: NS.ItemTip; adds its rows to NS.FEATURE_EVENTS, NS.STAND_UP and NS.STAND_DOWN at FILE SCOPE.
+modules\ItemTip.lua
+# LOAD-BEARING: NS.TipCompare; adds its row to NS.STAND_UP at FILE SCOPE.
+modules\TipCompare.lua
+# LOAD-BEARING: NS.SampleItems; reads NS.L at FILE SCOPE.
+modules\SampleItems.lua
+# LOAD-BEARING: NS.Preview; after modules\Context.lua, whose event rows its own have to follow, and core\Bus.lua and
+# core\Constants.lua, read at FILE SCOPE.
+modules\Preview.lua
+# Conventional: the report's sections, read at RUN time by core\DebugLogSetup.lua's descriptor.
+modules\Diagnostics.lua
+# LOAD-BEARING: `/rtm probe`; adds its combat row to NS.FEATURE_EVENTS and NS.STAND_DOWN at FILE SCOPE.
+modules\Probe.lua
+# LOAD-BEARING: what the probe reads; adds to NS.Probe (modules\Probe.lua) at FILE SCOPE.
+modules\ProbeSections.lua
+
+# Settings (last -- depend on everything above)
+# LOAD-BEARING: NS.Schema, NS.SchemaRuntime and NS.SetByPath, read at FILE SCOPE by the files below.
+settings\Schema.lua
+# LOAD-BEARING: NS.COMMANDS and NS.Slash; settings\General.lua's landing page lists its rows.
+settings\Slash.lua
+# LOAD-BEARING: NS.Helpers and NS.RegisterOptionsPage, called at FILE SCOPE by every page file.
+settings\OptionsSetup.lua
+# LOAD-BEARING: registers FIRST among the pages, because page order is registration order.
+settings\General.lua
+# LOAD-BEARING: NS.Builds, called at FILE SCOPE by settings\StatsPage.lua and settings\WeightsPage.lua.
+settings\Builds.lua
+# LOAD-BEARING: the feature pages' rows and NS.WEIGHTS_TAB, read at FILE SCOPE by settings\Pages.lua.
+settings\PageRows.lua
+# LOAD-BEARING: NS.StatsPage and NS.WeightsPage, read at FILE SCOPE by settings\Pages.lua.
+settings\StatsPage.lua
+settings\WeightsPage.lua
+# LOAD-BEARING: the five feature pages, between General and Profiles.
+settings\Pages.lua
+# LOAD-BEARING: registers LAST, so Profiles is the last subcategory (options-ui-§3).
+settings\Profiles.lua

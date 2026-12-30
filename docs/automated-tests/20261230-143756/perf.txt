@@ -1,0 +1,30 @@
+budget: testModeToggle transition ok ms=2.105/32 bytes=503473/627400 api=181/181
+budget: previewRedraw frame ok ms=0.421/32 bytes=50293/60900 api=16/17
+budget: previewValues frame ok ms=0.434/32 bytes=50293/60900 api=42/46
+budget: reportDiagnostics frame ok ms=0.731/32 bytes=68427/70600 api=5/6
+budget: words_step step ok ms=0.331/10 bytes=152950/156100 api=0/0 steps=4/4
+budget: hover_first frame ok ms=10.054/32 bytes=647098/663500 api=112/114
+budget: hover_bag_sweep frame ok ms=26.311/120 bytes=2011294/2051600 api=395/403
+budget: gear_change frame ok ms=11.562/32 bytes=720124/734600 api=800/816
+budget: hover_repeat frame ok ms=58.592/100 bytes=694/6144 api=0/0
+budget: statsOpen open ok ms=2.813/100 bytes=1164799/1188100 api=101/104 widgets=25/25
+budget: statsRows step ok ms=1.628/10 bytes=459408/468600 api=34/35 steps=1 widgets=5/5
+budget: statsRedraw transition ok ms=0.858/32 bytes=128968/131600 api=7/8 widgets=7/7
+budget: upgradeOpen open ok ms=0.310/100 bytes=137310/140100 api=6/7 widgets=6/6
+budget: weightsTab transition ok ms=2.429/32 bytes=815469/831800 api=7/8 widgets=78/78
+budget: weightsRedraw transition ok ms=2.792/32 bytes=832005/848700 api=7/8 widgets=78/78
+budget: 15 checks, 0 over (factor 2)
+
+Ka0s Rating Master — offline perf  (v0.1.0, label 'offline')
+
+scenario                  iters      ms/iter     api/iter   bytes/iter
+settingsRead              10000      0.00047          0.0          0.0
+mayShow                   10000      0.00079          0.0          0.0
+hoverRepeatOff             2000      0.09734          0.0          1.6
+hoverRepeatOn              2000      0.10698          4.0          1.9
+tooltipFillOnly            2000      0.00457          0.0          0.0
+itemFirstAnswer             500      0.84364          8.0      67377.1
+itemFirstHover              500      1.03421         14.0      80100.1
+characterRead               500      0.12722         85.0       8800.1
+
+timings are for orientation only — compare scenarios within a run, never across machines
