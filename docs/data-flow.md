@@ -34,7 +34,7 @@ General visibility setting says about combat. A tooltip module asks it before it
 
 ## From a link to numbers
 
-`NS.Reader.Read(link)` answers `{ link, equipLoc, classID, subClassID, stats, uncounted, set, barred }`, or nil and why:
+`NS.Reader.Read(link)` answers `{ link, equipLoc, classID, subClassID, stats, lines, uncounted, set, barred }`, or nil and why:
 `"pending"` while the client is fetching the item, `"secret"` when part of it may not be read, nothing for what is
 not gear.
 
@@ -123,11 +123,29 @@ what is not gear). It is the one call the tooltip needs.
 - If only the figure is missing, the rest is answered without it and made again at the next ask, ten times at most.
 - The weights are compared as a table, by identity. A settings write stores a new table, so never edit them in place.
 
+## The text on the item's lines
+
+An item tooltip is filled → `ItemTip` → `Answer.For(link)` → `TipLines.Build` → `TipLines.Write`.
+
+- The reader keeps what each line gives in `item.lines`, by the text the client sent. The tooltip's lines are looked up
+  by their text there, so an unknown line, and one another addon wrote, is left alone. A line that was written reads
+  differently after, so it cannot be written twice.
+- A line gets its share of `answer.result`, the numbers the block shows. An item's own Intellect and its enchant's then add up
+  to the block's figure.
+- Results come in the order of your stat list: the *always* ones, at most `lines.most`, and in full detail the *shift*
+  ones too and no limit. What the line prints itself is left out. A rating is said as its percentage alone, with no
+  name when the line has no other number.
+- A line whose words are in no client string is still written after when `GetItemStats` has one stat of that very
+  amount left over, and no other line or stat could be meant.
+- A set bonus is no part of the item's stats. Its text says what it would add to you as you are.
+- The worn-item tooltips beside the main one (`TooltipBlock.IsComparison`) get this text and no block.
+- The texts are kept with the block's view, under the same rules.
+
 ## The block in the tooltip
 
 An item tooltip is filled → `ItemTip` → `Answer.For(link)` → `TipView.Build` → `TipBlock.Draw`.
 
-- `ItemTip` writes on `GameTooltip` and `ItemRefTooltip` only, after `NS.MayShow()`, `summary.enabled` and the library's
+- The block goes on `GameTooltip` and `ItemRefTooltip` only, after `NS.MayShow()`, `summary.enabled` and the library's
   forbidden check. Its work runs under the library's re-entry guard, since Pawn fills a hidden tooltip of its own.
 - The tooltip is marked with the link until it is cleared. The client clears and refills a bag item's about five times a
   second, which is how a change of gear or the key for full detail shows there.

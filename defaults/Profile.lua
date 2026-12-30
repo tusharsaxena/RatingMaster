@@ -19,6 +19,9 @@ NS.defaults = {
         -- The upgrade figure (modules/Score.lua): where it comes from (auto, pawn, weights, off), and your own
         -- weights, { [Context.Get().build] = { [Score.Keys() key] = n } }. Written whole, never in place.
         upgrade = { source = "auto", weights = {} },
+        -- The text after a stat on an item's own lines (modules/TipLines.lua): how many results a line shows at most
+        -- without full detail. The key for full detail, the decimals and the ~ are the block's settings below.
+        lines = { enabled = true, most = 2 },
         -- The block under an item's text (modules/TipView.lua).
         summary = {
             enabled = true,

@@ -8,7 +8,7 @@ local _, NS = ...
 --   LineText.Numbers(text) the numbers in a line, in order
 --   LineText.Plain(text)   the line without color codes and pictures
 --   LineText.Trigger(text) "equip" | "use" | "proc" by the line's first words, else nil
---   LineText.Set(text)     "active" or "inactive" for a set bonus line, else nil
+--   LineText.Set(text)     "active" or "inactive" for a set bonus line and the bonus in its own words, else nil
 --   LineText.SetName(text) name, worn, total off a set's heading line, else nil
 --   LineText.Speed(text)   the attack speed off the text at the right of a weapon's damage line, else nil
 --
@@ -360,8 +360,10 @@ function LineText.LooksLikeStat(text)
 end
 
 function LineText.Set(text)
-    if capture(text, "ITEM_SET_BONUS_GRAY") then return "inactive" end
-    if capture(text, "ITEM_SET_BONUS") then return "active" end
+    local first, second = capture(text, "ITEM_SET_BONUS_GRAY")
+    if first then return "inactive", tonumber(first) and second or first end      -- the pieces it needs come first or last
+    local words = capture(text, "ITEM_SET_BONUS")
+    if words then return "active", words end
     return nil
 end
 

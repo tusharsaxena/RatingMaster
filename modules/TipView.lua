@@ -236,14 +236,6 @@ function LAYOUT.bars(run, keys)
     end
 end
 
--- `text` in the color of a token, as a part of a line.
-local function colored(run, token, text)
-    local r, g, b = run.color(token)
-    if type(r) ~= "number" then return text end
-    local function hex(v) return math.floor(v * 255 + 0.5) end
-    return ("|cff%02x%02x%02x%s|r"):format(hex(r), hex(g), hex(b), text)
-end
-
 -- One group of changes, broken where a line is full; its word stands in the room at the left of the first.
 local function group(run, word, token, items)
     local line, length
@@ -254,7 +246,7 @@ local function group(run, word, token, items)
             length = 0
         end
         line.left = line.left .. (length > 0 and " " or "")
-            .. L["%s %s"]:format(colored(run, item.token, item.amount), item.word) .. (items[i + 1] and "," or "")
+            .. L["%s %s"]:format(Text.Colored(run.color, item.token, item.amount), item.word) .. (items[i + 1] and "," or "")
         length = length + more
     end
 end

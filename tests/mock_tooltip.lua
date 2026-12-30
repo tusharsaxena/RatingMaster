@@ -4,7 +4,8 @@
 --   local Tip = dofile("tests/mock_tooltip.lua")
 --   character(client, { change = function(m) tips = Tip.install(m) end })
 --   local tip = tips.tooltip("GameTooltip")     a named tooltip, a global as the client's
---   tips.show(tip, link)                        cleared, shown, one line written, then every Item callback
+--   tips.show(tip, link)                        cleared, shown, its lines written, then every Item callback. The lines are
+--                                               "Item" and tips.lines[link]'s: strings, or tables whose first is the text
 --   tips.repost(tip, link)                      the callbacks again without a clear
 --   tips.texts(tip)                             its lines, "left | right"
 --   tips.hung(tip)                              the font strings and textures on show, each { kind, line, side, ... }
@@ -65,7 +66,8 @@ local function lineStrings(m, tip, n)
             function fs:GetFontObject() return self.object end
             function fs:SetFontObject(o) self.object = o end
             function fs:GetFont() return self.object:GetFont() end
-            function fs:SetText(v) tip.lines[n][self.side] = v end
+            function fs:SetText(v) tip.lines[n][self.side], tip.sets = v, tip.sets + 1 end
+            function fs:GetText() return tip.lines[n] and tip.lines[n][self.side] end
             m[key] = fs
         end
     end
@@ -73,7 +75,7 @@ end
 
 local function newTooltip(m, name)
     local tip = m.__stubFrame()
-    tip.name, tip.lines, tip.regions, tip.shows, tip.refreshes = name, {}, {}, 0, 0
+    tip.name, tip.lines, tip.regions, tip.shows, tip.refreshes, tip.sets = name, {}, {}, 0, 0, 0
     function tip:GetName() return self.name end
     function tip:IsForbidden() return self.forbidden == true end
     tip.HasScript = function() return true end
@@ -99,7 +101,7 @@ local function newTooltip(m, name)
 end
 
 function Tip.install(m)
-    local h, posts = {}, {}
+    local h, posts = { lines = {} }, {}
     m.Enum = m.Enum or {}
     m.Enum.TooltipDataType = { Item = 0 }
     m.TooltipDataProcessor = { AddTooltipPostCall = function(_, fn) posts[#posts + 1] = fn end }
@@ -119,6 +121,7 @@ function Tip.install(m)
         tip:ClearLines()
         tip:Show()
         tip:AddLine("Item")
+        for _, line in ipairs(h.lines[link] or {}) do tip:AddLine(type(line) == "table" and rawget(line, 1) or line) end
         h.repost(tip, link, data)
     end
     function h.texts(tip)

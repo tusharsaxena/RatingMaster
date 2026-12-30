@@ -4,14 +4,15 @@ local _, NS = ...
 --
 --   Compat.TooltipLink(data)        the full link of the item a tooltip was filled with, or nil when it may not be read
 --   Compat.ShownLink(tip)           the same, asked of the tooltip itself: nil while it is hidden
+--   Compat.LineOf(fontString)       the text of one line, or nil when it is hidden or there is none
 --   Compat.RefillsItself(tip)       whether the client fills this tooltip again by itself, about five times a second
 --   Compat.RefreshTooltip(tip)      has the client fill it again; whether it could be asked
 --   Compat.ModifierDown(key)        "shift" | "ctrl" | "alt"
 --   Compat.GroupDigits(n)           a whole number in the client's own grouping ("12,345")
 --   Compat.TooltipTextSize()        the size of the client's tooltip text; 12 when it cannot be told
 --
--- Nothing here reads a tooltip's text or its size on the screen: either can be secret. These run on every hover, so
--- none goes through Compat.Read, whose packed answer is garbage.
+-- Nothing here reads a tooltip's size on the screen, which can be secret. A line's text can be too: LineOf is the one
+-- read of it. These run on every hover, so none goes through Compat.Read, whose packed answer is garbage.
 
 local Compat = NS.Compat
 
@@ -38,6 +39,11 @@ function Compat.ShownLink(tip)
     if tip:IsShown() ~= true or type(tip.GetItem) ~= "function" then return nil end
     local ok, _, link = pcall(tip.GetItem, tip)
     return ok and plainString(link) or nil
+end
+
+function Compat.LineOf(fontString)
+    local ok, text = pcall(fontString.GetText, fontString)
+    return ok and plainString(text) or nil
 end
 
 -- GameTooltip_OnUpdate asks the owner's UpdateTooltip, and a bag's or the character sheet's button has one.

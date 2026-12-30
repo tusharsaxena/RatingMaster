@@ -5,13 +5,13 @@
 <br>
 [![License](https://img.shields.io/badge/License-MIT-orange)](LICENSE)
 [![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)](https://github.com/tusharsaxena/WowAddonStandards)
-[![Tests](https://img.shields.io/badge/Tests-311%2F311_passing-green)](docs/testing.md)
+[![Tests](https://img.shields.io/badge/Tests-327%2F327_passing-green)](docs/testing.md)
 
 An item says +13 Intellect. Rating Master tells you what that means for the character
 you're playing, right in the item's tooltip, and what you'd gain or lose by wearing it.
 
-Version 0.1.0 is still in development. The comparison under an item's text is in. Notes on the item's own lines, and
-settings for all of it, come next.
+Version 0.1.0 is still in development. The notes on an item's own lines and the comparison under
+them are in. Settings for all of it come next.
 
 Supports Retail and WoW Forever.
 
@@ -23,7 +23,10 @@ None yet. They come with the first release.
 
 ### In the tooltip
 
-Hover an item. Under its text you see what it gives your character, and what changes against the item you wear in
+Hover an item. A line such as `+13 Intellect` says what that's worth to you, in yellow after the stat: at most two
+results, or all of them while you hold **Shift**. The items you wear, shown beside it, get the same notes.
+
+Under the item's text you see what it gives your character, and what changes against the item you wear in
 that slot. Two rings, trinkets or one-handers get a column each. Hold **Shift** for every stat, where each number
 comes from and what couldn't be counted.
 

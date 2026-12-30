@@ -13,10 +13,11 @@
 | `general.toolScale` | `1` | the Window tab's tool-window size |
 | `upgrade.source` | `"auto"` | nothing yet: `auto`, `pawn`, `weights` or `off` |
 | `upgrade.weights` | `{}` | nothing yet: `{ [build] = { [weight] = n } }`, the build being `MAGE:63` (specialization), `MAGE:2` (talent tree) or `MAGE`; written whole, never in place |
+| `lines.enabled`, `lines.most` | `true`, `2` | nothing yet: whether an item's own lines get text, and how many results at most without full detail |
 | `summary.enabled` | `true` | nothing yet: whether the block is drawn |
 | `summary.layout`, `summary.show` | `"table"`, `"both"` | nothing yet: `table`, `bars` or `gain`; `both`, `change` or `total` |
-| `summary.detail` | `"shift"` | nothing yet: `shift`, `ctrl`, `alt` or `always` |
-| `summary.decimals` | `2` | nothing yet: of a percentage |
+| `summary.detail` | `"shift"` | nothing yet: `shift`, `ctrl`, `alt` or `always`; for the item's lines too |
+| `summary.decimals` | `2` | nothing yet: of a percentage, on the item's lines too |
 | `summary.heading`, `summary.badge`, `summary.estimates`, `summary.uncounted` | `true` | nothing yet: the addon's name, the upgrade figure, the `~`, the list of what was not counted |
 | `summary.hideUnchanged`, `summary.worn` | `false` | nothing yet: leave out stats that stay; show the totals of an item you wear |
 | `stats.lists` | `{}` | nothing yet: `{ [build] = { { key, when }, ... } }`, `when` being `always`, `shift` or `never`; written whole, never in place. A build without one has `defaults/StatLists.lua`'s |

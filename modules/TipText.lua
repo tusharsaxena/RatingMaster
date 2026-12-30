@@ -6,6 +6,7 @@ local _, NS = ...
 --   TipText.Tone(key, way)                 the color token of a change
 --   TipText.Word(key)                      a result inside a sentence: "+203 mana"
 --   TipText.Plain(n)                       a number of points: "16", "13.4"
+--   TipText.Colored(color, token, text)    the text in a token's color, as a part of a line; `color` is NS.SkinColor's like
 --   TipText.Against(comparison), .Best(comparison), .Column(slot), .Note(note), .Badge(comparison, source)
 --
 -- A whole sentence is one string to translate, so none is put together from parts.
@@ -50,6 +51,13 @@ function TipText.Plain(n)
     local near = math.floor(n + 0.5)
     if math.abs(n - near) < 0.05 then return Compat.GroupDigits(near) end
     return ("%.1f"):format(n)
+end
+
+function TipText.Colored(color, token, text)
+    local r, g, b = color(token)
+    if type(r) ~= "number" then return text end
+    local function hex(v) return math.floor(v * 255 + 0.5) end
+    return ("|cff%02x%02x%02x%s|r"):format(hex(r), hex(g), hex(b), text)
 end
 
 -- A slower weapon is neither better nor worse.

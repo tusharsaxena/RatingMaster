@@ -247,6 +247,25 @@ Total.
 - tip: the client's words are made ready before the first hover
 - tip: on Retail the block shows Retail's stats
 
+### test_tip_lines.lua (16)
+
+- lines_vest: each stat says what it gives, and the rest of the vest is as the game wrote it
+- lines: the text is in the skin's yellow, and the line keeps its own color after it
+- lines_max_two: two results at most, in your order, and full detail shows them all
+- lines_idempotent: a line is written once, however often the tooltip is told of
+- lines_unknown_left_alone: words of no client string, use effects and grayed lines
+- lines: a number is only taken for the game's when no other line could mean it
+- lines: what a line prints itself is not said again
+- lines: the item's own line and its enchant's share the stat between them
+- lines: a line of two stats adds up both, and names a percentage
+- lines: a figure from a published formula has its mark, unless you switched the marks off
+- lines_secret_skipped: a line whose text the game hides is not touched, and the others are
+- lines_german_strings: a German client's lines are known by its own words
+- lines: a worn-item tooltip gets the text and no block, another addon's gets nothing
+- lines: the block and the lines have a switch each
+- lines: the key works with the block switched off, and an item still loading gets its text later
+- lines: a repeat hover makes no garbage of ours
+
 ### test_talents.lua (2)
 
 - talents: every row has its two links, its ranks and one thing it does
@@ -453,6 +472,7 @@ Total.
 | test_answer.lua | 12 |
 | test_stat_lists.lua | 5 |
 | test_item_tip.lua | 26 |
+| test_tip_lines.lua | 16 |
 | test_talents.lua | 2 |
 | test_probe.lua | 21 |
 | test_launcher.lua | 5 |
@@ -473,4 +493,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **311** |
+| **Total** | **327** |

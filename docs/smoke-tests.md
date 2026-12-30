@@ -17,6 +17,7 @@ record each on its own `Result:` line.
 | SLASH-1..3 | [Slash](#slash) | `/rtm` and `/ratingmaster`, `/rm` left to Range Master, `/rtm probe` |
 | PANEL-1..3 | [Settings panel](#settings-panel) | The seven pages, Master controls, Reset all settings |
 | TIP-1..8 | [The tooltip block](#the-tooltip-block) | The table, the badge, Shift, two places, other addons, loading, combat |
+| LINE-1..4 | [Text on item lines](#text-on-item-lines) | What a stat gives, Shift, the worn items, another language |
 | STATE-1..2 | [State](#state) | Off and on again, test mode and combat |
 | LAUNCH-1 | [Launcher](#launcher) | The minimap button and its menu |
 | SKIN-1 | [Skin](#skin) | The skin on the settings and the debug console |
@@ -123,6 +124,28 @@ confirm → it reads Always again.
 - Result (Retail):
 - Result (WoW Forever):
 
+## Text on item lines
+
+**LINE-1. After the stat.** Client: both. Hover an item with an attribute → yellow text in brackets after it, such as `+13 Intellect (+195 mana, +0.22% spell crit)`, two results at most. On Retail a line such as `+500 Haste` ends in its percentage. Leave and hover again → the text is there once, and the tooltip is wide enough for it.
+
+- Result (Retail):
+- Result (WoW Forever):
+
+**LINE-2. The same numbers.** Client: both. On an item without an enchant, compare a line's text with **This item** in the block → the same figure for the same stat.
+
+- Result (Retail):
+- Result (WoW Forever):
+
+**LINE-3. Shift and the worn items.** Client: both. Hold Shift over a bag item → its lines show every result, and the worn item's tooltip beside it has the yellow text and no block. Do the same in a fight → no Lua error and no "blocked action" message.
+
+- Result (Retail):
+- Result (WoW Forever):
+
+**LINE-4. Another language.** Client: both. On a client that is not English, hover the item from LINE-1 → its stats get the text too. The words in the brackets are English.
+
+- Result (Retail):
+- Result (WoW Forever):
+
 ## State
 
 **STATE-1. Off and on again.** Client: both. `/rtm disable`, then `/rtm test` → one line saying the addon is off
@@ -171,8 +194,8 @@ answers after one line saying the library is missing. Put the folder back.
 
 ## Non-English client
 
-**LOC-1. A deDE or frFR client.** Client: both. Nothing this build does reads a localized game string, and its own
-strings are English through `NS.L`. `/reload`, run `/rtm help` and `/rtm diagnostics` → English text, no Lua error,
+**LOC-1. A deDE or frFR client.** Client: both. Item lines are matched by the client's own strings (LINE-4), and this
+addon's strings are English through `NS.L`. `/reload`, run `/rtm help` and `/rtm diagnostics` → English text, no Lua error,
 and no stray `%s` or `%d`.
 
 - Result (Retail):

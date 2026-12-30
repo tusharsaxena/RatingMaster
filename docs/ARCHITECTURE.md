@@ -13,7 +13,8 @@ Version 0.1.0 is being built one piece at a time. This scaffold (RM-SCAF) is the
 in: the settings, the slash commands, the launcher, test mode's switch and the diagnostics report. The
 reader (RM-READ) can say what an item's stats are, the converter (RM-CONV) what those give your character, the
 comparer (RM-COMP) what a swap would change, and the score (RM-SCORE) how big an upgrade that is. `NS.Answer` runs all
-four for a link and keeps the result. The block (RM-BLOCK) draws it under an item's text. The item's own lines get nothing yet.
+four for a link and keeps the result. The block (RM-BLOCK) draws it under an item's text, and
+`modules/TipLines.lua` (RM-LINES) writes what each stat is worth after it, on the item's own lines.
 
 It is an Ace3 addon (AceAddon, AceDB, AceConsole, AceEvent, AceTimer) on LibKa0s v1.149.0, vendored
 into `libs/LibKa0s/`, each major reached through a `core/*Setup.lua` descriptor with a degradation stub
@@ -25,7 +26,7 @@ The infrastructure files started as Ka0s Better Who's, cut down to an addon with
 ## Module Map
 
 `core/` holds the setup files, the addon object, the store and Compat; `modules/` the item reader, your
-character's values, the converter, the comparer, the upgrade figure, the kept answers, the tooltip block, the diagnostics sections and the in-game probe; `settings/` the schema, the slash dispatcher and the pages;
+character's values, the converter, the comparer, the upgrade figure, the kept answers, the text on item lines, the tooltip block, the diagnostics sections and the in-game probe; `settings/` the schema, the slash dispatcher and the pages;
 `defaults/` the one defaults tree, the stat catalog, the default stat lists and WoW Forever's sourced formulas and talents, and what each class can use; `locales/` the enUS strings. Load order and every file's job: [module-map.md](module-map.md).
 
 ## Settings Schema
@@ -57,11 +58,18 @@ a target of its own, while it waits for its two key presses. The lifecycle and t
 ## Taint Notes
 
 The block reaches item tooltips through one `TooltipDataProcessor` callback, owned by LibKa0s-TooltipBlock-1.0. The
-callback adds lines, font strings and textures, and never calls `Show`, reads a line's text or measures the tooltip: under
-the hood any of those can be secret, or taint. Forbidden tooltips are left alone. Two things run outside that callback,
-both out of combat alone and both on the game's own `GameTooltip` or `ItemRefTooltip`:
+callback adds lines, font strings and textures, and never calls `Show` or measures the tooltip: under the hood either can
+be secret, or taint. Forbidden tooltips are left alone.
 
-- A block for an item that was still loading is added late, with `AddLine` and one `Show`.
+It also reads and writes the item's own lines, on those two tooltips and on the worn-item ones beside them. A line's
+text can be secret, so `Compat.LineOf` checks that first and such a line is passed over. A line written with `SetText`
+is tainted until the client writes it again, which it does at every fill. The client calls `Show` itself after the
+callback (`TooltipDataHandler.lua`, `InternalProcessInfo`), and that makes room for the longer line.
+
+Two things run outside that callback, both out of combat alone and both on the game's own `GameTooltip` or
+`ItemRefTooltip`:
+
+- The text for an item that was still loading is added late, with `SetText`, `AddLine` and one `Show`.
 - When the key for full detail moves over a tooltip whose owner has no `UpdateTooltip` (a chat link), the client is
   asked to fill it again (`RefreshData`, under `pcall`). Blizzard's fill then runs from our code and what it writes is
   tainted until the next hover fills it afresh. A bag or character sheet item is never asked: the client refills it itself.
@@ -73,7 +81,7 @@ combat through the library (options-ui-§2).
 
 ## Known Limitations
 
-An item's own lines get nothing yet, the block's look has not been checked in the game, and what the client's conversion functions answer has been read on WoW Forever
+The look of the text on item lines and of the block has not been checked in the game, and what the client's conversion functions answer has been read on WoW Forever
 alone, outside combat. The whole list, with every WoW Forever talent that is left out and why:
 [known-limitations.md](known-limitations.md).
 
@@ -100,7 +108,7 @@ alone, outside combat. The whole list, with every WoW Forever talent that is lef
 | `forever-quirks.md` | Present | Clients includes Forever; holds the vendored Forever catalog |
 | `slash-dispatch.md` | Present | Eight verbs or more in `NS.COMMANDS` (16 on 2026-12-30) |
 | `profiles.md` | Present | The Profiles page ships in the options UI |
-| `compat-layer.md` | Present | `core/Compat.lua` holds more than three function members (33 with `core/CompatStats.lua`, `core/CompatPawn.lua` and `core/CompatTooltip.lua` on 2026-12-30) |
+| `compat-layer.md` | Present | `core/Compat.lua` holds more than three function members (34 with `core/CompatStats.lua`, `core/CompatPawn.lua` and `core/CompatTooltip.lua` on 2026-12-30) |
 | `perf-analysis/README.md` | Present | The performance harness is wired (`core/PerfSetup.lua`) |
 | `forever-probes.md` | Present | The stat functions, items and tooltips are unmeasured on WoW Forever |
 | `known-limitations.md` | Present | Known Limitations, with its table of left-out talents, is about 60 lines |

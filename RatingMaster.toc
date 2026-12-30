@@ -107,6 +107,8 @@ modules\Answer.lua
 modules\TipText.lua
 # LOAD-BEARING: NS.TipView; reads NS.TipText and NS.L at FILE SCOPE.
 modules\TipView.lua
+# LOAD-BEARING: NS.TipLines; reads NS.TipText and NS.Compat at FILE SCOPE.
+modules\TipLines.lua
 # LOAD-BEARING: NS.TipBlock.Block, read at FILE SCOPE by modules\ItemTip.lua; reads NS.Perf at FILE SCOPE.
 modules\TipBlock.lua
 # LOAD-BEARING: NS.ItemTip; adds its rows to NS.FEATURE_EVENTS, NS.STAND_UP and NS.STAND_DOWN at FILE SCOPE.

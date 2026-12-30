@@ -6,12 +6,14 @@ local _, NS = ...
 --              stats = { [catalogKey] = n },                       results' keys and Catalog.INPUTS' keys
 --              uncounted = { { kind = "use"|"proc"|"set"|"unknown", text, active } },
 --              set = { id, name, worn, total } | nil,
+--              lines = { [text] = { gives = { { key, amount }, ... }, words, set = "active"|"inactive" } },
 --              barred = true when the item names classes or races and you are none of them }
 --     why  = "pending"   the client has not got the item yet: ask again
 --            "secret"    something in it may not be read: show nothing, and do not keep the answer
 --            nil         not something you wear
 --
--- `active` is on a set bonus alone: whether you have it now.
+-- `active` is on a set bonus alone: whether you have it now. `lines` is what each line of the tooltip gives, by its
+-- text as the client sent it, for modules/TipLines.lua. A set bonus is in it, though no stat of the item's.
 --
 -- Each stat is counted once. C_Item.GetItemStats comes first; a stat it leaves out is read from the
 -- tooltip's lines (modules/LineText.lua). How the two are joined is Compat.SettleStat's, not this file's.
@@ -70,10 +72,16 @@ local function count(read, line, gives)
     for _, give in ipairs(gives) do into[give[1]] = (into[give[1]] or 0) + give[2] end
 end
 
+-- What a line was understood to give, kept for the text written after it.
+local function remember(read, line, gives, words, set)
+    if gives and gives[1] then read.lines[line.text] = { gives = gives, words = words or line.text, set = set } end
+end
+
 -- A set's heading or one of its bonuses. True when the line was one.
 local function readSet(read, line)
-    local state = LineText.Set(line.text)
+    local state, words = LineText.Set(line.text)
     if state then
+        remember(read, line, LineText.Match(words), words, state)
         note(read, "set", line, state == "active")
         return true
     end
@@ -93,14 +101,17 @@ local function readLine(read, line)
     if kind == "use" or kind == "proc" then return note(read, kind, line) end
     if line.gray or kind == "off" then return end
     local gives = LineText.Match(line.text)
-    if gives then return count(read, line, gives) end
+    if gives then
+        remember(read, line, gives)
+        return count(read, line, gives)
+    end
     if kind == "equip" or kind == "added" or LineText.LooksLikeStat(line.text) then
         read.unmatched[#read.unmatched + 1] = line
     end
 end
 
 local function readLines(lines)
-    local read = { own = {}, added = {}, unmatched = {}, uncounted = {} }
+    local read = { own = {}, added = {}, unmatched = {}, uncounted = {}, lines = {} }
     for i = 2, #lines do                                   -- the first line is the item's name
         read.barred = read.barred or lines[i].barred or nil
         if lines[i].text ~= "" or lines[i].right then readLine(read, lines[i]) end
@@ -129,18 +140,43 @@ end
 
 -- Whether an unmatched line is only GetItemStats' number in words no client string holds: one of the
 -- line's numbers is an amount still unaccounted for. Each amount answers for one line, and none for an enchant's
--- where GetItemStats leaves enchants out.
+-- where GetItemStats leaves enchants out. Answers the GetItemStats key.
 local function accounted(line, left)
-    if line.kind == "added" and not Compat.StatsMayHoldEnchants() then return false end
+    if line.kind == "added" and not Compat.StatsMayHoldEnchants() then return nil end
     for _, n in ipairs(LineText.Numbers(line.text)) do
         for stat, value in pairs(left) do
             if n ~= 0 and math.abs(value - n) < 0.001 then
                 left[stat] = nil
-                return true
+                return stat
             end
         end
     end
-    return false
+    return nil
+end
+
+-- The one stat an unmatched line can be about: its only number is one amount still unaccounted for and no other's,
+-- and no other unmatched line has that number. Anything less sure is no stat to write beside the line.
+local function certain(line, read, left)
+    local numbers, only = LineText.Numbers(line.text), nil
+    if #numbers ~= 1 then return nil end
+    for stat, value in pairs(left) do
+        if math.abs(value - numbers[1]) < 0.001 then
+            if only then return nil end
+            only = stat
+        end
+    end
+    for _, other in ipairs(read.unmatched) do
+        for _, n in ipairs(other ~= line and LineText.Numbers(other.text) or {}) do
+            if n == numbers[1] then return nil end
+        end
+    end
+    return only, numbers[1]
+end
+
+local function givesOf(stat, amount)
+    local out = {}
+    for i, key in ipairs(keysOf[stat]) do out[i] = { key, amount } end
+    return out
 end
 
 local function settle(read, sum, most)
@@ -182,7 +218,12 @@ local function join(read, stats)
     local sum, most = fromStats(stats)
     local left = leftOver(read, stats)
     for _, line in ipairs(read.unmatched) do
-        if not accounted(line, left) then note(read, "unknown", line) end
+        local stat, amount = certain(line, read, left)
+        if not accounted(line, left) then
+            note(read, "unknown", line)
+        elseif stat then
+            remember(read, line, givesOf(stat, amount))
+        end
     end
     local out = settle(read, sum, most)
     dropTwins(out, stats, read.added)
@@ -207,5 +248,6 @@ function Reader.Read(link)
     local out = join(read, stats)
     if read.set then read.set.id = facts.setID end
     return { link = link, equipLoc = facts.equipLoc, classID = facts.classID, subClassID = facts.subClassID,
-             stats = out, uncounted = read.uncounted, set = read.set, barred = read.barred }
+             stats = out, uncounted = read.uncounted, set = read.set, barred = read.barred,
+             lines = read.lines }
 end

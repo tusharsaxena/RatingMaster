@@ -1,21 +1,23 @@
 local _, NS = ...
--- modules/ItemTip.lua — the item tooltip hook: whether the block goes on a tooltip, and when it is drawn (spec §6).
+-- modules/ItemTip.lua — the item tooltip hook: what goes on a tooltip, the text on the item's own lines
+-- (modules/TipLines.lua) and the block under them (modules/TipBlock.lua), and when (spec §6).
 --
 -- THE HOOK. One item callback through LibKa0s-TooltipBlock-1.0, put on by the stand-up and taken off by the stand-down.
 -- It writes to the game's own item tooltip and the one a chat link opens. A tooltip of another addon's is left alone,
--- and so is one the game forbids. The worn-item tooltips get no block.
+-- and so is one the game forbids. The worn-item tooltips beside them get the text on their lines and no block.
 --
 -- NEVER ITSELF. Working out an upgrade figure can make Pawn fill a hidden tooltip of its own, and this callback runs for
 -- that one too. The library's Guard refuses a call that comes while one is running.
 --
 -- NEVER TWICE. The tooltip is marked with the link the block was written for until it is cleared. The client clears a
--- bag item's tooltip and fills it again about five times a second, so a change of gear shows by itself.
+-- bag item's tooltip and fills it again about five times a second, so a change of gear shows by itself. The item's own
+-- lines need no mark: one that was written no longer reads as the game wrote it.
 --
 -- KEPT. An answer (modules/Answer.lua) stays the same table until something behind it changes, and what was drawn from
 -- it stays with it. The settings are compared, not listened for. A repeat hover makes no garbage.
 --
--- STILL LOADING. An item the client is still fetching has no block. A bag item's comes with the next fill. For a tooltip
--- nobody fills again, it is asked for a few times more and added under the lines there. That runs AddLine and Show from
+-- STILL LOADING. An item the client is still fetching gets nothing. A bag item's comes with the next fill. For a tooltip
+-- nobody fills again, it is asked for a few times more and added to the lines there. That runs AddLine and Show from
 -- our own code, out of combat alone, and never fills the tooltip again.
 --
 -- THE KEY for full detail. A tooltip that fills itself again needs nothing. For any other the client is asked to, out
@@ -32,24 +34,30 @@ local WAIT, TRIES = 0.3, 10                              -- seconds between two 
 local WARM_AFTER, WARM_AGAIN, WARM_TIMES = 3, 2, 3       -- seconds after the start, between two tries, and how many
 
 local weak = { __mode = "k" }
-local views = setmetatable({}, weak)                     -- [answer] = { plain, full }, false for no block
+local views = setmetatable({}, weak)                     -- [answer] = { plain, full }, each { block = view|false, lines }
 local waiting = setmetatable({}, weak)                   -- [tooltip] = { link, tries, armed }
 local hooked = false
-local counters = { drawn = 0 }
+local counters = { drawn = 0, written = 0 }
 
 -- ── The settings, compared ────────────────────────────────────────────────────────────────────
 
-local seen = {}
+local seen = { summary = {}, lines = {} }
 
--- Whether a setting the block is made from is another than last time. Compared by value, and the lists by identity.
+local function groupMoved(profile, group)
+    local before, changed = seen[group], false
+    for key in pairs(NS.defaults.profile[group]) do
+        local value = profile[group][key]
+        if before[key] ~= value then before[key], changed = value, true end
+    end
+    return changed
+end
+
+-- Whether a setting the text is made from is another than last time. Compared by value, and the lists by identity.
 local function moved(profile)
     local changed = seen.lists ~= profile.stats.lists or seen.source ~= profile.upgrade.source
     seen.lists, seen.source = profile.stats.lists, profile.upgrade.source
-    for key in pairs(NS.defaults.profile.summary) do
-        local value = profile.summary[key]
-        if seen[key] ~= value then seen[key], changed = value, true end
-    end
-    return changed
+    local summary, lines = groupMoved(profile, "summary"), groupMoved(profile, "lines")
+    return changed or summary or lines
 end
 
 local function drop() views = setmetatable({}, weak) end
@@ -59,12 +67,17 @@ local function drop() views = setmetatable({}, weak) end
 local function detailed(cfg) return cfg.detail == "always" or Compat.ModifierDown(cfg.detail) end
 
 local function build(answer, profile, detail)
-    local ctx = NS.Context.Get()
-    return NS.TipView.Build(answer, { cfg = profile.summary, list = NS.StatLists.For(ctx), ctx = ctx, detail = detail,
-                                      source = profile.upgrade.source, size = Compat.TooltipTextSize() }) or false
+    local ctx, cfg = NS.Context.Get(), profile.summary
+    local list = NS.StatLists.For(ctx)
+    return {
+        block = cfg.enabled and NS.TipView.Build(answer, { cfg = cfg, list = list, ctx = ctx, detail = detail,
+            source = profile.upgrade.source, size = Compat.TooltipTextSize() }) or false,
+        lines = profile.lines.enabled and NS.TipLines.Build(answer, { list = list, ctx = ctx, detail = detail,
+            most = profile.lines.most, decimals = cfg.decimals, estimates = cfg.estimates }) or nil,
+    }
 end
 
-local function viewOf(answer, profile)
+local function viewsOf(answer, profile)
     if moved(profile) then drop() end
     local have = views[answer]
     if not have then
@@ -101,21 +114,32 @@ local function wait(tip, link)
     NS.addon:ScheduleTimer(retry, WAIT, tip)
 end
 
---- Write the block for `link` on `tip`. Answers whether it did.
-local function write(tip, link)
-    local answer, why = ask(link)
-    if why == "pending" then wait(tip, link) end
-    if not answer then return false end
-    local view = viewOf(answer, NS.db.profile)
+-- The tooltips the block goes on. A worn-item tooltip beside one of them gets the text on its lines alone.
+local function covered(tip) return rawequal(tip, GameTooltip) or rawequal(tip, ItemRefTooltip) end
+
+local function drawBlock(tip, link, view)
     if not view or not NS.TipBlock.Draw(tip, view) then return false end
     block:Mark(tip, link)
     counters.drawn = counters.drawn + 1
     return true
 end
 
-local function mayWrite(tip)
-    return NS.MayShow() and NS.db.profile.summary.enabled and TB.Writable(tip)
+--- Write what there is to say about `link` on `tip`. Answers whether anything was.
+local function write(tip, link)
+    local main = covered(tip)
+    local answer, why = ask(link)
+    if why == "pending" and main then wait(tip, link) end
+    if not answer then return false end
+    local view = viewsOf(answer, NS.db.profile)
+    -- The item's lines before the block's, so that only what the game wrote is read.
+    local wrote = view.lines and NS.TipLines.Write(tip, view.lines) or 0
+    counters.written = counters.written + wrote
+    return main and drawBlock(tip, link, view.block) or wrote > 0
 end
+
+local function wanted(profile) return profile.summary.enabled or profile.lines.enabled end
+
+local function mayWrite(tip) return NS.MayShow() and wanted(NS.db.profile) and TB.Writable(tip) end
 
 retry = function(tip)
     local one = waiting[tip]
@@ -134,10 +158,8 @@ local function fill(tip, data)
     return write(tip, link)
 end
 
-local function covered(tip) return rawequal(tip, GameTooltip) or rawequal(tip, ItemRefTooltip) end
-
 local function onItem(tip, data)
-    if not covered(tip) or not mayWrite(tip) then return end
+    if not (covered(tip) or TB.IsComparison(tip)) or not mayWrite(tip) then return end
     block:Guard(fill, tip, data)
 end
 
@@ -150,9 +172,9 @@ end
 
 function NS.addon:OnDetailKey(_, pressed)
     if not hooked or not NS.MayShow() or Compat.InCombatLockdown() then return end
-    local cfg = NS.db.profile.summary
-    if not cfg.enabled or Compat.IsSecret(pressed) or type(pressed) ~= "string" then return end
-    if pressed:sub(2):lower() ~= cfg.detail then return end                      -- "LSHIFT", "RCTRL"
+    local profile = NS.db.profile
+    if not wanted(profile) or Compat.IsSecret(pressed) or type(pressed) ~= "string" then return end
+    if pressed:sub(2):lower() ~= profile.summary.detail then return end          -- "LSHIFT", "RCTRL"
     fillAgain(GameTooltip)
     fillAgain(ItemRefTooltip)
 end
@@ -166,7 +188,7 @@ local function warm(times)
 end
 
 --- For the diagnostics report and the suites.
-function ItemTip.Counters() return hooked, counters.drawn end
+function ItemTip.Counters() return hooked, counters.drawn, counters.written end
 
 NS.STAND_UP[#NS.STAND_UP + 1] = function()
     if not block then return end
@@ -185,5 +207,5 @@ end
 
 NS.FEATURE_EVENTS[#NS.FEATURE_EVENTS + 1] = { "MODIFIER_STATE_CHANGED", "OnDetailKey" }
 
--- A few words carry their color in them (Gain and lose).
+-- Some words carry their color in them: Gain and lose, and the text on the item's lines.
 if NS.Skin.OnLooksChanged then NS.Skin.OnLooksChanged(drop) end

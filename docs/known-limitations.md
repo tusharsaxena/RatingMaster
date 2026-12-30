@@ -4,13 +4,23 @@ What the addon does not do, or does not know, today. What it leaves alone on pur
 
 ## Still being built
 
-- The block is drawn under an item's text. The item's own lines get nothing yet.
-- The block's look has only been checked against a stand-in tooltip. The widths of its columns are guesses for text of
+- The look of the text on item lines and of the block has only been checked against a stand-in tooltip. The widths of its columns are guesses for text of
   size 12, scaled with yours, because the tooltip's own width may not be read.
 - Item lines, Summary, Stats, Comparison and Upgrade figure are pages with a sentence and no settings.
 - Test mode turns on and off, and shows nothing: the live preview has not been built. The first-run skin
   picker turns it on too, for the same nothing.
 - The logo is the collection's Ka0s shield, standing in until Rating Master has its own.
+
+## The text on item lines
+
+- A line gets text only when its words are in the client's own strings, or its number is the one stat
+  `GetItemStats` has left over. Any other line stays as it is, though its stat is counted in the block.
+- A percentage the line prints itself gets nothing more. Agility and the like show what they give, never what a talent
+  makes of the attribute.
+- With the block switched off, a `~` has no footnote.
+- A worn item beside the main tooltip that is still loading stays as it is until the next hover.
+- A line's text is found by comparing it whole. An addon that rewrites an item's lines before this one does keeps them as
+  it wrote them.
 
 ## The block
 

@@ -54,11 +54,11 @@ local function figure(out)
     out:add(TAG, "pawn: loaded=%s ready=%s", NS.Compat.PawnLoaded(), NS.Compat.PawnReady())
 end
 
--- The block: whether its hook is on, how many it has drawn since the login, and what it draws.
+-- The tooltip: whether its hook is on, how many blocks and lines it wrote since the login, and what it draws.
 local function tooltip(out)
-    local hooked, drawn = NS.ItemTip.Counters()
+    local hooked, drawn, written = NS.ItemTip.Counters()
     local cfg = NS.db.profile.summary
-    out:add(TAG, "item tooltip: hooked=%s drawn=%s", hooked, drawn)
+    out:add(TAG, "item tooltip: hooked=%s drawn=%s lines=%s", hooked, drawn, written)
     out:add(TAG, "block: enabled=%s layout=%s show=%s detail=%s", cfg.enabled, cfg.layout, cfg.show, cfg.detail)
 end
 

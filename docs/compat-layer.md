@@ -80,6 +80,7 @@ reaches it must guard against meeting itself.
 |---|---|
 | `TooltipLink(data)` | the full link of the item a tooltip was filled with, by its guid, else its hyperlink; nil when hidden |
 | `ShownLink(tip)` | the link of the item on show; nil while the tooltip is hidden |
+| `LineOf(fontString)` | the text of one line; nil when it is hidden |
 | `RefillsItself(tip)` | whether the tooltip's owner has an `UpdateTooltip`, which the client calls about five times a second |
 | `RefreshTooltip(tip)` | whether the client could be asked to fill it again; out of combat only |
 | `ModifierDown(key)` | whether `shift`, `ctrl` or `alt` is held |

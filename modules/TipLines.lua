@@ -1,0 +1,147 @@
+local _, NS = ...
+-- modules/TipLines.lua — the text on an item's own lines: what a stat gives your character, after the stat (spec §6.1).
+--
+--   TipLines.Build(answer, opts) -> { [the line's text] = the same with what it gives }, or nil when no line gives anything
+--     opts   { list       StatLists.For's: which results, in which order and when
+--              ctx        Context.Get()'s
+--              detail     whether full detail is on: every result, the "shift" ones too
+--              most       how many results a line shows without it
+--              decimals   of a percentage
+--              estimates  whether a figure from a published formula has its ~
+--              color      fn(token) -> r, g, b; the skin's by default }
+--   TipLines.Write(tip, texts) -> how many lines were written
+--
+-- WHICH LINE. The reader (modules/Reader.lua) kept what each line gives, by the text the client sent. A line of the
+-- tooltip is looked up by its own text, so one the reader did not understand, or that another addon wrote, is left
+-- alone. A line that was written no longer reads as it did, so it is never written twice.
+--
+-- HOW MUCH. A line's share of what the item gives (`answer.result`), so the lines and the block agree. A set
+-- bonus is no part of the item: its worth is worked out alone, on top of what you wear.
+--
+-- A line's text is the one thing here that can be secret. It is asked for that before anything else, and passed over.
+
+NS.TipLines = {}
+local TipLines = NS.TipLines
+local Compat, Text = NS.Compat, NS.TipText
+local L = NS.L
+
+local TB = LibStub and LibStub("LibKa0s-TooltipBlock-1.0", true)
+
+-- ── What a line gives ─────────────────────────────────────────────────────────────────────────
+
+-- The points a line gives, by catalog key. A stat that is no result of its own (a percentage printed as one, a
+-- weapon skill) says all there is to say itself.
+local function pointsOf(line)
+    local out = {}
+    for _, give in ipairs(line.gives) do
+        if NS.Catalog.Get(give[1]).group then out[give[1]] = (out[give[1]] or 0) + give[2] end
+    end
+    return out
+end
+
+local function resultOf(line, points, answer, ctx)
+    if not line.set then return answer.result end
+    return NS.Converter.Convert(points, ctx, { without = line.set == "active" and points or nil })
+end
+
+-- The part of a result that comes from these points.
+local function shareOf(row, points)
+    local value = 0
+    for _, part in ipairs(row.from) do
+        local mine = points[part.key]
+        if mine and part.amount ~= 0 then value = value + part.value * mine / part.amount end
+    end
+    return value
+end
+
+-- What to say after a line, in your order: { { text, key, rating }, ... }. A stat the line prints itself is left out,
+-- but for a rating, which is worth a percentage the line does not say.
+local function itemsOf(points, result, opts)
+    local out = {}
+    for _, entry in ipairs(opts.list) do
+        local key, row = entry.key, result[entry.key]
+        local rating = points[key] and NS.Catalog.Get(key).rating ~= nil
+        local shown = entry.when == "always" or (entry.when == "shift" and opts.detail)
+        if row and shown and (rating or not points[key]) then
+            local text, way = Text.Change(key, shareOf(row, points), opts.decimals)
+            if row.estimate and opts.estimates then text = "~" .. text end
+            if way ~= 0 then out[#out + 1] = { text = text, key = key, rating = rating } end
+        end
+    end
+    return out
+end
+
+-- Whether a line of one number is a rating worth the same percentage wherever it counts: it needs no name then.
+local function nameless(line, items)
+    for _, item in ipairs(items) do
+        if not item.rating or item.text ~= items[1].text then return false end
+    end
+    return #NS.LineText.Numbers(line.words) == 1
+end
+
+-- "+203 mana, +0.23% spell crit", or nil when there is nothing to say.
+local function wordsOf(line, items, opts)
+    if not items[1] then return nil end
+    if nameless(line, items) then return items[1].text end
+    local out = {}
+    for i, item in ipairs(items) do
+        if i > opts.most and not opts.detail then break end
+        out[i] = L["%s %s"]:format(item.text, Text.Word(item.key))
+    end
+    return table.concat(out, ", ")
+end
+
+-- ── The line with it ──────────────────────────────────────────────────────────────────────────
+
+local STOPS = { ".", "。" }
+
+-- Before a sentence's own full stop, at the end of any other line.
+local function joined(text, words)
+    for _, stop in ipairs(STOPS) do
+        if text:sub(-#stop) == stop then return text:sub(1, -#stop - 1) .. " " .. words .. stop end
+    end
+    return text .. " " .. words
+end
+
+--- @return table|nil texts
+function TipLines.Build(answer, opts)
+    local out, color = {}, opts.color or NS.SkinColor
+    for text, line in pairs(answer.item.lines or {}) do
+        local points = pointsOf(line)
+        local items = next(points) and itemsOf(points, resultOf(line, points, answer, opts.ctx), opts)
+        local words = items and wordsOf(line, items, opts)
+        if words then out[text] = joined(text, Text.Colored(color, "gtip.title", "(" .. words .. ")")) end
+    end
+    return next(out) and out or nil
+end
+
+-- ── On the tooltip ────────────────────────────────────────────────────────────────────────────
+
+-- [tooltip] = its left font strings by line. The client makes each once and keeps it.
+local strings = setmetatable({}, { __mode = "k" })
+
+local function stringOf(tip, n)
+    local have = strings[tip]
+    if not have then
+        have = {}
+        strings[tip] = have
+    end
+    if not have[n] then have[n] = TB.LeftLine(tip, n) end
+    return have[n]
+end
+
+--- Only what is already on the tooltip is read and written: the client sizes it after every fill, by itself.
+--- @return number written
+function TipLines.Write(tip, texts)
+    local written = 0
+    for n = 2, TB.NumLines(tip) or 0 do                    -- the first line is the item's name
+        local fs = stringOf(tip, n)
+        local text = fs and Compat.LineOf(fs)
+        local with = text and texts[text]
+        if with then
+            fs:SetText(with)
+            written = written + 1
+        end
+    end
+    return written
+end
