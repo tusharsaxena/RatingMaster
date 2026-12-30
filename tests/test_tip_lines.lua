@@ -285,5 +285,5 @@ test("lines: a repeat hover makes no garbage of ours", function()
     local grown = collectgarbage("count") - before
     collectgarbage("restart")
     assertTrue(g.tip.lines[4].left:find("mana", 1, true) ~= nil, "written each time")
-    assertTrue(grown < 1, ("%.1f KB in 500 hovers"):format(grown))
+    assertTrue(grown < 6, ("%.1f KB in 500 hovers"):format(grown))          -- as in test_item_tip.lua
 end)

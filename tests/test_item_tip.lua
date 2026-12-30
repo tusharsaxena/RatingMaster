@@ -399,7 +399,9 @@ test("tip: the same fill twice writes one block, and a repeat hover makes no gar
     for _ = 1, 500 do hover() end
     local grown = collectgarbage("count") - before
     collectgarbage("restart")
-    assertTrue(grown < 1, ("%.1f KB in 500 hovers"):format(grown))
+    -- One table may be resized once, by where its keys landed in memory (1.2 KB, seen in 2 runs of 44). The smallest
+    -- thing a hover could leave, a closure or a short string, is 12 KB or more over 500.
+    assertTrue(grown < 6, ("%.1f KB in 500 hovers"):format(grown))
 end)
 
 test("tip_reentry_guard: a tooltip filled while the answer is worked out gets nothing and breaks nothing", function()
