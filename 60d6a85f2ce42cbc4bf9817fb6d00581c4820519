@@ -1,0 +1,8 @@
+Whole-addon review (RM-REVIEW). Every file under core/, defaults/, modules/ and settings/ was read, but for the two probe files, which had their own review in M1. Hovers of made-up items were run offline over both clients' real GlobalStrings: bags, a loading item, both hands, a fight with a gear swap, weights, a Pawn string, slash commands, off and on again.
+Four faults, each confirmed with a failing test first, in three commits:
+1. medium, modules/Comparer.lua (RM-RVW-01): a one-hander was weighed against a shield when the class can dual wield, and the badge recommended replacing the shield, by a thousand percent. Now the main hand alone.
+2. low, modules/Comparer.lua (RM-RVW-01): of two worn items, one worth nothing gave no recommendation. It is now the one to replace.
+3. low, modules/Context.lua (RM-RVW-02): dual wield learned from a trainer went unnoticed until a change of gear, a level or a loading screen.
+4. low, modules/TipBlock.lua (RM-RVW-03): the last item's badge stayed a frame on a block without a figure.
+Open, in docs/known-limitations.md: weights and a list made before the first talent point stop counting once a tree leads; a second identical ring or weapon in the bags is taken for the worn one; nothing says RatingBuster is on too.
+Gate: 390 passed, 0 failed, 3 skipped on Retail and Forever; luacheck 0 warnings, 0 errors; perf 15 budgets, 0 over, on both; highest CCN 15. Two skips are the vendored-payload comparisons, which need a LibKa0s checkout beside the worktree. Nothing checked in game.
