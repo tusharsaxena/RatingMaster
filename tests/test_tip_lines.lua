@@ -168,6 +168,16 @@ test("lines: what a line prints itself is not said again", function()
     assertEqual((one("Equip: +20 Attack Power.", nil, { class = "ROGUE" }, nil, true)), "Equip: +20 Attack Power.")
 end)
 
+test("lines: plain hit is a caster's spell hit, on the line and in the block, and a melee-only rating is not", function()
+    local mage = { class = "MAGE" }
+    local line, g = one("+16 Hit", { ITEM_MOD_HIT_RATING_SHORT = 16 }, mage, "forever")
+    assertEqual(line, "+16 Hit (+1.60%)")
+    g.ns.db.profile.summary.enabled = true
+    assertTrue(table.concat(hover(g, "item"), "\n"):find("Spell hit", 1, true) ~= nil, "a row in the block")
+    assertEqual((one("+14 Critical Strike", { ITEM_MOD_CRIT_RATING_SHORT = 14 }, mage, "forever")), "+14 Critical Strike (+1.00%)")
+    assertEqual((one("+16 Hit (Melee)", { ITEM_MOD_HIT_MELEE_RATING_SHORT = 16 }, mage, "forever")), "+16 Hit (Melee)")
+end)
+
 test("lines: the item's own line and its enchant's share the stat between them", function()
     local g = open({ item = { stats = { [INT] = 12 }, lines = { "+12 Intellect", { "Enchanted: Intellect +4", ENCHANT } } } })
     local lines = hover(g, "item")

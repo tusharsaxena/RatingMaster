@@ -192,7 +192,7 @@ test("score_import_spell_power_and_hit: a Pawn string brings the stats LibKa0s's
     assertEqual(got.name, "Fire: raid")
     assertEqual(got.weights.intellect, 0.4)
     assertEqual(got.weights.spellHit, 1.5)
-    assertEqual(got.weights.hit, 0.2)
+    assertEqual(got.weights.hit, nil, "plain hit is worth its Spell hit weight already")
     assertEqual(got.weights.fireDamage, 0.9)
     assertEqual(got.weights.spellCrit, nil)
     -- 10 spell power is 10 damage and 10 healing, and must be worth 10 in all.
@@ -213,6 +213,32 @@ test("score: a Pawn stat that is several weights here keeps its worth", function
     local resist = weights("AllResist=0.2,FireResist=0.1")
     near(resist.fireResist, 0.12)
     near(resist.arcaneResist, 0.02)
+end)
+
+test("score_import_plain_hit_once: a scale with a plain and a spell weight values the same points once", function()
+    local Score, ctx = on("forever")
+    local plain = { hit = 10, rangedHit = 10, spellHit = 10 }
+    local crit = { crit = 14, rangedCrit = 14, spellCrit = 14 }
+    local function worth(body, stats)
+        local weights = Score.ParseImport('(Pawn:v1:"x":Armor=1,' .. body .. ')').weights
+        local got = Score.Upgrade(item("n", stats), { item("o", { armor = 1 }) }, { source = "weights", weights = { [ctx.build] = weights } }, ctx)
+        return got.kind == "down" and 1 - got.percent / 100 or 1 + (got.percent or 0) / 100
+    end
+    near(worth("HitRating=1,SpellHitRating=1", plain), 10, "red under: 20")
+    near(worth("HitRating=2,SpellHitRating=0.5", plain), 20)
+    near(worth("HitRating=0.2,SpellHitRating=1.5", plain), 15)
+    near(worth("HitRating=1", plain), 10)
+    near(worth("SpellHitRating=1", plain), 10)
+    near(worth("HitRating=1,SpellHitRating=1", { hitPercent = 1 }), 10)
+    near(worth("HitRating=2,SpellHitRating=0.5", { spellHit = 10 }), 5)
+    near(worth("CritRating=1,SpellCritRating=1", crit), 14)
+    near(worth("CritRating=1", crit), 14)
+    near(worth("HasteRating=1,SpellHasteRating=1", { haste = 10, spellHaste = 10 }), 10)
+    -- Weights of your own add up: Hit and Spell hit are two things you asked for.
+    near(weighed({ hit = 1, spellHit = 1, armor = 1 }, item("n", plain), { item("o", { armor = 10 }) }).percent, 100)
+    -- A weight below zero is kept.
+    assertEqual(Score.ParseImport('(Pawn:v1:"x":HitRating=-1)').weights.hit, -1)
+    assertEqual(on("retail").ParseImport('(Pawn:v1:"x":CritRating=1,HasteRating=2)').weights.crit, 1)
 end)
 
 test("score: a string that is no scale says why, and Retail leaves out what it does not have", function()

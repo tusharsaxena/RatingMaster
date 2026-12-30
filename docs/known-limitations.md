@@ -47,8 +47,6 @@ What the addon does not do, or does not know, today. What it leaves alone on pur
   words an item's effect in yet another way is listed as not counted.
 - An enchant is counted when every part of it is a stat under the name the client gives it, as in "Stamina +4 and
   Armor +32". "Healing Spells +24", "All Stats +4" and enchants that print a percentage are listed as not counted.
-- An item's plain hit counts toward Hit and Ranged hit, and not toward Spell hit. The probe of 2026-12-30 shows that WoW
-  Forever gives it to spells too, so a caster sees too little Spell hit on such an item.
 - Bonuses against one kind of enemy ("+33 Attack Power against Beasts") are listed as not counted and are never added to
   attack power.
 
@@ -89,6 +87,9 @@ What the addon does not do, or does not know, today. What it leaves alone on pur
 - Pawn does not say when a scale is edited. Kept figures are dropped when its window closes, so a change made any
   other way waits for a change of gear or a `/reload`.
 - A bear is valued as a cat unless you were given the tank role, or show a Pawn scale of your own.
+- On WoW Forever an item's plain hit, crit and haste are also spell hit, crit and haste, so with your own weights such
+  an item is worth both weights together. From a Pawn string with a plain and a spell weight for one of them, a plain
+  item is worth the larger of the two, and one for melee alone what the plain weight has over the spell one.
 - Your own weights cannot tell a main-hand weapon from an off-hand one. From a Pawn string, weapon speed, feral attack
   power, resilience, sockets and armor types are left out and named.
 

@@ -85,6 +85,13 @@ tooltip's lines.
 
 Result:
 
+**P-PLAIN. Plain hit and crit for spells.** Run step 6 with an item worn that says "Improves your chance to get a critical
+strike by", without the words melee, ranged or spells, and again without it. Look in `main` → `sheet` at ratings 9, 10 and
+11. Assumed: all three rise by the same points, as ratings 6, 7 and 8 did for plain hit on 2026-12-30. Plain crit was
+settled from Blizzard's spell and item data (`defaults/Catalog.lua`), not on a character.
+
+Result:
+
 **P-ITEM2. Enchants, gems and set bonuses.** From step 6, the same items beside their `bare` reading (the link
 with the enchant and gems taken out). Assumed: `GetItemStats` leaves them out. The reader adds an
 enchant or gem unless the printed lines show the answer has it already. The *Ignore enchants and gems*

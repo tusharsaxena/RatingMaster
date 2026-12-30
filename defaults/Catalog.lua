@@ -70,6 +70,14 @@ row("physical", "attackPower", "number", L["Attack power"],
 row("physical", "rangedAttackPower", "number", L["Ranged attack power"],
     { "ITEM_MOD_ATTACK_POWER_SHORT", "ITEM_MOD_RANGED_ATTACK_POWER_SHORT" },
     { lines = { "TOOLTIP_ITEM_STAT_ATTACK_POWER_INCREASE", "TOOLTIP_ITEM_STAT_RANGED_ATTACK_POWER_INCREASE" } })
+-- On WoW Forever plain hit and plain crit count for melee, ranged and spells alike; the ratings and percentages that name
+-- one kind of attack count for that kind alone.
+--   Hit   /rtm probe, 2026-12-30: one item with "chance to hit by 1.6%" gives a hunter 16 of ratings 6, 7 and 8.
+--   Crit  Blizzard's data, build 1.60.1.71619, read 2026-12-30: every spell worded "Improves your chance to get a
+--         critical strike by" some percentage raises spells too. 436239 does it with aura 290 (all crit), 1220596 with 52
+--         and 57 (attacks, spells), and 1299738 with rating mask 1792, which is ratings 9, 10 and 11. An item's plain crit
+--         prints the same sentence, and caster items carry it (Robe of the Archmage, 14152).
+--         https://wago.tools/db2/SpellEffect?build=1.60.1.71619 and .../db2/ItemSparse
 row("physical", "hit", "percent", L["Hit"], { "ITEM_MOD_HIT_RATING_SHORT", "ITEM_MOD_HIT_MELEE_RATING_SHORT" },
     { clients = FOREVER, rating = 6 })
 row("physical", "crit", "percent", L["Crit"], { "ITEM_MOD_CRIT_RATING_SHORT", "ITEM_MOD_CRIT_MELEE_RATING_SHORT" },
@@ -110,9 +118,10 @@ row("spell", "healing", "number", L["Healing"],
     { "ITEM_MOD_SPELL_POWER_SHORT", "ITEM_MOD_SPELL_HEALING_DONE_SHORT" },
     { clients = FOREVER, lines = { "TOOLTIP_ITEM_STAT_SPELL_POWER_INCREASE", "TOOLTIP_ITEM_STAT_SPELL_HEALING_INCREASE",
                                    { HEAL_AND_DAMAGE, 1 } } })
-row("spell", "spellHit", "percent", L["Spell hit"], { "ITEM_MOD_HIT_SPELL_RATING_SHORT" },
+row("spell", "spellHit", "percent", L["Spell hit"], { "ITEM_MOD_HIT_RATING_SHORT", "ITEM_MOD_HIT_SPELL_RATING_SHORT" },
     { clients = FOREVER, rating = 8 })
-row("spell", "spellCrit", "percent", L["Spell crit"], { "ITEM_MOD_CRIT_SPELL_RATING_SHORT" },
+row("spell", "spellCrit", "percent", L["Spell crit"],
+    { "ITEM_MOD_CRIT_RATING_SHORT", "ITEM_MOD_CRIT_SPELL_RATING_SHORT" },
     { clients = FOREVER, rating = 11 })
 -- The client's haste sentence names attack speed and casting speed both.
 row("spell", "spellHaste", "percent", L["Spell haste"], { "ITEM_MOD_HASTE_RATING_SHORT" },
@@ -170,8 +179,8 @@ local function percentInput(key, string, gives, rating, spells)
                             repeats = rating and "ITEM_MOD_" .. rating .. "_RATING_SHORT", spells = spells,
                             lines = string and { "TOOLTIP_ITEM_STAT_" .. string .. "_INCREASE" } or {} }
 end
-percentInput("hitPercent", "HIT_PERCENT", { "hit", "rangedHit" }, "HIT", { 15464 })
-percentInput("critPercent", "CRIT_PERCENT", { "crit", "rangedCrit" }, "CRIT", { 436239, 1220596 })
+percentInput("hitPercent", "HIT_PERCENT", { "hit", "rangedHit", "spellHit" }, "HIT", { 15464 })
+percentInput("critPercent", "CRIT_PERCENT", { "crit", "rangedCrit", "spellCrit" }, "CRIT", { 436239, 1220596 })
 percentInput("hastePercent", "HASTE_PCT", { "haste", "spellHaste" }, "HASTE")
 percentInput("expertisePercent", "EXPERTISE_PCT", { "expertise" }, "EXPERTISE")
 percentInput("dodgePercent", "DODGE_PCT", { "dodge" }, "DODGE")

@@ -16,7 +16,8 @@ local _, NS = ...
 --
 -- OWN WEIGHTS are per printed point (a point of rating, not a percentage) and add up: what counts for two
 -- results is weighed once for each, so plain attack power is worth its Attack power weight plus its Ranged attack
--- power weight. With two weapons coming off, damage per second and speed are the main hand's, as in the comparison.
+-- power weight, and on WoW Forever plain hit its Hit weight plus its Ranged hit and Spell hit weights. An imported
+-- scale is shared out so that the sum is Pawn's one weight (SHARED below). With two weapons coming off, damage per second and speed are the main hand's, as in the comparison.
 -- LibKa0s's own scorer knows twelve stats and none of WoW Forever's spell stats, which is why
 -- the wider list is here.
 
@@ -160,7 +161,7 @@ end
 local PAWN = {
     Strength = "strength", Agility = "agility", Stamina = "stamina", Intellect = "intellect", Spirit = "spirit",
     Health = "health", Mana = "mana", Mp5 = "manaRegen", Hp5 = "healthRegen", Armor = "armor",
-    Rap = "rangedAttackPower", HitRating = "hit", CritRating = "crit", HasteRating = "haste", ExpertiseRating = "expertise",
+    Rap = "rangedAttackPower", ExpertiseRating = "expertise",
     Dps = "weaponDps", MeleeDps = "meleeDps", RangedDps = "rangedDps",
     SpellDamage = "spellDamage", Healing = "healing", HolySpellDamage = "holyDamage", FireSpellDamage = "fireDamage",
     NatureSpellDamage = "natureDamage", FrostSpellDamage = "frostDamage", ShadowSpellDamage = "shadowDamage",
@@ -173,9 +174,14 @@ local PAWN = {
 }
 
 -- One Pawn stat that is several weights here. Ours add up on such an item, so only what the string's own weights for
--- `less` leave over is shared out between `into`.
+-- `less` leave over is shared out between `into`. Pawn's HitRating is plain hit, which is spell hit here too: with
+-- "HitRating=2, SpellHitRating=0.5" the rest, 1.5, goes to Hit and plain hit is worth 2 again. When the spell weight is
+-- the larger one, plain hit is worth that and no more.
 local SHARED = {
     { key = "Ap", into = { "attackPower" }, less = { "rangedAttackPower" } },
+    { key = "HitRating", into = { "hit" }, less = { "spellHit" } },
+    { key = "CritRating", into = { "crit" }, less = { "spellCrit" } },
+    { key = "HasteRating", into = { "haste" }, less = { "spellHaste" } },
     { key = "SpellPower", into = { "spellDamage", "healing" }, less = { "spellDamage", "healing" } },
     { key = "AllResist", into = { "fireResist", "natureResist", "frostResist", "shadowResist", "arcaneResist" },
       less = { "fireResist", "natureResist", "frostResist", "shadowResist", "arcaneResist" } },
@@ -186,8 +192,10 @@ local function known(key) return key ~= nil and (Catalog.Has(key) or key == "mel
 
 local function share(out, row, value)
     if not known(row.into[1]) then return false end
-    for _, key in ipairs(row.less) do value = value - (out.weights[key] or 0) end
-    if value <= 0 then return true end
+    local taken = 0
+    for _, key in ipairs(row.less) do taken = taken + (out.weights[key] or 0) end
+    value = value - taken
+    if taken ~= 0 and value <= 0 then return true end      -- a weight below zero of its own is kept
     for _, key in ipairs(row.into) do out.weights[key] = (out.weights[key] or 0) + value / #row.into end
     return true
 end

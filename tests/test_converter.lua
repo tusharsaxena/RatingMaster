@@ -186,11 +186,24 @@ test("convert: a printed percentage needs no conversion and joins every result i
     local got = convert("forever", {}, { hitPercent = 1, hit = 10, rangedHitPercent = 2, spellHitPercent = 3 })
     near(got.hit, 2)
     near(got.rangedHit, 3)
-    near(got.spellHit, 3)
+    near(got.spellHit, 4)
     got = convert("forever", {}, { critPercent = 1, meleeCritPercent = 2, physicalCritPercent = 4, rangedCritPercent = 8, spellCritPercent = 16 })
     near(got.crit, 7)
     near(got.rangedCrit, 13)
-    near(got.spellCrit, 16)
+    near(got.spellCrit, 17)
+end)
+
+test("convert: each kind of hit and crit is worth what its own rating index says", function()
+    local rates = { [6] = 10, [7] = 20, [8] = 40, [9] = 14, [10] = 28, [11] = 56 }
+    local got = convert("forever", { change = function(m)
+        m.GetCombatRatingBonusForCombatRatingValue = function(index, value) return value / rates[index] end
+    end }, { hit = 40, rangedHit = 40, spellHit = 40, crit = 56, rangedCrit = 56, spellCrit = 56 })
+    near(got.hit, 4)
+    near(got.rangedHit, 2)
+    near(got.spellHit, 1)
+    near(got.crit, 4)
+    near(got.rangedCrit, 2)
+    near(got.spellCrit, 1)
 end)
 
 test("convert: weapon skill counts for the weapon you hold, or the one you are looking at", function()

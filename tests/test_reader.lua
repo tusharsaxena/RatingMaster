@@ -109,7 +109,7 @@ test("reader_no_double_count: a stat both sources give is counted once", functio
                   "+5 Stamina" },
     })
     -- red under: the lines added to GetItemStats; or the percentage kept beside its own rating
-    assertEqual(stats(item), "healing=27 hit=8 intellect=13 rangedHit=8 spellDamage=27 stamina=5")
+    assertEqual(stats(item), "healing=27 hit=8 intellect=13 rangedHit=8 spellDamage=27 spellHit=8 stamina=5")
     assertEqual(uncounted(item), "")
 end)
 
@@ -138,12 +138,12 @@ test("reader: an enchant adds to a stat whose own line is a percentage or in wor
     -- red under: GetItemStats' number alone, which leaves the enchant out
     local hit = read("forever", { stats = { ITEM_MOD_HIT_RATING_SHORT = 16 },
         lines = { "Equip: Improves your chance to hit by 1.6%.", enchant("+10 Hit") } })
-    assertEqual(stats(hit), "hit=26 rangedHit=26")
+    assertEqual(stats(hit), "hit=26 rangedHit=26 spellHit=26")
     assertEqual(uncounted(hit), "")
     -- The same amount twice is still two sources.
     hit = read("forever", { stats = { ITEM_MOD_HIT_RATING_SHORT = 10 },
         lines = { "Equip: Improves your chance to hit by 1.0%.", enchant("+10 Hit") } })
-    assertEqual(stats(hit), "hit=20 rangedHit=20")
+    assertEqual(stats(hit), "hit=20 rangedHit=20 spellHit=20")
     local spell = read("forever", { stats = { ITEM_MOD_HIT_SPELL_RATING_SHORT = 16 },
         lines = { "Equip: Increases your spell hit rating by 16.", enchant("+8 Hit (Spell)") } })
     assertEqual(stats(spell), "spellHit=24")
@@ -154,7 +154,7 @@ test("reader: a percentage that repeats a rating is dropped, and an enchant's ow
     local item = read("forever", { stats = { ITEM_MOD_HIT_RATING_SHORT = 16 }, lines = {
         "Equip: Improves your chance to hit by 1.6%.",
         { "Equip: Improves your chance to hit by 1.0%.", TYPES.ItemEnchantmentPermanent } } })
-    assertEqual(stats(item), "hit=16 hitPercent=1 rangedHit=16")
+    assertEqual(stats(item), "hit=16 hitPercent=1 rangedHit=16 spellHit=16")
 end)
 
 test("reader_uses_full_link: every client read gets the link whole, never the item id", function()
@@ -287,12 +287,26 @@ test("reader_ranged_hit_percent: the percentage lines for one kind of attack are
     assertEqual(uncounted(item), "unknown: Equip: Improves your chance to hit with Off Hand attacks by 2.0%.")
 end)
 
+test("reader_plain_hit_is_spell_hit_too: plain hit and crit count for spells, one kind of attack's do not", function()
+    local item = read("forever", { stats = { ITEM_MOD_HIT_RATING_SHORT = 16, ITEM_MOD_CRIT_RATING_SHORT = 14 } })
+    assertEqual(stats(item), "crit=14 hit=16 rangedCrit=14 rangedHit=16 spellCrit=14 spellHit=16")
+    item = read("forever", { stats = { ITEM_MOD_HIT_MELEE_RATING_SHORT = 1, ITEM_MOD_HIT_RANGED_RATING_SHORT = 2,
+        ITEM_MOD_HIT_SPELL_RATING_SHORT = 3, ITEM_MOD_CRIT_MELEE_RATING_SHORT = 4, ITEM_MOD_CRIT_RANGED_RATING_SHORT = 5,
+        ITEM_MOD_CRIT_SPELL_RATING_SHORT = 6 } })
+    assertEqual(stats(item), "crit=4 hit=1 rangedCrit=5 rangedHit=2 spellCrit=6 spellHit=3")
+    -- A plain rating told again as a percentage is one stat, and a spell percentage beside it is another.
+    item = read("forever", { spells = WORDINGS, stats = { ITEM_MOD_HIT_RATING_SHORT = 16 }, lines = {
+        "Equip: Improves your chance to hit by 1.6%.", "Equip: Improves your chance to hit with spells by 1.0%." } })
+    assertEqual(stats(item), "hit=16 rangedHit=16 spellHit=16 spellHitPercent=1")
+    assertEqual(stats(read("retail", { stats = { ITEM_MOD_CRIT_RATING_SHORT = 14 } })), "crit=14")
+end)
+
 test("reader: a ranged percentage stands beside a hit rating and repeats only a ranged one", function()
     local item = sash()
     item.stats.ITEM_MOD_HIT_RATING_SHORT = 16
     table.insert(item.lines, "Equip: Improves your chance to hit by 1.6%.")
     -- red under: the ranged 1% dropped as a second telling of the 16
-    assertEqual(stats(read("forever", item)), "agility=15 armor=199 hit=16 intellect=6 rangedHit=16 rangedHitPercent=1 stamina=14")
+    assertEqual(stats(read("forever", item)), "agility=15 armor=199 hit=16 intellect=6 rangedHit=16 rangedHitPercent=1 spellHit=16 stamina=14")
     item = sash()
     item.stats.ITEM_MOD_HIT_RANGED_RATING_SHORT = 10
     assertEqual(stats(read("forever", item)), "agility=15 armor=199 intellect=6 rangedHit=10 stamina=14")
@@ -337,7 +351,7 @@ test("reader: attack power against one kind of enemy is listed and is no attack 
                   { "Equip: Improves your chance to hit by 1.6%.", TYPES.ItemSpellTriggerOnEquip },
                   { "Equip: +33 Attack Power against Beasts.", TYPES.ItemSpellTriggerOnEquip }, "Durability 100 / 100" },
     })
-    assertEqual(stats(item), "agility=26 hit=16 rangedHit=16 weaponDps=53.030303955078 weaponSpeed=3.3")
+    assertEqual(stats(item), "agility=26 hit=16 rangedHit=16 spellHit=16 weaponDps=53.030303955078 weaponSpeed=3.3")
     assertEqual(uncounted(item), "unknown: Equip: +33 Attack Power against Beasts.")
 end)
 

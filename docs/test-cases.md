@@ -88,7 +88,7 @@ Total.
 - catalog_clients: a stat is listed on the clients that have it and on no other
 - catalog: Has answers for this client, and no for a key it does not know
 
-### test_reader.lua (29)
+### test_reader.lua (30)
 
 - reader_vest: the design's vest reads as printed, with its set bonus not counted
 - reader_no_double_count: a stat both sources give is counted once
@@ -104,6 +104,7 @@ Total.
 - reader: a gem that names two of Retail's stats counts both
 - reader: an enchant with a part nobody can name is listed whole and never half counted
 - reader_ranged_hit_percent: the percentage lines for one kind of attack are read by the client's words
+- reader_plain_hit_is_spell_hit_too: plain hit and crit count for spells, one kind of attack's do not
 - reader: a ranged percentage stands beside a hit rating and repeats only a ranged one
 - reader: a spell's words still on their way make a percentage line wait, but not for ever
 - reader: a resistance GetItemStats names twice is counted once
@@ -134,7 +135,7 @@ Total.
 - context: what your own weights are kept under: class and tree, class and specialization, or class alone
 - context: Retail keeps its specialization and reads no talent table
 
-### test_converter.lua (21)
+### test_converter.lua (22)
 
 - convert_spell_hit_16_is_1_6: 16 spell hit rating is 1.6%
 - convert_spell_crit_28_is_2: 28 spell crit rating is 2%, and says what it came from
@@ -154,6 +155,7 @@ Total.
 - convert_racial: a race's own percentage counts for that race alone, and with its talents
 - convert: item armor is raised alone, and only for the class whose talent it is
 - convert: a printed percentage needs no conversion and joins every result it is for
+- convert: each kind of hit and crit is worth what its own rating index says
 - convert: weapon skill counts for the weapon you hold, or the one you are looking at
 - convert: points in several weapon skills are worth the best one, since each has its own weapon
 - convert: Retail's own rules: the main attribute alone, mastery's factor, the health factor
@@ -179,7 +181,7 @@ Total.
 - compare_best_needs_score: no figure, no recommendation
 - compare: a slot whose item could not be read is pending, never empty
 
-### test_score.lua (13)
+### test_score.lua (14)
 
 - score_percent: new less old, over old
 - score_zero_old_value: no percentage without something to take it of
@@ -193,6 +195,7 @@ Total.
 - score: a second weapon's damage and points in a second weapon skill are not added to your weights
 - score_import_spell_power_and_hit: a Pawn string brings the stats LibKa0s's own reader drops
 - score: a Pawn stat that is several weights here keeps its worth
+- score_import_plain_hit_once: a scale with a plain and a spell weight values the same points once
 - score: a string that is no scale says why, and Retail leaves out what it does not have
 
 ### test_answer.lua (12)
@@ -251,7 +254,7 @@ Total.
 - tip: the client's words are made ready before the first hover
 - tip: on Retail the block shows Retail's stats
 
-### test_tip_lines.lua (17)
+### test_tip_lines.lua (18)
 
 - lines_vest: each stat says what it gives, and the rest of the vest is as the game wrote it
 - lines: the text is in the skin's yellow, and the line keeps its own color after it
@@ -261,6 +264,7 @@ Total.
 - lines_unknown_left_alone: words of no client string, use effects and grayed lines
 - lines: a number is only taken for the game's when no other line could mean it
 - lines: what a line prints itself is not said again
+- lines: plain hit is a caster's spell hit, on the line and in the block, and a melee-only rating is not
 - lines: the item's own line and its enchant's share the stat between them
 - lines: a line of two stats adds up both, and names a percentage
 - lines: a figure from a published formula has its mark, unless you switched the marks off
@@ -481,15 +485,15 @@ Total.
 | test_slash.lua | 8 |
 | test_compat.lua | 5 |
 | test_catalog.lua | 3 |
-| test_reader.lua | 29 |
+| test_reader.lua | 30 |
 | test_context.lua | 11 |
-| test_converter.lua | 21 |
+| test_converter.lua | 22 |
 | test_comparer.lua | 18 |
-| test_score.lua | 13 |
+| test_score.lua | 14 |
 | test_answer.lua | 12 |
 | test_stat_lists.lua | 5 |
 | test_item_tip.lua | 30 |
-| test_tip_lines.lua | 17 |
+| test_tip_lines.lua | 18 |
 | test_tip_compare.lua | 9 |
 | test_talents.lua | 2 |
 | test_probe.lua | 21 |
@@ -511,4 +515,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **341** |
+| **Total** | **345** |
