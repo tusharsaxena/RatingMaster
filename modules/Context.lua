@@ -257,11 +257,18 @@ end
 function Context.Invalidate() stale, changed, retold = true, true, true end
 
 -- ── The game's events ─────────────────────────────────────────────────────────────────────────
--- Both only mark: a mark costs nothing, and the next new item reads the numbers once.
+-- They only mark: a mark costs nothing, and the next new item reads the numbers once.
 
 function NS.addon:OnCharacterChanged(event)
     stale, changed, settling = true, true, true
     if event ~= "PLAYER_EQUIPMENT_CHANGED" then retold = true end
+end
+
+-- A trainer teaches you to dual wield and nothing else about you changes. The event comes for every spell, so one answer
+-- is compared and the rest left alone.
+function NS.addon:OnSpellsChanged()
+    if changed or Compat.Read("boolean", 1, "CanDualWield") == ctx.dualWield then return end
+    stale, changed = true, true
 end
 
 -- UNIT_STATS comes for anyone near you. A unit the game hides may be you.
@@ -281,5 +288,6 @@ end
 for _, event in ipairs({ "UNIT_STATS", "COMBAT_RATING_UPDATE", "MASTERY_UPDATE", "PLAYER_REGEN_ENABLED" }) do
     NS.FEATURE_EVENTS[#NS.FEATURE_EVENTS + 1] = { event, "OnCharacterValues" }
 end
+NS.FEATURE_EVENTS[#NS.FEATURE_EVENTS + 1] = { "SPELLS_CHANGED", "OnSpellsChanged" }
 -- Nothing was heard while the addon stood down.
 NS.STAND_UP[#NS.STAND_UP + 1] = Context.Invalidate

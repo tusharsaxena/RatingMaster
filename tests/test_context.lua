@@ -30,6 +30,17 @@ test("context: the signature follows gear, level and talents, and nothing else",
     moved("a weapon in the off hand", "PLAYER_LEVEL_UP")
 end)
 
+test("context: a trainer teaches you to dual wield, and other spells change nothing", function()
+    local ns, m, who = character("forever", { class = "WARRIOR" })
+    local first = ns.Context.Signature()
+    m.__fire("SPELLS_CHANGED")
+    assertEqual(ns.Context.Signature(), first)
+    who.dualWield = true
+    m.__fire("SPELLS_CHANGED")
+    assertTrue(ns.Context.Signature() ~= first, "red under: only a change of gear, a level or a loading screen told")
+    assertEqual(ns.Context.Get().dualWield, true)
+end)
+
 test("context: asking twice reads the client once", function()
     local reads = 0
     local ns = character("forever", { change = function(m)
