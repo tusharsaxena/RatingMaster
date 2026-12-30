@@ -55,10 +55,10 @@ git --version
 ## Release / assets
 
 **One entry: Pillow**, and only for **regenerating** the logos. `media/logos/ratingmaster.logo.tga`
-(300x300), `ratingmaster.logo.128.tga` (128x128, uncompressed 32-bit) and `ratingmaster.logo.jpg` are
+(300x300), `ratingmaster.logo.128.tga` (128x128, uncompressed 32-bit) are
 committed, generated from `ratingmaster.logo.png` (2000x2000) with layout-§4's recipe
-(`Image.open(src).convert("RGBA").resize((128, 128), Image.LANCZOS).save(out, format="TGA")`).
-The source is a placeholder, LibKa0s's `media/logos/ka0s.logo.png`, until the addon has a logo of its own.
+(`Image.open(src).convert("RGBA").resize((128, 128), Image.LANCZOS).save(out, format="TGA")`, 300 for the larger one).
+`ratingmaster.logo.jpg` is the same art for the project page.
 **None of this group is required to build, run or test the addon.**
 
 ```sh

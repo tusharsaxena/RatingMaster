@@ -54,7 +54,7 @@ theme below.
 
 **INSTALL-1. Load and reload.** Client: both. Log in with only Rating Master and a bug catcher enabled, then
 `/reload` → no Lua error either time; the AddOns list shows **Ka0s Rating Master**, version 0.1.0, not marked
-out of date, with the shield logo.
+out of date, with the Rating Master shield as its icon.
 
 - Result (Retail):
 - Result (WoW Forever):

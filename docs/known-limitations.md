@@ -8,7 +8,6 @@ What the addon does not do, or does not know, today. What it leaves alone on pur
   size 12, scaled with yours, because the tooltip's own width may not be read.
 - No number is worked out from a published formula today, so none has a ~, and Mark estimates with ~ is not offered.
 - The live preview has no result from the game yet either: its place, its size and its layers were worked out from Blizzard's source.
-- The logo is the collection's Ka0s shield, standing in until Rating Master has its own.
 
 - Next to RatingBuster both addons write what a stat gives, so a tooltip says it twice. One chat line a session says so,
   and neither addon is turned off.
