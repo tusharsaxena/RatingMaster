@@ -43,7 +43,7 @@ end)
 
 test("diagnostics: the integrations section names the client and the launcher", function()
     local text = flat(NS.DebugLog:BuildDiagnostics())
-    for _, needle in ipairs({ "client=", "launcher: registered=" }) do
+    for _, needle in ipairs({ "client=", "launcher: registered=", "upgrade figure: source=auto", "pawn: loaded=false" }) do
         assertTrue(text:find(needle, 1, true) ~= nil, "missing '" .. needle .. "' in:\n" .. text)
     end
 end)

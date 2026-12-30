@@ -9,6 +9,7 @@ Every non-vendored file, in TOC load order (`RatingMaster.toc`). The folder orde
 | `core/Namespace.lua` | Version, chat prefix, `NS.Print`'s early form, the LibKa0s-missing line |
 | `core/Compat.lua` | The client questions, the secret guard and the combat read |
 | `core/CompatStats.lua` | The stat, item and tooltip reads, each safe where the client lacks the function; what is assumed about `GetItemStats` |
+| `core/CompatPawn.lua` | Pawn: whether it is ready, your scale, an item's value with enchants and gems; your talent tree and role |
 | `core/MediaSetup.lua` | `NS.Icon` and `NS.MediaFont` over LibKa0s-Media-1.0 |
 | `core/Constants.lua` | Brand, fonts, logo paths, the minimap row's path |
 | `core/State.lua` | Session-only state: the debug flag and test mode |
@@ -33,6 +34,8 @@ Every non-vendored file, in TOC load order (`RatingMaster.toc`). The folder orde
 | `modules/Context.lua` | Your character's values as last read in plain numbers, and the signature that says when they changed |
 | `modules/Converter.lua` | Stats and a character in, results out: health, crit, attack power and so on |
 | `modules/Comparer.lua` | An item against what you wear in its slot: the swaps it allows and what each changes |
+| `modules/Score.lua` | The upgrade figure, from Pawn or your own weights, and the reading of a Pawn scale string |
+| `modules/Answer.lua` | A link through the whole pipeline, kept until your gear, talents, level, weights or its source change |
 | `modules/Diagnostics.lua` | This addon's sections of the diagnostics report |
 | `modules/Probe.lua` | `/rtm probe`, `probe combat`, `probe shift`: arming, cleaning values, saving |
 | `modules/ProbeSections.lua` | What the probe reads: talents, functions, sheet, items, comparison, strings |
@@ -50,6 +53,7 @@ Every non-vendored file, in TOC load order (`RatingMaster.toc`). The folder orde
 | Spirit, regen, hit, ranged crit, expertise, weapon skill, the spell stats, defense, block value and resistances | no | yes | `clients` on each row of `defaults/Catalog.lua` |
 | Mastery, versatility, leech, avoidance and speed | yes | no | the same |
 | Talents counted, the first 20 points, Agility to crit and armor, Strength to block value | no | yes | `NS.Formulas_Forever`, handed over by `modules/Context.lua` |
+| The talent tree that names your build; Retail uses the specialization | no | yes | the same |
 | Specialization, mastery's factor, the health modifier | yes | no | the same: read when there is no formula table |
 | Bows, guns and wands in the main hand; Titan's Grip | yes | no | the same: `modules/Comparer.lua` asks for the formula table |
 | Which armor and weapons a class can use | its own table | its own table | `NS.Proficiency`, by `Compat.ClientKey()` |

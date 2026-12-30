@@ -2,13 +2,17 @@ local _, NS = ...
 -- modules/Context.lua — your character, as the converter needs it: what the client last said in plain numbers.
 --
 --   Context.Get() -> ctx        one table, kept and refreshed; read it, never write to it
---   Context.Signature() -> string   changes with your gear, talents, specialization or level, and with nothing
---                               else: a result kept under one signature holds until it changes
+--   Context.Signature() -> string   changes with your gear, talents, specialization, role or level, and with
+--                               nothing else: a result kept under one signature holds until it changes
 --   Context.Invalidate()        read everything again on the next ask
 --
 -- ctx = {
 --   class, level                          "MAGE", 60
---   spec, role, primary                   Retail: specialization id, "TANK", the main attribute's index
+--   spec, primary                         Retail: specialization id, the main attribute's index
+--   tree                                  WoW Forever: the talent tree with the most of your points; nil on a tie
+--   role                                  "TANK" | "HEALER" | "DAMAGER"
+--   build                                 "MAGE:63" or "MAGE:2", the class alone without either: what your own
+--                                         weights are kept under
 --   dualWield, titansGrip                 a weapon fits your off hand; a two-hander does (Retail's Fury)
 --   formulas                              NS.Formulas_Forever on WoW Forever, nil on Retail
 --   attributes = { [key] = n }            your totals, gear and buffs included
@@ -101,7 +105,10 @@ end
 -- ── Who you are ───────────────────────────────────────────────────────────────────────────────
 
 local function readSpecialization()
-    if ctx.formulas then return end
+    if ctx.formulas then
+        ctx.tree, ctx.role = Compat.TalentTree(), Compat.PlayedRole()
+        return
+    end
     local index = Compat.Read("number", 1, "C_SpecializationInfo.GetSpecialization")
     if not index then return end
     local sex = Compat.Read("number", 1, "UnitSex", "player")
@@ -169,11 +176,13 @@ local function refresh()
     ctx.class = Compat.Read("string", 2, "UnitClass", "player") or ctx.class
     ctx.level = Compat.Read("number", 1, "UnitLevel", "player") or ctx.level
     readSpecialization()
+    local part = ctx.spec or ctx.tree
+    ctx.build = part and tostring(ctx.class) .. ":" .. part or tostring(ctx.class)
     readHands()
     local talents, gear = readTalents(), readGear()
     readNumbers()
     readShares()
-    signature = table.concat({ tostring(ctx.class), tostring(ctx.level), tostring(ctx.spec), tostring(ctx.dualWield), talents, gear,
+    signature = table.concat({ tostring(ctx.class), tostring(ctx.level), tostring(ctx.build), tostring(ctx.role), tostring(ctx.dualWield), talents, gear,
                                ctx.partial and "partial" or "" }, "|")
 end
 
@@ -199,7 +208,7 @@ function NS.addon:OnCharacterValues() stale = true end
 
 for _, event in ipairs({ "PLAYER_ENTERING_WORLD", "PLAYER_EQUIPMENT_CHANGED", "PLAYER_LEVEL_UP", "PLAYER_LEVEL_CHANGED",
                          "PLAYER_TALENT_UPDATE", "PLAYER_SPECIALIZATION_CHANGED", "TRAIT_CONFIG_UPDATED",
-                         "ACTIVE_COMBAT_CONFIG_CHANGED" }) do
+                         "ACTIVE_COMBAT_CONFIG_CHANGED", "PLAYER_ROLES_ASSIGNED" }) do
     NS.FEATURE_EVENTS[#NS.FEATURE_EVENTS + 1] = { event, "OnCharacterChanged" }
 end
 for _, event in ipairs({ "UNIT_STATS", "COMBAT_RATING_UPDATE", "MASTERY_UPDATE", "PLAYER_REGEN_ENABLED" }) do

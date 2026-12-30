@@ -167,7 +167,7 @@ function Reader.Read(link)
     if NOT_GEAR[facts.equipLoc or ""] then return nil end
     local stats = Compat.ItemStats(link)
     local lines, whyLines = Compat.ItemLines(link)
-    if whyLines or not (lines or stats) then return nil, whyLines end
+    if whyLines or not (lines or stats) then return nil, whyLines or "pending" end
 
     local read = readLines(lines or {})
     if read.pending then return nil, "pending" end

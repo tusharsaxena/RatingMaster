@@ -11,8 +11,9 @@ own tooltips and has no window.
 
 Version 0.1.0 is being built one piece at a time. This scaffold (RM-SCAF) is the shell the pieces land
 in: the settings, the slash commands, the launcher, test mode's switch and the diagnostics report. The
-reader (RM-READ) can say what an item's stats are, the converter (RM-CONV) what those give your character, and
-the comparer (RM-COMP) what a swap would change. Nothing is added to a tooltip yet.
+reader (RM-READ) can say what an item's stats are, the converter (RM-CONV) what those give your character, the
+comparer (RM-COMP) what a swap would change, and the score (RM-SCORE) how big an upgrade that is. `NS.Answer` runs all
+four for a link and keeps the result. Nothing is added to a tooltip yet.
 
 It is an Ace3 addon (AceAddon, AceDB, AceConsole, AceEvent, AceTimer) on LibKa0s v1.149.0, vendored
 into `libs/LibKa0s/`, each major reached through a `core/*Setup.lua` descriptor with a degradation stub
@@ -24,12 +25,12 @@ The infrastructure files started as Ka0s Better Who's, cut down to an addon with
 ## Module Map
 
 `core/` holds the setup files, the addon object, the store and Compat; `modules/` the item reader, your
-character's values, the converter, the comparer, the diagnostics sections and the in-game probe; `settings/` the schema, the slash dispatcher and the pages;
+character's values, the converter, the comparer, the upgrade figure, the kept answers, the diagnostics sections and the in-game probe; `settings/` the schema, the slash dispatcher and the pages;
 `defaults/` the one defaults tree, the stat catalog and WoW Forever's sourced formulas and talents, and what each class can use; `locales/` the enUS strings. Load order and every file's job: [module-map.md](module-map.md).
 
 ## Settings Schema
 
-`RatingMasterDB` (AceDB) holds the profile (enabled, visibility, the fade and the skin) and a global part
+`RatingMasterDB` (AceDB) holds the profile (enabled, visibility, the fade, the skin, the upgrade figure's source and your own weights) and a global part
 (`schemaVersion`, the minimap table, the probe's records). Every write goes through `NS.SetByPath`. Every key, writer and
 migration: [schema.md](schema.md).
 
@@ -47,14 +48,15 @@ Ka0s Range Master's. Verbs: [slash-dispatch.md](slash-dispatch.md).
 ## Event Subscriptions
 
 All through `NS.FEATURE_EVENTS`, which the stand-down drops and the stand-up re-registers (slash-commands-§7).
-`PLAYER_REGEN_DISABLED` ends test mode and starts the probe's combat check when one is armed. Twelve more tell
-`modules/Context.lua` that your gear, talents, level or numbers moved; their handlers only set a mark.
+`PLAYER_REGEN_DISABLED` ends test mode and starts the probe's combat check when one is armed. Thirteen more tell
+`modules/Context.lua` that your gear, talents, role, level or numbers moved; their handlers only set a mark.
 `MODIFIER_STATE_CHANGED` is heard only while `/rtm probe shift` waits for its two key presses. The lifecycle and the latch:
 [data-flow.md](data-flow.md).
 
 ## Taint Notes
 
-Nothing secure, and nothing hooks a Blizzard function. `/rtm probe shift` adds one item callback through
+Nothing secure, and nothing hooks a Blizzard function. One script hook sits on Pawn's own window, on its
+`OnHide`, to forget kept figures. `/rtm probe shift` adds one item callback through
 `TooltipDataProcessor`, which stays for the session, writes nothing to a tooltip and does nothing unless armed. The settings panel and Reset all settings refuse in
 combat through the library (options-ui-§2).
 
@@ -87,7 +89,7 @@ game. Racial traits are not counted. The whole list, with every WoW Forever tale
 | `forever-quirks.md` | Present | Clients includes Forever; holds the vendored Forever catalog |
 | `slash-dispatch.md` | Present | Eight verbs or more in `NS.COMMANDS` (16 on 2026-12-30) |
 | `profiles.md` | Present | The Profiles page ships in the options UI |
-| `compat-layer.md` | Present | `core/Compat.lua` holds more than three function members (19 with `core/CompatStats.lua` on 2026-12-30) |
+| `compat-layer.md` | Present | `core/Compat.lua` holds more than three function members (26 with `core/CompatStats.lua` and `core/CompatPawn.lua` on 2026-12-30) |
 | `perf-analysis/README.md` | Present | The performance harness is wired (`core/PerfSetup.lua`) |
 | `forever-probes.md` | Present | The stat functions, items and tooltips are unmeasured on WoW Forever |
 | `known-limitations.md` | Present | Known Limitations, with its table of left-out talents, is about 60 lines |

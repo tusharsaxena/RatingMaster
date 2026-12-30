@@ -1,7 +1,7 @@
 # Compat layer — Ka0s Rating Master
 
 Every client call this addon makes outside LibKa0s's majors goes through `NS.Compat`
-(`core/Compat.lua` and `core/CompatStats.lua`, compat).
+(`core/Compat.lua`, `core/CompatStats.lua` and `core/CompatPawn.lua`, compat).
 
 ## The rules
 
@@ -54,6 +54,23 @@ These guard every value themselves too.
 | `WeaponKind(link)` | the item's class and subclass |
 | `Uniqueness(link)` | the item id, whether you may wear one alone, and its limited category and how many of it |
 | `TalentRanks()` | the ranks of each talent you have points in, by spell, or nil |
+
+## Pawn and your build (`core/CompatPawn.lua`)
+
+Pawn is an optional addon under a license that allows no copying: its public functions are called, under `pcall`. Your
+scale, tree and role come from LibKa0s-Verdict-1.0's reads.
+
+| Member | Answers |
+|---|---|
+| `TalentTree()` | WoW Forever's talent tree with the most of your points; nil on a tie or with none |
+| `PlayedRole()` | the role you play, or nil |
+| `PawnLoaded()`, `PawnReady()` | whether Pawn is here, and whether it has started up |
+| `PawnScale(who, link)` | the name of the Pawn scale your items are valued on, or nil |
+| `PawnValue(link, scale)` | the item's value with its enchant and gems, or nil |
+| `OnPawnWindowClosed(fn)` | whether `fn` is now called when Pawn's window closes |
+
+`PawnGetItemData` fills a hidden tooltip of its own, and item callbacks run on that one too. A tooltip callback that
+reaches it must guard against meeting itself.
 
 ## What is assumed
 

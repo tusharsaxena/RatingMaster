@@ -43,6 +43,8 @@ core\Namespace.lua
 core\Compat.lua
 # LOAD-BEARING: adds the stat, item and tooltip reads to NS.Compat, resolved at FILE SCOPE.
 core\CompatStats.lua
+# LOAD-BEARING: adds the Pawn, talent tree and role reads to NS.Compat, resolved at FILE SCOPE.
+core\CompatPawn.lua
 # LOAD-BEARING: NS.MediaFont, which core\Constants.lua resolves FONT_MONO from at FILE SCOPE.
 core\MediaSetup.lua
 # LOAD-BEARING: NS.Constants (the brand, the logos), read at FILE SCOPE by the setup files below.
@@ -93,6 +95,10 @@ modules\Context.lua
 modules\Converter.lua
 # LOAD-BEARING: NS.Comparer; reads NS.Compat at FILE SCOPE.
 modules\Comparer.lua
+# LOAD-BEARING: NS.Score; reads NS.Compat, NS.Catalog and NS.L at FILE SCOPE.
+modules\Score.lua
+# LOAD-BEARING: NS.Answer; adds its row to NS.STAND_DOWN at FILE SCOPE.
+modules\Answer.lua
 # Conventional: the report's sections, read at RUN time by core\DebugLogSetup.lua's descriptor.
 modules\Diagnostics.lua
 # LOAD-BEARING: `/rtm probe`; adds its combat row to NS.FEATURE_EVENTS and NS.STAND_DOWN at FILE SCOPE.

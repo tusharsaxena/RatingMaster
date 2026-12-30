@@ -1,0 +1,157 @@
+-- tests/test_answer.lua — modules/Answer.lua: one link through the whole pipeline, and when a kept answer is let go
+-- (spec §9). The character is tests/character.lua's, Pawn is tests/fake_pawn.lua's.
+local T = _G.RTM_TEST
+local test, assertEqual, assertTrue = T.test, T.assertEqual, T.assertTrue
+local character = dofile("tests/character.lua")
+local fakePawn = dofile("tests/fake_pawn.lua")
+
+-- An addon whose game has these items: { [link] = { stats, equipLoc, class, subclass } }. `asked` counts GetItemStats.
+local function game(client, who, stock)
+    local asked = {}
+    local change = who.change
+    who.change = function(m)
+        m.C_Item.GetItemInfo = function(link)
+            local have = stock[link]
+            if not have or have.unloaded then return nil end
+            return link, link, 3, 60, 60, "", "", 1, have[2] or "INVTYPE_CHEST", 1, 1, have[3] or 4, have[4] or 1, 1, 0, nil
+        end
+        m.C_Item.GetItemStats = function(link)
+            asked[link] = (asked[link] or 0) + 1
+            return stock[link] and stock[link][1]
+        end
+        if change then change(m) end
+    end
+    local ns, m = character(client, who)
+    return ns.Answer, asked, ns, m, who
+end
+
+local INT, STA = "ITEM_MOD_INTELLECT_SHORT", "ITEM_MOD_STAMINA_SHORT"
+local function vests()
+    return { new = { { [INT] = 13 } }, old = { { [INT] = 10 } }, other = { { [INT] = 20 } }, bag = { {}, "INVTYPE_BAG", 1, 0 } }
+end
+
+test("answer: a link comes back read, converted and compared", function()
+    local Answer = game("forever", { links = { [5] = "old" } }, vests())
+    local got = Answer.For("new")
+    assertEqual(got.item.stats.intellect, 13)
+    assertEqual(got.comparison.mode, "single")
+    assertEqual(got.comparison.columns[1].rows.mana.change, 45)
+    assertTrue(got.result == got.comparison.columns[1].result, "the lines and the block say the same")
+    assertEqual(Answer.For("old").comparison.mode, "worn")
+    assertEqual(Answer.For("bag"), nil)
+    assertEqual(Answer.For(nil), nil)
+end)
+
+test("answer_cached_until_signature: a repeat is the same table, until your gear changes", function()
+    local Answer, asked, _, m, who = game("forever", { links = { [5] = "old" } }, vests())
+    local first = Answer.For("new")
+    m.__fire("UNIT_STATS", "player")
+    assertTrue(Answer.For("new") == first, "a buff keeps it")
+    assertEqual(asked.new, 1)
+    assertEqual(asked.old, 1)
+    Answer.For("other")
+    assertEqual(asked.old, 1, "what you wear is read once, not once per item")
+    who.links[5] = "other"
+    m.__fire("PLAYER_EQUIPMENT_CHANGED")
+    local second = Answer.For("new")
+    assertTrue(second ~= first)
+    assertTrue(second.comparison.columns[1].rows.mana.change < 0)
+end)
+
+test("answer: a repeat hover makes no garbage", function()
+    local Answer = game("forever", { links = { [5] = "old" } }, vests())
+    Answer.For("new"); Answer.For("bag")
+    collectgarbage("collect"); collectgarbage("stop")
+    local before = collectgarbage("count")
+    for _ = 1, 1000 do Answer.For("new"); Answer.For("bag") end
+    local after = collectgarbage("count")
+    collectgarbage("restart")
+    assertTrue(after - before < 1, ("%.1f KB in 2000 hovers"):format(after - before))
+end)
+
+test("answer: your weights and the figure's source take effect at once", function()
+    local Answer, _, ns = game("forever", { links = { [5] = "old" } }, vests())
+    assertEqual(Answer.For("new").comparison.columns[1].upgrade, nil)
+    local upgrade = ns.db.profile.upgrade
+    upgrade.weights = { [ns.Context.Get().build] = { intellect = 1 } }
+    local badge = Answer.For("new").comparison.columns[1].upgrade
+    assertEqual(badge.kind, "up")
+    assertTrue(math.abs(badge.percent - 30) < 0.001)
+    upgrade.source = "off"
+    assertEqual(Answer.For("new").comparison.columns[1].upgrade, nil)
+end)
+
+test("answer: an item or a worn item that is still loading is pending, and never kept", function()
+    local stock = vests()
+    stock.new.unloaded = true
+    local Answer = game("forever", { links = { [5] = "old" } }, stock)
+    assertEqual(select(2, Answer.For("new")), "pending")
+    stock.new.unloaded, stock.old.unloaded = nil, true
+    assertEqual(select(2, Answer.For("new")), "pending", "red under: the slot taken for empty")
+    stock.old.unloaded = nil
+    assertEqual(Answer.For("new").comparison.mode, "single")
+end)
+
+test("answer: something hidden answers secret, whichever item hides it, and is asked again", function()
+    local hidden = "old"
+    local who = { links = { [5] = "old" }, change = function(m)
+        T.installSecretValue(m)
+        local real = m.C_Item.GetItemInfo
+        m.C_Item.GetItemInfo = function(link)
+            if link == hidden then return T.secret(link) end
+            return real(link)
+        end
+    end }
+    local Answer = game("forever", who, vests())
+    assertEqual(select(2, Answer.For("new")), "secret")
+    hidden = "other"
+    assertEqual(select(2, Answer.For("other")), "secret")
+    assertEqual(select(2, Answer.For(T.secret("new"))), "secret")
+    hidden = nil
+    assertTrue(Answer.For("other") ~= nil)
+end)
+
+test("answer: an item your class can never use has results and no comparison", function()
+    local Answer = game("forever", { links = {} }, { plate = { { [STA] = 10 }, "INVTYPE_CHEST", 4, 4 } })
+    local got = Answer.For("plate")
+    assertEqual(got.comparison, nil)
+    assertEqual(got.result.health.value, 100)
+end)
+
+test("answer: a figure Pawn still owes comes at a later hover, and is not asked for without end", function()
+    local pawn = { loading = true, values = { new = { S = { 12, 12 } }, old = { S = { 10, 10 } } }, starter = { [2] = "S" }, scales = {} }
+    local who = { spec = 63, links = { [5] = "old" }, change = function(m) fakePawn(m, pawn) end }
+    local Answer = game("retail", who, vests())
+    local got = Answer.For("new")
+    assertEqual(got.comparison.columns[1].upgrade, nil)
+    assertEqual(got.comparison.columns[1].rows.intellect.change, 3, "the rest does not wait")
+    pawn.loading = false
+    assertEqual(math.floor(Answer.For("new").comparison.columns[1].upgrade.percent + 0.5), 20)
+    pawn.values = {}
+    for _ = 1, 40 do Answer.For("other") end
+    local asked = pawn.asked
+    Answer.For("other")
+    assertEqual(pawn.asked, asked)
+end)
+
+test("answer: closing Pawn's window lets go of figures its scales may have changed", function()
+    local pawn = { values = { new = { S = { 12, 12 } }, old = { S = { 10, 10 } } }, starter = { [2] = "S" }, scales = {} }
+    local who = { spec = 63, links = { [5] = "old" }, change = function(m) fakePawn(m, pawn) end }
+    local Answer = game("retail", who, vests())
+    Answer.For("new")
+    pawn.values.new.S = { 15, 15 }
+    pawn.close()
+    assertEqual(math.floor(Answer.For("new").comparison.columns[1].upgrade.percent + 0.5), 50)
+end)
+
+test("answer: turned off, it holds on to nothing; and it never grows without end", function()
+    local Answer, asked, ns = game("forever", { links = { [5] = "old" } }, setmetatable(vests(), { __index = function() return { { [INT] = 1 } } end }))
+    Answer.For("new")
+    ns.SetByPath("enabled", false)
+    ns.SetByPath("enabled", true)
+    Answer.For("new")
+    assertEqual(asked.new, 2)
+    for i = 1, 600 do Answer.For("item" .. i) end
+    Answer.For("new")
+    assertEqual(asked.new, 3)
+end)

@@ -74,6 +74,23 @@ test("context: standing up again reads the character afresh", function()
     assertTrue(ns.Context.Signature() ~= first)
 end)
 
+test("context: what your own weights are kept under: class and tree, class and specialization, or class alone", function()
+    local groups = {}
+    local who = { change = function(m)
+        m.C_Traits.GetGroupDisplayInfoByTreeID = function() return { { groupID = 1, orderIndex = 1 }, { groupID = 2, orderIndex = 2 } } end
+        m.C_Traits.GetGroupCurrencyInfo = function() return groups end
+    end }
+    local ns, m = character("forever", who)
+    assertEqual(ns.Context.Get().build, "MAGE")
+    local before = ns.Context.Signature()
+    groups = { { traitNodeGroupID = 1, currencyInfos = { { spent = 3 } } }, { traitNodeGroupID = 2, currencyInfos = { { spent = 8 } } } }
+    m.__fire("TRAIT_CONFIG_UPDATED")
+    assertEqual(ns.Context.Get().tree, 2)
+    assertEqual(ns.Context.Get().build, "MAGE:2")
+    assertTrue(ns.Context.Signature() ~= before)
+    assertEqual((character("retail", { spec = 63 })).Context.Get().build, "MAGE:63")
+end)
+
 test("context: Retail keeps its specialization and reads no talent table", function()
     local ns = character("retail", { spec = 63, role = "DAMAGER", primary = 4, talents = { [11232] = 5 } })
     local ctx = ns.Context.Get()

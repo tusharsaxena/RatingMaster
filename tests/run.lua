@@ -131,6 +131,8 @@ Kit.run{
         "test_context",
         "test_converter",
         "test_comparer",
+        "test_score",
+        "test_answer",
         "test_talents",
         "test_probe",
         "test_launcher",

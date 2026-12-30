@@ -106,13 +106,14 @@ Total.
 - reader: an item made for other classes is barred, and one for yours is not
 - reader: what is not gear, and a client without the reads, answer nothing
 
-### test_context.lua (6)
+### test_context.lua (7)
 
 - context: the signature follows gear, level and talents, and nothing else
 - context: asking twice reads the client once
 - context: a character first read in a fight is read again after it, and old results with it
 - context: a value a fight changes without hiding it is left as it was
 - context: standing up again reads the character afresh
+- context: what your own weights are kept under: class and tree, class and specialization, or class alone
 - context: Retail keeps its specialization and reads no talent table
 
 ### test_converter.lua (19)
@@ -157,6 +158,34 @@ Total.
 - compare: a two-hander that takes off two pieces of a set counts both, once
 - compare_best_needs_score: no figure, no recommendation
 - compare: a slot whose item could not be read is pending, never empty
+
+### test_score.lua (12)
+
+- score_percent: new less old, over old
+- score_zero_old_value: no percentage without something to take it of
+- score_empty_slot: an empty slot has its own word, and only where a figure would be shown
+- score_pawn_enchanted: Pawn's value counts the enchant and gems
+- score: the Pawn scale is the one you show for your specialization or tree, your own first
+- score_pawn_not_ready_nil: no figure while Pawn starts up or has not read an item, and it says to ask again
+- score: an error of Pawn's is no figure, and never ours
+- score_auto_order: Pawn first, then your weights, then nothing
+- score: every stat the reader knows can be weighed, each on its own
+- score_import_spell_power_and_hit: a Pawn string brings the stats LibKa0s's own reader drops
+- score: a Pawn stat that is several weights here keeps its worth
+- score: a string that is no scale says why, and Retail leaves out what it does not have
+
+### test_answer.lua (10)
+
+- answer: a link comes back read, converted and compared
+- answer_cached_until_signature: a repeat is the same table, until your gear changes
+- answer: a repeat hover makes no garbage
+- answer: your weights and the figure's source take effect at once
+- answer: an item or a worn item that is still loading is pending, and never kept
+- answer: something hidden answers secret, whichever item hides it, and is asked again
+- answer: an item your class can never use has results and no comparison
+- answer: a figure Pawn still owes comes at a later hover, and is not asked for without end
+- answer: closing Pawn's window lets go of figures its scales may have changed
+- answer: turned off, it holds on to nothing; and it never grows without end
 
 ### test_talents.lua (2)
 
@@ -357,9 +386,11 @@ Total.
 | test_compat.lua | 5 |
 | test_catalog.lua | 3 |
 | test_reader.lua | 15 |
-| test_context.lua | 6 |
+| test_context.lua | 7 |
 | test_converter.lua | 19 |
 | test_comparer.lua | 18 |
+| test_score.lua | 12 |
+| test_answer.lua | 10 |
 | test_talents.lua | 2 |
 | test_probe.lua | 21 |
 | test_launcher.lua | 5 |
@@ -380,4 +411,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **234** |
+| **Total** | **257** |

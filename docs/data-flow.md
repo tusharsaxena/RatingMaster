@@ -13,7 +13,7 @@
 | Event | Handler | Why |
 |---|---|---|
 | `PLAYER_REGEN_DISABLED` | `addon:OnEnterCombat`, `addon:OnProbeCombat` | Combat ends test mode; an armed probe reads the fight |
-| `PLAYER_ENTERING_WORLD`, `PLAYER_EQUIPMENT_CHANGED`, `PLAYER_LEVEL_UP`, `PLAYER_LEVEL_CHANGED`, `PLAYER_TALENT_UPDATE`, `PLAYER_SPECIALIZATION_CHANGED`, `TRAIT_CONFIG_UPDATED`, `ACTIVE_COMBAT_CONFIG_CHANGED` | `addon:OnCharacterChanged` | Read the character again, and drop what was worked out for the old one |
+| `PLAYER_ENTERING_WORLD`, `PLAYER_EQUIPMENT_CHANGED`, `PLAYER_LEVEL_UP`, `PLAYER_LEVEL_CHANGED`, `PLAYER_TALENT_UPDATE`, `PLAYER_SPECIALIZATION_CHANGED`, `TRAIT_CONFIG_UPDATED`, `ACTIVE_COMBAT_CONFIG_CHANGED`, `PLAYER_ROLES_ASSIGNED` | `addon:OnCharacterChanged` | Read the character again, and drop what was worked out for the old one |
 | `UNIT_STATS`, `COMBAT_RATING_UPDATE`, `MASTERY_UPDATE`, `PLAYER_REGEN_ENABLED` | `addon:OnCharacterValues` | Read the character's numbers again at the next new item |
 | `MODIFIER_STATE_CHANGED` | the probe's own target | Only while `/rtm probe shift` is armed |
 
@@ -56,7 +56,7 @@ The comparer calls it.
 - `NS.Context` keeps one table about your character: totals, ratings, talents, worn links. A value read outside
   combat is kept through a fight, and a secret never replaces it. Where a client function itself answers secrets in a
   fight, `perPoint` stands in: what one more point was worth when it could last be read.
-- `NS.Context.Signature()` changes with gear, talents, specialization and level, so a result can be kept under it. It
+- `NS.Context.Signature()` changes with gear, talents, specialization, role and level, so a result can be kept under it. It
   also changes when a character first seen in a fight can be read properly.
 - A conversion need not be a straight line, so each is what you have with the item less what you have without it.
   `opts.without` takes the worn item's stats off first. For a swap, convert both items `without` the worn one: the two
@@ -69,7 +69,8 @@ The comparer calls it.
 ## From one item to a comparison
 
 `NS.Comparer.Compare(item, worn, ctx, opts)` answers what wearing the item would change, or nil for one your class can
-never use. `worn` is `{ [slot] = Item }` for the slots `Comparer.Slots(item, ctx)` names. Nothing calls it yet.
+never use. `worn` is `{ [slot] = Item }` for the slots `Comparer.Slots(item, ctx)` names. `NS.Answer`
+calls it.
 
 - First it plans the swap: one item comes off, either of two, both hands, or none. The plan's `mode`, `against` and
   `notes` are words for the tooltip to turn into text. Then each swap is one column of rows, `{ total, change, estimate }`.
@@ -80,6 +81,33 @@ never use. `worn` is `{ [slot] = Item }` for the slots `Comparer.Slots(item, ctx
 - `broken` lists the set bonuses the swap loses. The client's text for an active bonus does not say how many pieces it
   needs, so `sure` is false where the count you have leaves it open.
 - `opts.score(item, off)` gives each column its upgrade figure. `best` needs one for both columns.
+
+## The upgrade figure
+
+`NS.Score.Upgrade(item, off, cfg, ctx)` answers `{ kind, percent, source }`: the new value less the old, over the old.
+`kind` is `up`, `down`, `same` or `empty`; `percent` is never negative.
+
+- *Automatic* uses Pawn when it is loaded and has a scale for you, else your own weights, else there is no figure. While
+  Pawn starts up the answer is `"pending"`, so your weights are not shown for a moment first.
+- Pawn's scale is the one you show for your specialization or talent tree, your own before a built-in one. With
+  neither to go by, it is the class's scale that values the new item highest. LibKa0s picks it.
+- The value read from Pawn counts the enchant and gems, as the rows above the figure do. Pawn's own tooltip lines leave
+  them out, so its percentage can differ.
+- No old value above zero means no percentage. When both sides are worth nothing there is no figure.
+- Own weights are per printed point, and add up: plain attack power counts for `attackPower` and for
+  `rangedAttackPower`. A Pawn string's `Ap`, `SpellPower` and `AllResist` are shared out so that such an item keeps its
+  worth. A stat this client does not have, or no row for, comes back in `skipped`.
+
+## The kept answers
+
+`NS.Answer.For(link)` answers `{ item, result, comparison }`, or nil and why (`"pending"`, `"secret"`, or nothing for
+what is not gear). It is the one call the tooltip needs.
+
+- An answer is kept until `Context.Signature()` or the figure's settings change, or Pawn's window closes. A repeat hover
+  is a table lookup that makes no garbage. `"pending"` and `"secret"` are never kept.
+- What you wear is read once and shared by every item compared with it. After 500 items the store starts afresh.
+- If only the figure is missing, the rest is answered without it and made again at the next ask, ten times at most.
+- The weights are compared as a table, by identity. A settings write stores a new table, so never edit them in place.
 
 ## Test mode
 

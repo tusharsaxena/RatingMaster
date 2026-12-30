@@ -16,6 +16,9 @@ NS.defaults = {
             source = "ka0s", skin = NS.DEFAULT_SKIN, ignorePanel = true, ignoreFonts = false,
             font = "", texture = "", outline = "hud", pickerSeen = false,
         },
+        -- The upgrade figure (modules/Score.lua): where it comes from (auto, pawn, weights, off), and your own
+        -- weights, { [Context.Get().build] = { [Score.Keys() key] = n } }. Written whole, never in place.
+        upgrade = { source = "auto", weights = {} },
     },
     global = {
         schemaVersion = 0,             -- raised by the migration runner (core/Database.lua)

@@ -45,6 +45,15 @@ local function integrations(out)
     out:add(TAG, "launcher: registered=%s shown=%s", Lc:IsRegistered(), Lc:IsShown())
 end
 
+-- The upgrade figure: what it was told to use, what it can use, and how much of your own there is.
+local function figure(out)
+    local cfg, ctx = NS.db.profile.upgrade, NS.Context.Get()
+    local own = 0
+    for _ in pairs(cfg.weights[ctx.build] or {}) do own = own + 1 end
+    out:add(TAG, "upgrade figure: source=%s build=%s weights=%s", cfg.source, ctx.build, own)
+    out:add(TAG, "pawn: loaded=%s ready=%s", NS.Compat.PawnLoaded(), NS.Compat.PawnReady())
+end
+
 --- The sections, in report order (read at RUN time by core/DebugLogSetup.lua's descriptor).
 function NS.Diagnostics.Sections()
     return {
@@ -52,6 +61,7 @@ function NS.Diagnostics.Sections()
         { "settings", settings },
         { "state", state },
         { "integrations", integrations },
+        { "figure", figure },
         { "skin", skin },
         { "rejected", rejected },
     }

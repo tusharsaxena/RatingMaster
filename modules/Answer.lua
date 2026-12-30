@@ -1,0 +1,115 @@
+local _, NS = ...
+-- modules/Answer.lua — everything the tooltip needs to know about a link, worked out once (spec §9).
+--
+--   Answer.For(link) -> { item, result, comparison }, or nil and why
+--     item         modules/Reader.lua's Item
+--     result       what the item gives you, by catalog key: the better or first column's, so that a line's text and the
+--                  block agree; on top of what you wear when there is no comparison
+--     comparison   modules/Comparer.lua's, each column with its upgrade figure; nil when your class can never use it
+--     why          "pending"   something has not loaded yet: ask again
+--                  "secret"    something may not be read now: show nothing
+--                  nil         not something you wear
+--   Answer.Drop()  forget everything
+--
+-- An answer is kept until your gear, talents, specialization, role or level change (Context.Signature), your weights or the
+-- figure's source change, or Pawn's window closes. A repeat hover is one table lookup. "pending" and
+-- "secret" are never kept.
+--
+-- It hears no event and compares settings instead of listening for them. The weights are compared as a table, by
+-- identity: every settings write stores a new one (settings/Schema.lua).
+
+NS.Answer = {}
+local Answer = NS.Answer
+local Compat = NS.Compat
+
+local MOST = 500                         -- items kept: an afternoon at the auction house must not grow for ever
+local TRIES = 10                         -- how often an answer whose figure is pending is made again
+
+local answers, items, tries, held = {}, {}, {}, 0
+local signature, source, weights
+local listening = false
+
+function Answer.Drop()
+    answers, items, tries, held = {}, {}, {}, 0
+end
+
+-- Pawn tells nobody when a scale is edited, but its window has to close before you look at an item again.
+local function listen()
+    if not listening then listening = Compat.OnPawnWindowClosed(function() Answer.Drop() end) end
+end
+
+local function refresh(now)
+    local cfg = NS.db.profile.upgrade
+    if now == signature and cfg.source == source and cfg.weights == weights then return end
+    signature, source, weights = now, cfg.source, cfg.weights
+    Answer.Drop()
+end
+
+local function itemOf(link)
+    local item, why = items[link], nil
+    if not item then
+        item, why = NS.Reader.Read(link)
+        items[link] = item
+    end
+    return item, why
+end
+
+-- What you wear in the slots the item can go in, or nil and "secret".
+local function wornFor(item, ctx)
+    local worn = {}
+    for _, slot in ipairs(NS.Comparer.Slots(item, ctx) or {}) do
+        local link = ctx.worn[slot]
+        if link then
+            local have, why = itemOf(link)
+            if why == "secret" then return nil, why end
+            worn[slot] = have                    -- left out while it loads: Compare then says "pending"
+        end
+    end
+    return worn
+end
+
+-- The whole pipeline once. The last return is "pending" when only the figure is missing.
+local function work(link, ctx)
+    local item, why = itemOf(link)
+    if not item then return nil, why end
+    local worn, whyWorn = wornFor(item, ctx)
+    if not worn then return nil, whyWorn end
+    local cfg, late = NS.db.profile.upgrade, nil
+    local comparison, whyNot = NS.Comparer.Compare(item, worn, ctx, { score = function(one, off)
+        local upgrade, wait = NS.Score.Upgrade(one, off, cfg, ctx)
+        late = late or wait
+        return upgrade
+    end })
+    if whyNot then return nil, whyNot end
+    local result = comparison and comparison.columns[comparison.best or 1].result
+        or NS.Converter.Convert(item.stats, ctx, { item = item })
+    return { item = item, result = result, comparison = comparison }, nil, late
+end
+
+local function keep(link, answer)
+    if held >= MOST then Answer.Drop() end
+    held = held + 1
+    answers[link] = answer
+end
+
+--- @return table|nil answer, string|nil why
+function Answer.For(link)
+    if Compat.IsSecret(link) then return nil, "secret" end
+    if type(link) ~= "string" then return nil end
+    refresh(NS.Context.Signature())
+    local kept = answers[link]
+    if kept ~= nil then return kept or nil end
+    listen()
+    local ctx = NS.Context.Get()
+    refresh(NS.Context.Signature())              -- reading the character can fill a hole a fight left
+    local answer, why, late = work(link, ctx)
+    if why then return nil, why end
+    if late then
+        tries[link] = (tries[link] or 0) + 1
+        if tries[link] < TRIES then return answer end
+    end
+    keep(link, answer or false)
+    return answer
+end
+
+NS.STAND_DOWN[#NS.STAND_DOWN + 1] = Answer.Drop

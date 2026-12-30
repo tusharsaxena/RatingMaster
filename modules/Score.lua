@@ -1,0 +1,239 @@
+local _, NS = ...
+-- modules/Score.lua — the upgrade figure: how much better or worse one item is than what comes off (spec §6.5).
+--
+--   Score.Upgrade(item, off, cfg, ctx) -> Upgrade|nil, "pending"|nil
+--     item, off   an Item (modules/Reader.lua) and the list of Items the swap takes off; empty for an empty slot
+--     cfg         { source = "auto"|"pawn"|"weights"|"off", weights = { [ctx.build] = { [weight key] = n } } }
+--     Upgrade     { kind = "up"|"down"|"same"|"empty", percent, source = "pawn"|"weights" }
+--     "pending"   Pawn is still starting up, or has not read an item yet: ask again
+--   Score.Keys()                           what can be weighed on this client, { { key, label }, ... }
+--   Score.ParseImport(text)                a Pawn scale string as { name, weights, skipped }, or nil and why
+--   Score.ImportInto(weights, build, text) a new weights table with that build's replaced, and ParseImport's answer
+--
+-- The figure is (new less old) / old, and `percent` is never negative: `kind` says which way. Without an old value above
+-- zero there is no percentage. When neither side is worth anything the source knows nothing about these items, and
+-- there is no figure at all.
+--
+-- OWN WEIGHTS are per printed point (a point of rating, not a percentage) and add up: what counts for two
+-- results is weighed once for each, so plain attack power is worth its Attack power weight plus its Ranged attack
+-- power weight. LibKa0s's own scorer knows twelve stats and none of WoW Forever's spell stats, which is why
+-- the wider list is here.
+
+NS.Score = {}
+local Score = NS.Score
+local Compat, Catalog = NS.Compat, NS.Catalog
+local L = NS.L
+
+local NONE = {}
+local SAME = 0.05                        -- percent; less than this would read as 0.0%
+
+-- ── What an item is worth by your own weights ─────────────────────────────────────────────────
+
+local SHOTS = { INVTYPE_RANGED = true, INVTYPE_RANGEDRIGHT = true, INVTYPE_THROWN = true }
+
+-- Weighed beside "Weapon damage per second", which counts for either kind.
+local KINDS = {
+    { key = "meleeDps", label = L["Melee weapon damage per second"] },
+    { key = "rangedDps", label = L["Ranged weapon damage per second"] },
+}
+
+-- Rating points that give the percentage an item prints; nil where the client cannot say.
+local function pointsFor(rating, percent)
+    local each = Compat.Read("number", 1, "GetCombatRatingBonusForCombatRatingValue", rating, 100)
+    return each and each > 0 and percent * 100 / each or nil
+end
+
+local function addInput(into, input, amount, item, ctx)
+    local used = input.unit == "percent" or ctx.skills[input.key]
+        or NS.Context.SkillOf(nil, item.classID, item.subClassID) == input.key
+    if not used then return end
+    for _, key in ipairs(input.gives) do
+        local points = amount
+        if input.unit == "percent" then points = pointsFor(Catalog.Get(key).rating, amount) or 0 end
+        into[key] = (into[key] or 0) + points
+    end
+end
+
+-- The item's stats under the keys that can be weighed.
+local function weighable(item, ctx)
+    local out = {}
+    for key, amount in pairs(item.stats) do
+        local row = Catalog.Get(key)
+        if row and row.group then
+            out[key] = (out[key] or 0) + amount
+        elseif row then
+            addInput(out, row, amount, item, ctx)
+        end
+    end
+    if out.weaponDps then out[SHOTS[item.equipLoc] and "rangedDps" or "meleeDps"] = out.weaponDps end
+    return out
+end
+
+local function byWeights(item, weights, ctx)
+    local points, sum = weighable(item, ctx), 0
+    for key, weight in pairs(weights) do sum = sum + (points[key] or 0) * weight end
+    return sum
+end
+
+function Score.Keys()
+    local out = {}
+    for _, row in ipairs(Catalog.List()) do
+        -- Spirit's regen is a result alone: no item prints it.
+        if row.key ~= "manaRegenResting" then out[#out + 1] = { key = row.key, label = row.label } end
+        if row.key == "weaponDps" then
+            for _, kind in ipairs(KINDS) do out[#out + 1] = kind end
+        end
+    end
+    return out
+end
+
+-- ── Where the value comes from ────────────────────────────────────────────────────────────────
+
+-- A value reader for one swap: function(item) -> number|nil, "pending"|nil.
+local function pawnReader(item, ctx)
+    local scale = Compat.PawnScale(ctx, item.link)
+    if not scale then return nil end
+    return function(one)
+        local value = Compat.PawnValue(one.link, scale)
+        -- Pawn never keeps an item it reads no stat on, so for one of those the answer is final.
+        if not value and next(one.stats) ~= nil then return nil, "pending" end
+        return value
+    end
+end
+
+local function weightsReader(cfg, ctx)
+    local weights = cfg.weights and cfg.weights[ctx.build]
+    if not weights or next(weights) == nil then return nil end
+    return function(one) return byWeights(one, weights, ctx) end
+end
+
+-- The source in use and its reader; nil when there is none, and "pending" while Pawn starts up.
+local function sourceFor(item, cfg, ctx)
+    local want = cfg.source or "auto"
+    if (want == "auto" or want == "pawn") and Compat.PawnLoaded() then
+        if not Compat.PawnReady() then return nil, nil, "pending" end
+        local read = pawnReader(item, ctx)
+        if read then return "pawn", read end
+    end
+    if want == "auto" or want == "weights" then
+        local read = weightsReader(cfg, ctx)
+        if read then return "weights", read end
+    end
+    return nil
+end
+
+-- ── The figure ────────────────────────────────────────────────────────────────────────────────
+
+local function figure(new, old, source)
+    if new == 0 and old == 0 then return nil end
+    local change = new - old
+    if old > 0 then
+        local percent = math.abs(change) / old * 100
+        if percent < SAME then return { kind = "same", percent = 0, source = source } end
+        return { kind = change > 0 and "up" or "down", percent = percent, source = source }
+    end
+    return { kind = (change > 0 and "up") or (change < 0 and "down") or "same", source = source }
+end
+
+--- @return table|nil upgrade, string|nil why
+function Score.Upgrade(item, off, cfg, ctx)
+    local source, read, why = sourceFor(item, cfg or NONE, ctx)
+    if not source then return nil, why end
+    if not off[1] then return { kind = "empty", source = source } end
+    local new, whyNew = read(item)
+    if not new then return nil, whyNew end
+    local old = 0
+    for _, one in ipairs(off) do
+        local value, whyOld = read(one)
+        if not value then return nil, whyOld end
+        old = old + value
+    end
+    return figure(new, old, source)
+end
+
+-- ── A Pawn scale string ───────────────────────────────────────────────────────────────────────
+-- `( Pawn: v1: "name": Key=value, ... )`, the text Pawn's own Export gives.
+
+local PAWN = {
+    Strength = "strength", Agility = "agility", Stamina = "stamina", Intellect = "intellect", Spirit = "spirit",
+    Health = "health", Mana = "mana", Mp5 = "manaRegen", Hp5 = "healthRegen", Armor = "armor",
+    Rap = "rangedAttackPower", HitRating = "hit", CritRating = "crit", HasteRating = "haste", ExpertiseRating = "expertise",
+    Dps = "weaponDps", MeleeDps = "meleeDps", RangedDps = "rangedDps",
+    SpellDamage = "spellDamage", Healing = "healing", HolySpellDamage = "holyDamage", FireSpellDamage = "fireDamage",
+    NatureSpellDamage = "natureDamage", FrostSpellDamage = "frostDamage", ShadowSpellDamage = "shadowDamage",
+    ArcaneSpellDamage = "arcaneDamage", SpellHitRating = "spellHit", SpellCritRating = "spellCrit",
+    SpellHasteRating = "spellHaste", SpellPenetration = "spellPenetration",
+    DefenseRating = "defense", DodgeRating = "dodge", ParryRating = "parry", BlockRating = "block", BlockValue = "blockValue",
+    FireResist = "fireResist", NatureResist = "natureResist", FrostResist = "frostResist", ShadowResist = "shadowResist",
+    ArcaneResist = "arcaneResist",
+    MasteryRating = "mastery", Versatility = "versatility", Leech = "leech", Avoidance = "avoidance", MovementSpeed = "speed",
+}
+
+-- One Pawn stat that is several weights here. Ours add up on such an item, so only what the string's own weights for
+-- `less` leave over is shared out between `into`.
+local SHARED = {
+    { key = "Ap", into = { "attackPower" }, less = { "rangedAttackPower" } },
+    { key = "SpellPower", into = { "spellDamage", "healing" }, less = { "spellDamage", "healing" } },
+    { key = "AllResist", into = { "fireResist", "natureResist", "frostResist", "shadowResist", "arcaneResist" },
+      less = { "fireResist", "natureResist", "frostResist", "shadowResist", "arcaneResist" } },
+}
+local ABOUT = { Class = true, Spec = true }   -- who the scale is for, not a stat
+
+local function known(key) return key ~= nil and (Catalog.Has(key) or key == "meleeDps" or key == "rangedDps") end
+
+local function share(out, row, value)
+    if not known(row.into[1]) then return false end
+    for _, key in ipairs(row.less) do value = value - (out.weights[key] or 0) end
+    if value <= 0 then return true end
+    for _, key in ipairs(row.into) do out.weights[key] = (out.weights[key] or 0) + value / #row.into end
+    return true
+end
+
+local function readPairs(body)
+    local given, skipped = {}, {}
+    for pair in (body .. ","):gmatch("([^,]*),") do
+        local key, value = pair:match("^%s*([%a_][%w_]*)%s*=%s*(%S+)%s*$")
+        local amount = value and value:find("^%-?[%d%.]+$") and tonumber(value) or nil
+        if key and not ABOUT[key] and amount ~= 0 then
+            given[key] = amount
+            if not amount then skipped[#skipped + 1] = key end
+        end
+    end
+    return given, skipped
+end
+
+--- @return table|nil parsed, string|nil why "empty" | "format" | "noStats"
+function Score.ParseImport(text)
+    if type(text) ~= "string" or not text:find("%S") then return nil, "empty" end
+    local name, body = text:match('^%s*%(%s*Pawn%s*:%s*v1%s*:%s*"([^"]*)"%s*:(.-)%)%s*$')
+    if not name then return nil, "format" end
+    local given, skipped = readPairs(body)
+    local out = { name = name, weights = {}, skipped = skipped }
+    local shared = {}
+    for _, row in ipairs(SHARED) do shared[row.key] = row end
+    for key, value in pairs(given) do
+        if known(PAWN[key]) then
+            out.weights[PAWN[key]] = value
+        elseif not shared[key] then
+            skipped[#skipped + 1] = key
+        end
+    end
+    for _, row in ipairs(SHARED) do
+        local value = given[row.key]
+        if value and not share(out, row, value) then skipped[#skipped + 1] = row.key end
+    end
+    table.sort(skipped)
+    if next(out.weights) == nil then return nil, "noStats" end
+    return out
+end
+
+--- Never changes the table it is given: a settings write is what tells modules/Answer.lua the weights moved.
+--- @return table|nil weights, table|string parsedOrWhy
+function Score.ImportInto(weights, build, text)
+    local parsed, why = Score.ParseImport(text)
+    if not parsed then return nil, why end
+    local out = {}
+    for key, list in pairs(weights or NONE) do out[key] = list end
+    out[build] = parsed.weights
+    return out, parsed
+end

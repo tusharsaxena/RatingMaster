@@ -262,6 +262,8 @@ test("reader: an item made for other classes is barred, and one for yours is not
 end)
 
 test("reader: what is not gear, and a client without the reads, answer nothing", function()
+    -- Gear the client says nothing about yet is worth asking about again.
+    assertEqual(select(2, reader("forever", {}).Read(VEST)), "pending")
     assertEqual(read("forever", { info = { "INVTYPE_BAG", 1, 0 }, stats = {}, lines = {} }), nil)
     assertEqual(read("forever", { info = { "", 0, 1 }, stats = {}, lines = {} }), nil)
     local Reader, _, m = reader("forever", vest())

@@ -11,6 +11,8 @@
 | `visibility` | `"always"` | the General visibility row (`always`, `inCombat`, `outOfCombat`, `never`) |
 | `general.fade`, `general.fadeIn`, `general.fadeOut` | `true`, `0.2`, `0.2` | the Window tab |
 | `general.toolScale` | `1` | the Window tab's tool-window size |
+| `upgrade.source` | `"auto"` | nothing yet: `auto`, `pawn`, `weights` or `off` |
+| `upgrade.weights` | `{}` | nothing yet: `{ [build] = { [weight] = n } }`, the build being `MAGE:63` (specialization), `MAGE:2` (talent tree) or `MAGE`; written whole, never in place |
 | `skin.*` | the library's per-client default | the Skin tab and the first-run picker |
 
 ## Session-only state

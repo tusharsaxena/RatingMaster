@@ -22,6 +22,7 @@ The sections, in order:
 - **state**: test mode, and whether tooltips may get this addon's text now (`mayShow`); while stood down,
   one line saying the runtime state was released and nothing else read.
 - **integrations**: the client and the launcher (registered, shown).
+- **figure**: where the upgrade figure is told to come from, your build and how many weights it has, and Pawn (loaded, ready).
 - **skin**: the skin engine's version and the stored and applied choice.
 - **rejected**: any event the client refused to register.
 

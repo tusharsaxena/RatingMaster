@@ -4,7 +4,7 @@ What the addon does not do, or does not know, today. What it leaves alone on pur
 
 ## Still being built
 
-- The addon adds nothing to a tooltip yet. The upgrade figure and the tooltip block come next.
+- The addon adds nothing to a tooltip yet. The tooltip block comes next.
 - Item lines, Summary, Stats, Comparison and Upgrade figure are pages with a sentence and no settings.
 - Test mode turns on and off, and shows nothing: the live preview has not been built. The first-run skin
   picker turns it on too, for the same nothing.
@@ -38,6 +38,16 @@ What the addon does not do, or does not know, today. What it leaves alone on pur
   takes a change of gear, a level or a loading screen to be noticed.
 - An item for other classes gets no comparison only if the client marks its Classes line as one you do not meet, which
   has not been checked in the game. Otherwise it is compared like any other.
+
+## The upgrade figure
+
+- It is about the item, not your whole character, and it can differ from Pawn's own figure, which leaves enchants out.
+- A trinket whose worth is all in a use or proc effect is worth nothing to it.
+- Pawn does not say when a scale is edited. Kept figures are dropped when its window closes, so a change made any
+  other way waits for a change of gear or a `/reload`.
+- A bear is valued as a cat unless you were given the tank role, or show a Pawn scale of your own.
+- Your own weights cannot tell a main-hand weapon from an off-hand one. From a Pawn string, weapon speed, feral attack
+  power, resilience, sockets and armor types are left out and named.
 
 ## Talents that are not counted on WoW Forever
 
