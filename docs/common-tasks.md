@@ -31,6 +31,11 @@
   and `CurvePoint` for the percentage at each rank. No source, no row: list it in `docs/known-limitations.md`.
 - Add a `raises` or `turns` line to `defaults/Talents_Forever.lua`, and move `BUILD` when every row was read again.
 
+## Read another percentage line
+
+- Find a spell with those words in `Spell` at wago.tools, and look its translations up too: when they differ, name one
+  spell for each wording. Add a `percentInput` line to `defaults/Catalog.lua` with the results it is for.
+
 ## Refresh which class can use what
 
 - Read `SkillRaceClassInfo` for each client's build at wago.tools. A class counts when any row of the skill has its bit,

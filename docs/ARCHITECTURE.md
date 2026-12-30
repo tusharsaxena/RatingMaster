@@ -62,8 +62,8 @@ combat through the library (options-ui-§2).
 
 ## Known Limitations
 
-Nothing is added to a tooltip yet, and what the client's conversion functions answer has not been checked in the
-game. Racial traits are not counted. The whole list, with every WoW Forever talent that is left out and why:
+Nothing is added to a tooltip yet, and what the client's conversion functions answer has been read on WoW Forever
+alone, outside combat. The whole list, with every WoW Forever talent that is left out and why:
 [known-limitations.md](known-limitations.md).
 
 ## Documentation map

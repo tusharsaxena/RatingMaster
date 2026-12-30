@@ -13,15 +13,25 @@ What the addon does not do, or does not know, today. What it leaves alone on pur
 ## Reading an item
 
 - A stat that `GetItemStats` leaves out, on a line whose words are in none of the client's strings, is listed as
-  not counted. An effect's own description can be such a line.
+  not counted. An effect's own description can be such a line. The percentage lines for ranged, spell and melee attacks
+  are read by asking the client for the words of a few spells (`spells` in `defaults/Catalog.lua`); a translation that
+  words an item's effect in yet another way is listed as not counted.
+- An enchant is counted when every part of it is a stat under the name the client gives it, as in "Stamina +4 and
+  Armor +32". "Healing Spells +24", "All Stats +4" and enchants that print a percentage are listed as not counted.
+- An item's plain hit counts toward Hit and Ranged hit, and not toward Spell hit. The probe of 2026-12-30 shows that WoW
+  Forever gives it to spells too, so a caster sees too little Spell hit on such an item.
+- Bonuses against one kind of enemy ("+33 Attack Power against Beasts") are listed as not counted and are never added to
+  attack power.
 
 ## Turning stats into results
 
-- What the client's conversion functions answer has not been checked in the game. The probes
+- On WoW Forever the client's conversion functions were read once, on 2026-12-30, at levels 1, 12, 22 and 60. In
+  combat, and on Retail, what they answer has not been checked. The probes
   ([forever-probes.md](forever-probes.md), [retail-probes.md](retail-probes.md)) ask them.
 - Points of Defense are shown as Defense. The dodge, parry and block they bring are not added to those results.
-- Racial traits are not counted. Three on WoW Forever raise a stat by a percentage: The Human Spirit (Spirit), a
-  gnome's Expansive Mind (mana) and a tauren's Endurance (health). Those characters see slightly low numbers.
+- Three racial traits on WoW Forever are counted, for a character of that race: The Human Spirit (10% Spirit), a
+  gnome's Expansive Mind (5% mana) and a tauren's Endurance (5% health). A troll's Regeneration, which raises health
+  regen, is not. Traits that add a flat amount, such as 1% crit, do not change what an item is worth.
 - Mana per 5s (not casting) is all of Spirit's regen. A talent that keeps part of it going while you cast adds that
   part to Mana per 5s too, so the two are not meant to be added together.
 - On Retail no talent is counted unless a client function already includes it, and the parry a tank gets from

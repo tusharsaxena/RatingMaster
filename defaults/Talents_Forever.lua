@@ -1,6 +1,6 @@
 local _, NS = ...
 -- defaults/Talents_Forever.lua — the WoW Forever talents that raise a stat by a percentage, or turn one stat
--- into another. Data only; modules/Context.lua keeps the rows you have points in.
+-- into another, and the racial traits that raise one. Data only; modules/Context.lua keeps the rows that are yours.
 --
 -- Source: the game's own data tables, WoW Forever build 1.60.1.71619, as published by wago.tools and read
 -- 2026-12-30. Each row carries two links: `source`, the talent's effects (which stat, by the effect's aura
@@ -9,6 +9,8 @@ local _, NS = ...
 --
 -- A row:
 --   class, spell, name   whose talent, and its spell, which is how the talent tree names it
+--   race                 in place of `class` for a racial trait: UnitRace's second return. It has one rank, whose
+--                        percentage is in `source`, and `rankSource` says which race has it (RaceMasks)
 --   raises               what it raises: a catalog key, or "itemArmor", the armor printed on items alone
 --   turns, into          the stat it reads and the catalog key it adds to. "regen" is Spirit's mana regen,
 --                        the part of it that goes on while you cast
@@ -85,3 +87,13 @@ turns("SHAMAN", 1223033, "Mindfulness", "regen", "manaRegen", { 17, 33, 50 }, 85
 -- Warlock
 raises("WARLOCK", 18697, "Demonic Embrace", "stamina", { 3, 6, 9, 12, 15 }, 83212)
 raises("WARLOCK", 18731, "Fel Vitality", "mana", { 5, 10, 15 }, 103061)
+
+-- Racial traits
+local function racial(race, spell, name, what, percent)
+    local out = row(nil, spell, name, { percent }, 0)
+    out.race, out.raises = race, what
+    out.rankSource = TABLES .. "SkillLineAbility?build=" .. BUILD .. "&filter[Spell]=" .. spell
+end
+racial("Human", 20598, "The Human Spirit", "spirit", 10)
+racial("Gnome", 20591, "Expansive Mind", "mana", 5)
+racial("Tauren", 20550, "Endurance", "health", 5)

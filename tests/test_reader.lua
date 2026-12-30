@@ -34,6 +34,10 @@ local function reader(client, item, lang)
                 return "Vest", link, 3, 65, 60, "Armor", "Cloth", 1, info[1], 1, 1, info[2], info[3], 1, 0, item.set
             end,
         }
+        if item.spells then
+            m.C_Spell = { GetSpellDescription = function(id) return item.spells[id] end,
+                          RequestLoadSpellData = function(id) item.asked = item.asked or {}; item.asked[id] = true end }
+        end
         m.C_TooltipInfo = { GetHyperlink = function(link)
             asked[#asked + 1] = link
             if not item.lines then return nil end
@@ -63,6 +67,8 @@ local function uncounted(item)
     for i, row in ipairs(item.uncounted) do out[i] = row.kind .. ": " .. row.text end
     return table.concat(out, " / ")
 end
+
+local function enchant(text) return { text, TYPES.ItemEnchantmentPermanent } end
 
 -- The Bloodvine Vest of the design's mockup. GetItemStats is given what the design assumes it answers; the
 -- spell damage and healing are left to the line. The spell hit sentence is in no client string.
@@ -99,7 +105,7 @@ end)
 test("reader_no_double_count: a stat both sources give is counted once", function()
     local item = read("forever", {
         stats = { ITEM_MOD_INTELLECT_SHORT = 13, ITEM_MOD_SPELL_POWER_SHORT = 27, ITEM_MOD_HIT_RATING_SHORT = 8 },
-        lines = { "+13 Intellect", "Equip: Increases spell power by 27.", "Equip: Improves your chance to hit by 1.0%.",
+        lines = { "+13 Intellect", "Equip: Increases spell power by 27.", "Equip: Improves your chance to hit by 0.8%.",
                   "+5 Stamina" },
     })
     -- red under: the lines added to GetItemStats; or the percentage kept beside its own rating
@@ -129,7 +135,6 @@ test("reader: an enchant is counted once, whether or not GetItemStats includes i
 end)
 
 test("reader: an enchant adds to a stat whose own line is a percentage or in words of its own", function()
-    local function enchant(text) return { text, TYPES.ItemEnchantmentPermanent } end
     -- red under: GetItemStats' number alone, which leaves the enchant out
     local hit = read("forever", { stats = { ITEM_MOD_HIT_RATING_SHORT = 16 },
         lines = { "Equip: Improves your chance to hit by 1.6%.", enchant("+10 Hit") } })
@@ -197,6 +202,174 @@ test("reader_use_effect_uncounted: use, proc and unknown effects are listed and 
         .. " / unknown: Equip: +45 Attack Power against Undead. / unknown: Fiery Weapon / unknown: +3 Mystery"
         .. " / unknown: Socket Bonus: something")
     assertEqual(item.uncounted[3].active, true, "a bonus you have now")
+end)
+
+-- ── Items off the probe of 2026-12-30 (WoW Forever), stats and lines as the client gave them ──────
+
+test("reader_enchant_two_stats: an enchant that names two stats counts both, beside the item's own", function()
+    local gloves = {
+        info = { "INVTYPE_HAND", 4, 3 },
+        stats = { ITEM_MOD_AGILITY_SHORT = 5, ITEM_MOD_ATTACK_POWER_SHORT = 12, ITEM_MOD_STAMINA_SHORT = 11, RESISTANCE0_NAME = 162 },
+        lines = { "162 Armor", "+5 Agility", "+11 Stamina", { "Equip: +12 Attack Power.", TYPES.ItemSpellTriggerOnEquip },
+                  enchant("Enchanted: Stamina +4 and Armor +32"), "Durability 35 / 35",
+                  "Equipment Sets: |cFFFFFFFFBase|r" },
+    }
+    local item = read("forever", gloves)
+    -- red under: stamina=11 and armor=162, with the enchant listed as unknown
+    assertEqual(stats(item), "agility=5 armor=194 attackPower=12 rangedAttackPower=12 stamina=15")
+    assertEqual(uncounted(item), "")
+end)
+
+test("reader: an enchant's stat may stand before or after its amount, alone or with others", function()
+    local function gives(text, lang) return stats(read("forever", { lines = { enchant(text) } }, lang)) end
+    assertEqual(gives("Enchanted: Agility +7"), "agility=7")
+    assertEqual(gives("Enchanted: +3 Agility / +3 Stamina"), "agility=3 stamina=3")
+    assertEqual(gives("Enchanted: Stamina +10/Intellect +5/Fire Resistance +8"), "fireResist=8 intellect=5 stamina=10")
+    assertEqual(gives("Enchanted: Stamina -4 and Armor +1,032"), "armor=1032 stamina=-4")
+    assertEqual(gives("Verzaubert: Ausdauer +4 und Rüstung +32", "deDE"), "armor=32 stamina=4")
+    assertEqual(gives("마법부여: 체력 +4 / 방어도 +32", "koKR"), "armor=32 stamina=4")
+    assertEqual(gives("Чары: +4 к выносливости и +32 к броне", "ruRU"), "armor=32 stamina=4")
+    assertEqual(gives("附魔：耐力 +4，护甲 +32", "zhCN"), "armor=32 stamina=4")
+end)
+
+test("reader: a gem that names two of Retail's stats counts both", function()
+    local item = read("retail", { stats = { ITEM_MOD_STAMINA_SHORT = 100 },
+        lines = { "+100 Stamina", { "+20 Critical Strike and +5 Stamina", TYPES.GemSocketEnchantment } } })
+    assertEqual(stats(item), "crit=20 stamina=105")
+end)
+
+test("reader: an enchant with a part nobody can name is listed whole and never half counted", function()
+    for _, text in ipairs({ "Enchanted: Stamina +4 and Mystery +32", "Enchanted: Stamina and Armor +5", "Enchanted: Block +2%",
+                            "Enchanted: Stamina +10/Healing Spells +24", "Enchanted: Stamina +4 plus Armor +32" }) do
+        local item = read("forever", { lines = { enchant(text) } })
+        assertEqual(stats(item), "", text)
+        assertEqual(uncounted(item), "unknown: " .. text)
+    end
+    -- The Korean enchant is worth 15 block value, in the words the client has for block chance.
+    assertEqual(stats(read("forever", { lines = { enchant("마법부여: 체력 +20/방패 막기 +15") } }, "koKR")), "")
+    -- German has one word for block chance and block value.
+    local item = read("forever", { lines = { enchant("Verzaubert: Ausdauer +4 und Blocken +5") } }, "deDE")
+    assertEqual(stats(item), "")
+    assertEqual(#item.uncounted, 1)
+end)
+
+local WORDINGS = {                               -- the client's own descriptions of the spells the catalog names
+    [22780] = "Improves your chance to hit with ranged weapons by 3.0%.",
+    [23727] = "Improves your chance to hit with spells by 1.0%.",
+    [9132] = "Improves your chance to get a critical strike with ranged weapons by 1.0%.",
+    [7597] = "Improves your chance to get a critical strike with melee attacks by 1.0%.",
+    [1318954] = "Improves your chance to get a Critical Strike with Melee and Ranged attacks by 1.0%.",
+    [18384] = "Improves your chance to get a critical strike with spells by 1.0%.",
+}
+
+local function sash()
+    return {
+        info = { "INVTYPE_WAIST", 4, 3 }, spells = WORDINGS,
+        stats = { ITEM_MOD_AGILITY_SHORT = 15, ITEM_MOD_INTELLECT_SHORT = 6, ITEM_MOD_STAMINA_SHORT = 14, RESISTANCE0_NAME = 199 },
+        lines = { "199 Armor", "+15 Agility", "+14 Stamina", "+6 Intellect",
+                  { "Equip: Improves your chance to hit with ranged weapons by 1.0%.", TYPES.ItemSpellTriggerOnEquip },
+                  "Durability 40 / 40" },
+    }
+end
+
+test("reader_ranged_hit_percent: the percentage lines for one kind of attack are read by the client's words", function()
+    local item = read("forever", sash())
+    assertEqual(stats(item), "agility=15 armor=199 intellect=6 rangedHitPercent=1 stamina=14")
+    assertEqual(uncounted(item), "")
+    item = read("forever", { spells = WORDINGS, lines = {
+        "Equip: Improves your chance to hit with spells by 1.0%.",
+        "Equip: Improves your chance to get a critical strike with ranged weapons by 2.0%.",
+        "Equip: Improves your chance to get a critical strike with melee attacks by 3.0%.",
+        "Equip: Improves your chance to get a critical strike with melee and ranged attacks by 4.0%.",
+        "Equip: Improves your chance to get a critical strike with spells by 5.0%.",
+        "Equip: Improves your chance to hit with Off Hand attacks by 2.0%." } })
+    assertEqual(stats(item), "meleeCritPercent=3 physicalCritPercent=4 rangedCritPercent=2 spellCritPercent=5 spellHitPercent=1")
+    assertEqual(uncounted(item), "unknown: Equip: Improves your chance to hit with Off Hand attacks by 2.0%.")
+end)
+
+test("reader: a ranged percentage stands beside a hit rating and repeats only a ranged one", function()
+    local item = sash()
+    item.stats.ITEM_MOD_HIT_RATING_SHORT = 16
+    table.insert(item.lines, "Equip: Improves your chance to hit by 1.6%.")
+    -- red under: the ranged 1% dropped as a second telling of the 16
+    assertEqual(stats(read("forever", item)), "agility=15 armor=199 hit=16 intellect=6 rangedHit=16 rangedHitPercent=1 stamina=14")
+    item = sash()
+    item.stats.ITEM_MOD_HIT_RANGED_RATING_SHORT = 10
+    assertEqual(stats(read("forever", item)), "agility=15 armor=199 intellect=6 rangedHit=10 stamina=14")
+end)
+
+test("reader: a spell's words still on their way make a percentage line wait, but not for ever", function()
+    local item = sash()
+    item.spells = { [22780] = "" }
+    local Reader = reader("forever", item)
+    assertEqual(select(2, Reader.Read(VEST)), "pending")
+    assertEqual(item.asked[22780], true, "and the client is asked for them")
+    item.spells[22780] = WORDINGS[22780]
+    assertEqual(Reader.Read(VEST).stats.rangedHitPercent, 1)
+    item = sash()
+    item.spells = { [22780] = "" }
+    Reader = reader("forever", item)
+    local got
+    for _ = 1, 20 do got = got or Reader.Read(VEST) end
+    assertEqual(uncounted(got), "unknown: Equip: Improves your chance to hit with ranged weapons by 1.0%.")
+    -- An item without such a line never waits.
+    table.remove(item.lines, 5)
+    assertTrue(reader("forever", item).Read(VEST) ~= nil)
+end)
+
+test("reader: a resistance GetItemStats names twice is counted once", function()
+    local item = read("forever", {
+        info = { "INVTYPE_SHOULDER", 4, 2 },
+        stats = { ITEM_MOD_AGILITY_SHORT = 15, ITEM_MOD_NATURE_RESISTANCE_SHORT = 10, ITEM_MOD_STAMINA_SHORT = 9,
+                  RESISTANCE0_NAME = 111, RESISTANCE3_NAME = 10 },
+        lines = { "111 Armor", "+15 Agility", "+9 Stamina", "+10 Nature Resistance", "Durability 60 / 60" },
+    })
+    assertEqual(stats(item), "agility=15 armor=111 natureResist=10 stamina=9")
+    assertEqual(uncounted(item), "")
+end)
+
+test("reader: attack power against one kind of enemy is listed and is no attack power", function()
+    local item = read("forever", {
+        info = { "INVTYPE_2HWEAPON", 2, 6 },
+        stats = { ITEM_MOD_AGILITY_SHORT = 26, ITEM_MOD_ATTACK_POWER_VS_BEAST_SHORT = 33,
+                  ITEM_MOD_DAMAGE_PER_SECOND_SHORT = 53.030303955078, ITEM_MOD_HIT_RATING_SHORT = 16 },
+        lines = { { "140 - 210 Damage", 0, "Speed 3.30" }, "(53.0 damage per second)", "+26 Agility",
+                  { "Equip: Improves your chance to hit by 1.6%.", TYPES.ItemSpellTriggerOnEquip },
+                  { "Equip: +33 Attack Power against Beasts.", TYPES.ItemSpellTriggerOnEquip }, "Durability 100 / 100" },
+    })
+    assertEqual(stats(item), "agility=26 hit=16 rangedHit=16 weaponDps=53.030303955078 weaponSpeed=3.3")
+    assertEqual(uncounted(item), "unknown: Equip: +33 Attack Power against Beasts.")
+end)
+
+test("reader: armor printed on two lines and given as one number is that number", function()
+    local item = read("forever", { info = { "INVTYPE_WRIST", 4, 2 },
+        stats = { ITEM_MOD_SPELL_POWER_SHORT = 3, RESISTANCE0_NAME = 45 },
+        lines = { "15 Armor", "+30 Armor",
+                  "Equip: Increases damage and healing done by magical spells and effects by up to 3." } })
+    assertEqual(stats(item), "armor=45 healing=3 spellDamage=3")
+end)
+
+test("reader: a rating the item prints as a percentage does not answer for another line's number", function()
+    local lines = { "Equip: Improves your chance to hit by 1.6%.", "Equip: +16 Mystery." }
+    local item = read("forever", { stats = { ITEM_MOD_HIT_RATING_SHORT = 16 }, lines = lines })
+    assertEqual(uncounted(item), "unknown: Equip: +16 Mystery.")
+    lines[2] = enchant("Enchanted: Mystery +16")
+    item = read("forever", { stats = { ITEM_MOD_HIT_RATING_SHORT = 16 }, lines = lines })
+    assertEqual(uncounted(item), "unknown: Enchanted: Mystery +16")
+    -- GetItemStats leaves enchants out on this client, so its numbers are never an enchant's.
+    item = read("forever", { stats = { ITEM_MOD_HIT_RATING_SHORT = 16 }, lines = { lines[2] } })
+    assertEqual(uncounted(item), "unknown: Enchanted: Mystery +16")
+end)
+
+test("reader_pending: an item the client knows nothing of yet is pending, whatever it says of its stats", function()
+    for _, given in ipairs({ {}, false }) do
+        local item = { stats = given or nil, lines = {}, name = "Retrieving item information" }
+        local got, why = reader("forever", item).Read(VEST)
+        assertEqual(got, nil)
+        assertEqual(why, "pending")
+        item.unloaded = true
+        assertEqual(select(2, reader("forever", item).Read(VEST)), "pending")
+    end
 end)
 
 test("reader_localized_strings: a German client reads the same item from its own words", function()

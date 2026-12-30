@@ -42,9 +42,15 @@ not gear.
   unless the printed amounts show it is in already.
 - `NS.LineText` knows a line by the client's own strings. A string and a line are both brought to one shape
   ("+13 Intellect" and "%c%s Intellect" are "+# intellect"), so a line is one table lookup in any language. The table is
-  built on the first read, about 3 ms offline; one item then takes about 0.3 ms.
+  built on the first read, about 4 ms offline with the client's real strings; one item then takes about 0.3 ms.
+- An equip effect prints its spell's description, which no string holds. `Catalog.INPUTS` names those spells and the
+  client is asked for the words. While they are on their way, an item with an unread percentage answers `"pending"`, ten
+  times at most.
+- An enchant joins its stats in one line ("Stamina +4 and Armor +32"). It is split at the client's own "%s and %s" and at
+  `/` and commas, and counts only if every part is a stat with a name the client gave.
 - Use and proc effects, set bonuses, and lines that look like a stat but match no string go in `uncounted`. A line
-  whose number `GetItemStats` already gave is left out of it.
+  whose number `GetItemStats` already gave is left out of it, unless another line said that number as a percentage. On
+  WoW Forever an enchant's line is never left out this way.
 - `stats` uses the catalog's keys. Hit, crit, haste and the like hold the rating on the item there; the converter turns
   them into percentages. `Catalog.INPUTS` holds the few item stats that are no result: percentages printed on the
   item, and one weapon skill each.
@@ -66,7 +72,7 @@ The comparer calls it.
 - A conversion need not be a straight line, so each is what you have with the item less what you have without it.
   `opts.without` takes the worn item's stats off first. For a swap, convert both items `without` the worn one: the two
   totals then differ by exactly what changes.
-- A talent that raises an attribute is applied before the attribute is converted; one that raises a whole result
+- A talent or racial trait that raises an attribute is applied before the attribute is converted; one that raises a whole result
   (health, mana, block value) is applied last. `from` keeps the points printed on the item and the talent's spell.
 - `estimate` is true only for a published formula. There is none today: every number is the client's or comes from
   Blizzard's own interface code and data.

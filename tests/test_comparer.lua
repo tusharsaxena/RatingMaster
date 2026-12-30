@@ -47,7 +47,7 @@ test("compare_single: against the item in that slot, stat by stat", function()
         { [5] = gear("old", "INVTYPE_CHEST", { intellect = 10, armor = 92, stamina = 5 }) })
     assertEqual(shape(got), "single chest 1 ")
     row(got, 1, "mana", 195, 45)
-    row(got, 1, "spellHit", 2, 2)
+    row(got, 1, "spellHit", 1.6, 1.6)
     row(got, 1, "health", 0, -50)                          -- red under: only the new item's stats walked
     assertEqual(got.columns[1].rows.armor.change, 0)
     assertEqual(got.columns[1].rows.healing, nil, "a stat neither has is left out")

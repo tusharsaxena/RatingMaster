@@ -2,12 +2,14 @@
 -- client whose stat functions answer simple sums. Returns character(client, who) -> NS, mock, who. A case
 -- changes `who` and fires the event the game would.
 --
--- The two rating figures are the owner's RatingBuster screenshot (level 60): 16 spell hit rating is 2%, 28
--- spell crit rating is 2%. Everything else is made up to make the sums easy to read.
+-- The rating figures are WoW Forever's own, read by /rtm probe on 2026-12-30 and the same at levels 1, 12, 22 and
+-- 60: 16 spell hit rating is 1.6%, 28 spell crit rating is 2%. Everything else is made up to make the sums easy
+-- to read.
 local T = _G.RTM_TEST
 local Client = dofile("tests/_kit/mock_client.lua")
 
-local PER_PERCENT = { [6] = 8, [7] = 8, [8] = 8, [9] = 14, [10] = 14, [11] = 14, [18] = 10, [20] = 10 }
+local PER_PERCENT = { [3] = 12, [4] = 15, [5] = 5, [6] = 10, [7] = 10, [8] = 10, [9] = 14, [10] = 14, [11] = 14,
+                      [18] = 10, [20] = 10, [24] = 10 }
 
 local function defaults(who)
     who.class = who.class or "MAGE"
@@ -29,6 +31,7 @@ local function install(m, who)
     end, __newindex = function(_, k, v) _G[k] = v end })
     m.InCombatLockdown = function() return who.fighting == true end
     m.UnitClass = function() return who.class, who.class end
+    m.UnitRace = function() return who.race or "Orc", who.race or "Orc", 2 end
     m.UnitLevel = function() return who.level end
     m.UnitStat = function(_, index) return who.hide(who.stats[index]), who.hide(who.stats[index]) end
     m.UnitHPPerStamina = function() return 10 end

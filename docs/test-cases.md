@@ -88,7 +88,7 @@ Total.
 - catalog_clients: a stat is listed on the clients that have it and on no other
 - catalog: Has answers for this client, and no for a key it does not know
 
-### test_reader.lua (17)
+### test_reader.lua (29)
 
 - reader_vest: the design's vest reads as printed, with its set bonus not counted
 - reader_no_double_count: a stat both sources give is counted once
@@ -99,6 +99,18 @@ Total.
 - reader_uses_full_link: every client read gets the link whole, never the item id
 - reader_pending: an item the client has not got yet answers pending, and reads once it has
 - reader_use_effect_uncounted: use, proc and unknown effects are listed and never counted
+- reader_enchant_two_stats: an enchant that names two stats counts both, beside the item's own
+- reader: an enchant's stat may stand before or after its amount, alone or with others
+- reader: a gem that names two of Retail's stats counts both
+- reader: an enchant with a part nobody can name is listed whole and never half counted
+- reader_ranged_hit_percent: the percentage lines for one kind of attack are read by the client's words
+- reader: a ranged percentage stands beside a hit rating and repeats only a ranged one
+- reader: a spell's words still on their way make a percentage line wait, but not for ever
+- reader: a resistance GetItemStats names twice is counted once
+- reader: attack power against one kind of enemy is listed and is no attack power
+- reader: armor printed on two lines and given as one number is that number
+- reader: a rating the item prints as a percentage does not answer for another line's number
+- reader_pending: an item the client knows nothing of yet is pending, whatever it says of its stats
 - reader_localized_strings: a German client reads the same item from its own words
 - reader: words one language uses for two stats are not guessed between
 - reader: a weapon's damage per second and speed, and none of its extra damage twice
@@ -122,9 +134,9 @@ Total.
 - context: what your own weights are kept under: class and tree, class and specialization, or class alone
 - context: Retail keeps its specialization and reads no talent table
 
-### test_converter.lua (20)
+### test_converter.lua (21)
 
-- convert_spell_hit_16_is_2: 16 spell hit rating is 2%
+- convert_spell_hit_16_is_1_6: 16 spell hit rating is 1.6%
 - convert_spell_crit_28_is_2: 28 spell crit rating is 2%, and says what it came from
 - convert_int_13_mana_202_8: 13 Intellect with a talent worth 4% is 202.8 mana
 - convert_first_20_stat_points: the first 20 give one each
@@ -139,6 +151,7 @@ Total.
 - convert: Agility gives crit, dodge, armor and both attack powers on WoW Forever
 - convert: Spirit's mana regen is its own result, and a talent sends part of it on while you cast
 - convert: a talent that raises a whole result raises its parts with it
+- convert_racial: a race's own percentage counts for that race alone, and with its talents
 - convert: item armor is raised alone, and only for the class whose talent it is
 - convert: a printed percentage needs no conversion and joins every result it is for
 - convert: weapon skill counts for the weapon you hold, or the one you are looking at
@@ -395,9 +408,9 @@ Total.
 | test_slash.lua | 8 |
 | test_compat.lua | 5 |
 | test_catalog.lua | 3 |
-| test_reader.lua | 17 |
+| test_reader.lua | 29 |
 | test_context.lua | 11 |
-| test_converter.lua | 20 |
+| test_converter.lua | 21 |
 | test_comparer.lua | 18 |
 | test_score.lua | 13 |
 | test_answer.lua | 12 |
@@ -421,4 +434,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **267** |
+| **Total** | **280** |

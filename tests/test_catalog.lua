@@ -31,6 +31,12 @@ test("catalog: every row has a group, a format and a label, and no key is used t
     for _, row in ipairs(NS.Catalog.INPUTS) do
         assertTrue(not seen[row.key], row.key .. " twice")
         for _, key in ipairs(row.gives) do assertTrue(seen[key], row.key .. " gives an unknown " .. key) end
+        -- A percentage and the rating it repeats must be for the same results, or a line is dropped that said more.
+        for _, key in ipairs(row.repeats and row.gives or {}) do
+            local has = false
+            for _, stat in ipairs(NS.Catalog.Get(key).stats) do has = has or stat == row.repeats end
+            assertTrue(has, row.key .. ": " .. row.repeats .. " is not in " .. key)
+        end
     end
 end)
 

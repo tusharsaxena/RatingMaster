@@ -110,7 +110,8 @@ end
 
 -- ── Joining the two ───────────────────────────────────────────────────────────────────────────
 
--- What GetItemStats counted that no matched line accounts for, per GetItemStats key.
+-- What GetItemStats counted that no matched line accounts for, per GetItemStats key. A rating the item prints as a
+-- percentage is accounted for by that line.
 local function leftOver(read, stats)
     local out = {}
     for stat, value in pairs(stats or {}) do
@@ -120,12 +121,17 @@ local function leftOver(read, stats)
             out[stat] = Compat.SettleStat(value, value, own, added) - own - added
         end
     end
+    for _, row in ipairs(Catalog.INPUTS) do
+        if row.repeats and read.own[row.key] then out[row.repeats] = nil end
+    end
     return out
 end
 
 -- Whether an unmatched line is only GetItemStats' number in words no client string holds: one of the
--- line's numbers is an amount still unaccounted for. Each amount answers for one line.
+-- line's numbers is an amount still unaccounted for. Each amount answers for one line, and none for an enchant's
+-- where GetItemStats leaves enchants out.
 local function accounted(line, left)
+    if line.kind == "added" and not Compat.StatsMayHoldEnchants() then return false end
     for _, n in ipairs(LineText.Numbers(line.text)) do
         for stat, value in pairs(left) do
             if n ~= 0 and math.abs(value - n) < 0.001 then
@@ -151,14 +157,36 @@ end
 
 -- The item's own line that prints a percentage GetItemStats already gave as a rating is the same stat twice. An
 -- enchant's is not: GetItemStats leaves enchants out.
-local function dropTwins(stats, sum, added)
+local function dropTwins(out, stats, added)
     for _, row in ipairs(Catalog.INPUTS) do
-        if row.unit == "percent" and stats[row.key] then
-            for _, key in ipairs(row.gives) do
-                if sum[key] then stats[row.key] = added[row.key] end
-            end
+        if row.repeats and stats and stats[row.repeats] then out[row.key] = added[row.key] end
+    end
+end
+
+-- Whether a percentage nobody could read may only be waiting for a spell's words. Asked a few times at most: the
+-- client may never answer, and the item is better shown with the line listed as not counted.
+local waits = 10
+local function awaited(read, missing)
+    if not missing or waits == 0 then return false end
+    for _, line in ipairs(read.unmatched) do
+        if line.text:find("%", 1, true) then
+            waits = waits - 1
+            return true
         end
     end
+    return false
+end
+
+-- The two sources made into one table of stats. Lines neither could explain are noted on the way.
+local function join(read, stats)
+    local sum, most = fromStats(stats)
+    local left = leftOver(read, stats)
+    for _, line in ipairs(read.unmatched) do
+        if not accounted(line, left) then note(read, "unknown", line) end
+    end
+    local out = settle(read, sum, most)
+    dropTwins(out, stats, read.added)
+    return out
 end
 
 --- @param link string the item's full link
@@ -173,15 +201,10 @@ function Reader.Read(link)
     local lines, whyLines = Compat.ItemLines(link)
     if whyLines or not (lines or stats) then return nil, whyLines or "pending" end
 
+    local missing = LineText.Refresh()
     local read = readLines(lines or {})
-    if read.pending then return nil, "pending" end
-    local sum, most = fromStats(stats)
-    local left = leftOver(read, stats)
-    for _, line in ipairs(read.unmatched) do
-        if not accounted(line, left) then note(read, "unknown", line) end
-    end
-    local out = settle(read, sum, most)
-    dropTwins(out, sum, read.added)
+    if read.pending or awaited(read, missing) then return nil, "pending" end
+    local out = join(read, stats)
     if read.set then read.set.id = facts.setID end
     return { link = link, equipLoc = facts.equipLoc, classID = facts.classID, subClassID = facts.subClassID,
              stats = out, uncounted = read.uncounted, set = read.set, barred = read.barred }

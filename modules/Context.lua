@@ -8,7 +8,7 @@ local _, NS = ...
 --   Context.Invalidate()        read everything again on the next ask
 --
 -- ctx = {
---   class, level                          "MAGE", 60
+--   class, race, level                    "MAGE", "Gnome", 60
 --   spec, primary                         Retail: specialization id, the main attribute's index
 --   tree                                  WoW Forever: the talent tree with the most of your points; nil on a tie
 --   role                                  "TANK" | "HEALER" | "DAMAGER"
@@ -131,12 +131,18 @@ local function readHands()
     ctx.titansGrip = ctx.spec == FURY
 end
 
--- The talent rows you have points in. Answers them as text for the signature.
+-- Your ranks of one row: a talent's points, or the one rank of your race's own trait.
+local function rankOf(row, ranks)
+    if row.race then return row.race == ctx.race and 1 or nil end
+    return row.class == ctx.class and ranks[row.spell] or nil
+end
+
+-- The talent and racial rows that are yours. Answers them as text for the signature.
 local function readTalents()
     local raises, turns, said = {}, {}, {}
     local ranks = ctx.formulas and Compat.TalentRanks() or {}
     for _, row in ipairs(ctx.formulas and NS.Talents_Forever.ROWS or {}) do
-        local rank = row.class == ctx.class and ranks[row.spell]
+        local rank = rankOf(row, ranks)
         local percent = rank and row.ranks[math.min(rank, #row.ranks)]
         if percent then
             said[#said + 1] = row.spell .. "=" .. rank
@@ -202,6 +208,7 @@ local function readWho()
     if Compat.InCombatLockdown() then settling = true end                -- what is read now is read again after it
     ctx.formulas = Compat.ForClient(FOREVER) and NS.Formulas_Forever or nil
     ctx.class = Compat.Read("string", 2, "UnitClass", "player") or ctx.class
+    ctx.race = Compat.Read("string", 2, "UnitRace", "player") or ctx.race
     ctx.level = Compat.Read("number", 1, "UnitLevel", "player") or ctx.level
     readSpecialization()
     local part = ctx.spec or ctx.tree

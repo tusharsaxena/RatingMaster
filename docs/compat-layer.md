@@ -34,7 +34,7 @@ A return of these four may be secret, and none of them looks at one. What the cl
 
 ## What an item gives (`core/CompatStats.lua`)
 
-These four guard every value themselves, so what they return is plain.
+These guard every value themselves, so what they return is plain.
 
 | Member | Answers |
 |---|---|
@@ -42,6 +42,8 @@ These four guard every value themselves, so what they return is plain.
 | `ItemStats(link)` | `C_Item.GetItemStats`' plain numbers by key, or nil |
 | `ItemLines(link)` | the item's tooltip lines: text, right text, kind, whether the client grayed it, and whether it names classes or races you are not; or nil and why |
 | `SettleStat(sum, most, own, added)` | one amount out of `GetItemStats`' and the printed one |
+| `StatsMayHoldEnchants()` | whether `GetItemStats`' numbers could have an enchant's in them: no on WoW Forever |
+| `SpellText(spell)` | a spell's description in the player's language, or nil and `"pending"` while the client fetches it |
 
 ## Your character (`core/CompatStats.lua`)
 

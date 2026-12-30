@@ -3,6 +3,8 @@ local _, NS = ...
 --
 --   LineText.Match(text)   the stats a line gives as { { key, amount }, ... }; an empty list for a line
 --                          that is known and gives no stat; nil for a line no client string writes
+--   LineText.Refresh()     ask again for the words the client had not fetched; true while some are missing. Once
+--                          before each item, since they come late
 --   LineText.Numbers(text) the numbers in a line, in order
 --   LineText.Plain(text)   the line without color codes and pictures
 --   LineText.Trigger(text) "equip" | "use" | "proc" by the line's first words, else nil
@@ -13,6 +15,12 @@ local _, NS = ...
 -- A string the client writes a line with ("%c%s Intellect") and the line itself ("+13 Intellect") are both
 -- brought to one shape, "+# intellect", so a line is found by one table lookup in any language and no
 -- English is typed here. The table is built once, on the first read: strings do not change in a session.
+-- An equip effect prints its spell's description instead, so those words are asked for by the spell's id
+-- (Catalog.INPUTS' `spells`). The client fetches them, and they are added when they arrive.
+--
+-- An enchant's words are in no string either: "Stamina +4 and Armor +32". A stat's name is known before its amount
+-- as well as after, and a line that joins several is read part by part. Unless every part is a stat with a
+-- name the client gave, the line gives nothing and is listed as not counted.
 
 NS.LineText = {}
 local LineText = NS.LineText
@@ -61,6 +69,15 @@ local function global(name)
     local text = Compat.Resolve(name)
     if Compat.IsSecret(text) or type(text) ~= "string" or text == "" then return nil end
     return text
+end
+
+-- The words after a trigger ("Equip: "), or nil when the line does not start with it.
+local function after(text, name)
+    local prefix = global(name)
+    if not prefix then return nil end
+    prefix = LineText.Plain(prefix)
+    if text:sub(1, #prefix) ~= prefix then return nil end
+    return (text:sub(#prefix + 1):gsub("^%s+", ""))
 end
 
 local PLACE = 99000000        -- a number no string holds: PLACE + n stands for the string's nth argument
@@ -144,12 +161,32 @@ end
 
 -- A string by name, and for "..._INCREASE" the "..._DECREASE" beside it.
 local function learnNamed(key, name, which)
-    local format = global(name)
+    -- Match reads what follows "Equip:", and an enchant with the same words has no "Equip:" at all.
+    local function words(from)
+        local format = global(from)
+        return format and (after(format, "ITEM_SPELL_TRIGGER_ONEQUIP") or format)
+    end
+    local format = words(name)
     if format then learn(key, name, format, 1, which) end
     local less = name:match("^(.*)_INCREASE$")
     -- The healing-and-damage string has "INCREASE" twice, and its mixed forms are left alone.
-    local lessFormat = less and which == 1 and not less:find("_INCREASE", 1, true) and global(less .. "_DECREASE")
+    local lessFormat = less and which == 1 and not less:find("_INCREASE", 1, true) and words(less .. "_DECREASE")
     if lessFormat then learn(key, less .. "_DECREASE", lessFormat, -1, 1) end
+end
+
+local NAME_FIRST = "%3$s %1$c%2$s"        -- as enchants write it: the stat's name, sign, amount
+
+local waiting                  -- { key, spell } for each description the client has not fetched yet
+
+-- A spell's description in place of a string: it holds an amount already, and that is the place.
+local function learnSpell(key, spell)
+    local words, why = Compat.SpellText(spell)
+    if not words then
+        if why then waiting[#waiting + 1] = { key = key, spell = spell } end
+        return
+    end
+    local text, numbers = shape(words)
+    if #numbers == 1 then add(text, { PLACE + 1 }, "spell " .. spell, { key = key, at = 1, sign = 1 }) end
 end
 
 local function learnRow(row)
@@ -157,12 +194,14 @@ local function learnRow(row)
     for _, stat in ipairs(row.stats) do
         local name = global(stat)
         if plus and name then learn(row.key, stat, plus, 1, 1, name) end
+        if name then learn(row.key, stat, NAME_FIRST, 1, 1, name) end
         local sentence = stat:match("^(ITEM_MOD_.*)_SHORT$")
         if sentence then learnNamed(row.key, sentence, 1) end
     end
     for _, line in ipairs(row.lines) do
         if type(line) == "table" then learnNamed(row.key, line[1], line[2]) else learnNamed(row.key, line, 1) end
     end
+    for _, spell in ipairs(row.spells or {}) do learnSpell(row.key, spell) end
     local single = row.school and global("ITEM_RESIST_SINGLE")
     for _, school in ipairs(single and row.school or {}) do
         local name = global(school)
@@ -180,12 +219,28 @@ local function learnExtraDamage()
     end
 end
 
+local function judge()
+    for _, entry in pairs(known) do entry.unclear = unclear(entry) end
+end
+
 local function build()
-    known = {}
+    known, waiting = {}, {}
     for _, row in ipairs(NS.Catalog.List()) do learnRow(row) end
     for _, row in ipairs(NS.Catalog.Inputs()) do learnRow(row) end
     learnExtraDamage()
-    for _, entry in pairs(known) do entry.unclear = unclear(entry) end
+    judge()
+end
+
+function LineText.Refresh()
+    if not known then
+        build()
+    elseif waiting[1] then
+        local asked = waiting
+        waiting = {}
+        for _, one in ipairs(asked) do learnSpell(one.key, one.spell) end
+        if #waiting < #asked then judge() end
+    end
+    return waiting[1] ~= nil
 end
 
 -- ── Reading a line ────────────────────────────────────────────────────────────────────────────
@@ -203,15 +258,6 @@ local function lookup(text)
 end
 
 local TRIGGERS = { equip = "ITEM_SPELL_TRIGGER_ONEQUIP", use = "ITEM_SPELL_TRIGGER_ONUSE", proc = "ITEM_SPELL_TRIGGER_ONPROC" }
-
--- The words after a trigger ("Equip: "), or nil when the line does not start with it.
-local function after(text, name)
-    local prefix = global(name)
-    if not prefix then return nil end
-    prefix = LineText.Plain(prefix)
-    if text:sub(1, #prefix) ~= prefix then return nil end
-    return (text:sub(#prefix + 1):gsub("^%s+", ""))
-end
 
 --- @return string|nil kind, string|nil rest the words after the trigger
 function LineText.Trigger(text)
@@ -241,6 +287,55 @@ local function capture(text, name)
     if p then return LineText.Plain(text):match(p) end
 end
 
+-- What stands between two stats: the client's own "%s and %s", and the marks its enchants use in place of a word.
+local MARKS = { "/", ", ", "，", "、" }
+
+local function split(text, mark)
+    local out, from = {}, 1
+    while true do
+        local at, to = text:find(mark, from, true)
+        out[#out + 1] = LineText.Plain(text:sub(from, (at or 0) - 1))
+        if not at then return out end
+        from = to + 1
+    end
+end
+
+local function splitAll(parts, mark)
+    local out = {}
+    for _, part in ipairs(parts) do
+        for _, piece in ipairs(split(part, mark)) do out[#out + 1] = piece end
+    end
+    return out
+end
+
+-- WoW Forever prints a rating as a percentage, enchants included. A bare number beside such a name is another stat a
+-- translation calls the same (Korean: "Block Value +15" in the words for block chance).
+local FOREVER = { "forever" }
+local function doubtful(gives)
+    if not Compat.ForClient(FOREVER) then return false end
+    for _, give in ipairs(gives) do
+        if NS.Catalog.Get(give[1]).rating then return true end
+    end
+    return false
+end
+
+-- "Stamina +4 and Armor +32": every part a stat, or nothing.
+local function several(text)
+    local parts = { LineText.Plain(text) }
+    local joined = global("COVENANT_RENOWN_TOAST_REWARD_COMBINER")
+    local word = joined and joined:match("%%%d*%$?s(.+)%%%d*%$?s")
+    if word and word:find("%S") then parts = splitAll(parts, word) end
+    for _, mark in ipairs(MARKS) do parts = splitAll(parts, mark) end
+    if #parts < 2 then return nil end
+    local out = {}
+    for _, part in ipairs(parts) do
+        local gives = lookup(part)
+        if not gives or not gives[1] or doubtful(gives) then return nil end
+        for _, give in ipairs(gives) do out[#out + 1] = give end
+    end
+    return out
+end
+
 --- @return table|nil gives
 function LineText.Match(text)
     if not known then build() end
@@ -250,7 +345,8 @@ function LineText.Match(text)
     local kind, rest = LineText.Trigger(text)
     if kind == "equip" then return lookup(rest) end
     local enchant = capture(text, "ENCHANTED_TOOLTIP_LINE")
-    return enchant and lookup(enchant) or nil
+    if enchant then return lookup(enchant) or several(enchant) end
+    return several(text)
 end
 
 function LineText.Numbers(text)

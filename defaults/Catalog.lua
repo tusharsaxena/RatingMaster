@@ -17,7 +17,7 @@ local _, NS = ...
 --
 -- In an ITEM's stats a row with a `rating` holds the rating points the item gives; in a RESULT it holds
 -- the percentage those are worth (modules/Converter.lua). One key, two units, on purpose: the
--- result of 16 `spellHit` is 2% `spellHit`.
+-- result of 16 `spellHit` is 1.6% `spellHit`.
 --
 -- The GetItemStats keys and the TOOLTIP_ITEM_STAT_* names are the client's own GlobalStrings, WoW Forever
 -- and Retail 12.0, read from the public client export (Ketho/BlizzardInterfaceResources, branches forever
@@ -155,21 +155,35 @@ row("retail", "speed", "percent", L["Speed"], { "ITEM_MOD_CR_SPEED_SHORT" }, { c
 --   unit    "percent": the line prints the percentage itself, so it needs no conversion, and it is left
 --           out where GetItemStats already answered the same thing as a rating
 --           "skill": points of one weapon skill
+--   repeats the GetItemStats key whose rating the client prints as this percentage: with both on an item, they are
+--           one stat told twice
+--   spells  spells whose description is the line's words. An item's equip effect prints its spell's description,
+--           which no client string holds, so the client is asked for it and it comes in the player's language. The
+--           amount in it is ignored. More than one where a translation words them differently. Source:
+--           https://wago.tools/db2/Spell?build=1.60.1.71619, read 2026-12-30
 
 local inputs = {}
 Catalog.INPUTS = inputs
 
-local function percentInput(key, string, gives)
+local function percentInput(key, string, gives, rating, spells)
     inputs[#inputs + 1] = { key = key, unit = "percent", gives = gives, clients = FOREVER, stats = {},
-                            lines = { "TOOLTIP_ITEM_STAT_" .. string .. "_INCREASE" } }
+                            repeats = rating and "ITEM_MOD_" .. rating .. "_RATING_SHORT", spells = spells,
+                            lines = string and { "TOOLTIP_ITEM_STAT_" .. string .. "_INCREASE" } or {} }
 end
-percentInput("hitPercent", "HIT_PERCENT", { "hit", "rangedHit" })
-percentInput("critPercent", "CRIT_PERCENT", { "crit", "rangedCrit" })
-percentInput("hastePercent", "HASTE_PCT", { "haste", "spellHaste" })
-percentInput("expertisePercent", "EXPERTISE_PCT", { "expertise" })
-percentInput("dodgePercent", "DODGE_PCT", { "dodge" })
-percentInput("parryPercent", "PARRY_PCT", { "parry" })
-percentInput("blockPercent", "BLOCK_CHANCE", { "block" })
+percentInput("hitPercent", "HIT_PERCENT", { "hit", "rangedHit" }, "HIT", { 15464 })
+percentInput("critPercent", "CRIT_PERCENT", { "crit", "rangedCrit" }, "CRIT", { 436239, 1220596 })
+percentInput("hastePercent", "HASTE_PCT", { "haste", "spellHaste" }, "HASTE")
+percentInput("expertisePercent", "EXPERTISE_PCT", { "expertise" }, "EXPERTISE")
+percentInput("dodgePercent", "DODGE_PCT", { "dodge" }, "DODGE")
+percentInput("parryPercent", "PARRY_PCT", { "parry" }, "PARRY")
+percentInput("blockPercent", "BLOCK_CHANCE", { "block" }, "BLOCK")
+-- For one kind of attack. The client has no string for these.
+percentInput("rangedHitPercent", nil, { "rangedHit" }, "HIT_RANGED", { 22780, 1294769 })
+percentInput("spellHitPercent", nil, { "spellHit" }, "HIT_SPELL", { 23727 })
+percentInput("meleeCritPercent", nil, { "crit" }, "CRIT_MELEE", { 7597 })
+percentInput("rangedCritPercent", nil, { "rangedCrit" }, "CRIT_RANGED", { 9132, 1310308, 450403 })
+percentInput("physicalCritPercent", nil, { "crit", "rangedCrit" }, nil, { 1318954 })
+percentInput("spellCritPercent", nil, { "spellCrit" }, "CRIT_SPELL", { 18384, 1318956 })
 
 -- The three two-handed skills have no TOOLTIP_ITEM_STAT_* string.
 local function skillInput(key, name, string)

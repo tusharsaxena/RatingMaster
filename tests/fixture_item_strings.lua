@@ -1,16 +1,19 @@
--- tests/fixture_item_strings.lua — the client strings the reader suites use, in English and in German,
+-- tests/fixture_item_strings.lua — the client strings the reader suites use, in English and German,
 -- as WoW Forever 1.60 ships them (the public client export, Ketho/BlizzardInterfaceResources, branch
--- forever, Resources/GlobalStrings/enUS.lua and deDE.lua, 2026-12-30). A subset, copied and never edited.
+-- forever, Resources/GlobalStrings/<locale>.lua, 2026-12-30). A subset, copied and never edited.
 -- Not a suite: test_reader.lua loads it.
 
 return {
     enUS = {
         ARMOR_TEMPLATE = "%s Armor",
+        COVENANT_RENOWN_TOAST_REWARD_COMBINER = "%s and %s",
         DAMAGE_SCHOOL3 = "Fire",
+        DAMAGE_SCHOOL4 = "Nature",
         DPS_TEMPLATE = "(%s damage per second)",
         ENCHANTED_TOOLTIP_LINE = "Enchanted: %s",
         ITEM_MOD_ATTACK_POWER = "Increases attack power by %s.",
         ITEM_MOD_ATTACK_POWER_SHORT = "Attack Power",
+        ITEM_MOD_ATTACK_POWER_VS_BEAST_SHORT = "Attack Power Vs Beasts",
         ITEM_MOD_BLOCK_RATING = "Increases your shield block by %s.",
         ITEM_MOD_BLOCK_RATING_SHORT = "Block",
         ITEM_MOD_BLOCK_VALUE = "Increases the block value of your shield by %s.",
@@ -25,6 +28,7 @@ return {
         ITEM_MOD_HIT_RATING_SHORT = "Hit",
         ITEM_MOD_HIT_SPELL_RATING = "Improves spell hit by %s.",
         ITEM_MOD_HIT_SPELL_RATING_SHORT = "Hit (Spell)",
+        ITEM_MOD_AGILITY_SHORT = "Agility",
         ITEM_MOD_INTELLECT = "%c%s Intellect",
         ITEM_MOD_INTELLECT_SHORT = "Intellect",
         ITEM_MOD_MANA_REGENERATION = "Restores %s mana per 5 sec.",
@@ -45,9 +49,11 @@ return {
         PLUS_DAMAGE_TEMPLATE_WITH_SCHOOL = "+%s - %s %s Damage",
         RESISTANCE0_NAME = "Armor",
         RESISTANCE2_NAME = "Fire Resistance",
+        RESISTANCE3_NAME = "Nature Resistance",
         RETRIEVING_ITEM_INFO = "Retrieving item information",
         SHIELD_BLOCK_TEMPLATE = "%s Block",
         SPEED = "Speed",
+        TOOLTIP_ITEM_STAT_ARMOR_INCREASE = "+%1$d Armor",
         TOOLTIP_ITEM_STAT_ATTACK_POWER_INCREASE = "Equip: +%1$d Attack Power.",
         TOOLTIP_ITEM_STAT_FORMAT = "%1$c%2$s %3$s",
         TOOLTIP_ITEM_STAT_HIT_PERCENT_INCREASE = "Equip: Improves your chance to hit by %1$.1f%%.",
@@ -59,6 +65,7 @@ return {
     },
     deDE = {
         ARMOR_TEMPLATE = "%s Rüstung",
+        COVENANT_RENOWN_TOAST_REWARD_COMBINER = "%s und %s",
         DAMAGE_SCHOOL3 = "Feuer",
         DPS_TEMPLATE = "(%s Schaden pro Sekunde)",
         ENCHANTED_TOOLTIP_LINE = "Verzaubert: %s",
@@ -109,5 +116,33 @@ return {
         TOOLTIP_ITEM_STAT_SKILL_DAGGERS_INCREASE = "Anlegen: Dolche +%1$d.",
         TOOLTIP_ITEM_STAT_SPELL_HEALING_INCREASE_DAMAGE_INCREASE = "Anlegen: Erhöht durch sämtliche Zauber und magische Effekte verursachte Heilung um bis zu %1$d und den verursachten Schaden um bis zu %2$d.",
         TOOLTIP_ITEM_STAT_SPELL_POWER_INCREASE = "Anlegen: Erhöht durch magische Zauber und Effekte verursachten Schaden und Heilung um bis zu %1$d.",
+    },
+    -- Korean writes the name before the amount, Russian puts the trigger in its armor string, and Chinese joins
+    -- two stats without a word: the reader's three hard cases for an enchant with two stats.
+    koKR = {
+        COVENANT_RENOWN_TOAST_REWARD_COMBINER = "%s 및 %s",
+        ENCHANTED_TOOLTIP_LINE = "마법부여: %s",
+        ITEM_MOD_BLOCK_RATING_SHORT = "방패 막기",
+        ITEM_MOD_STAMINA_SHORT = "체력",
+        ITEM_SPELL_TRIGGER_ONEQUIP = "착용 효과:",
+        RESISTANCE0_NAME = "방어도",
+        TOOLTIP_ITEM_STAT_FORMAT = "%3$s %1$c%2$s",
+    },
+    ruRU = {
+        COVENANT_RENOWN_TOAST_REWARD_COMBINER = "%s и %s",
+        ENCHANTED_TOOLTIP_LINE = "Чары: %s",
+        ITEM_MOD_STAMINA_SHORT = "к выносливости",
+        ITEM_SPELL_TRIGGER_ONEQUIP = "Если на персонаже:",
+        RESISTANCE0_NAME = "Броня",
+        TOOLTIP_ITEM_STAT_ARMOR_INCREASE = "Если на персонаже: +%1$d к броне",
+        TOOLTIP_ITEM_STAT_FORMAT = "%1$c%2$s %3$s",
+    },
+    zhCN = {
+        COVENANT_RENOWN_TOAST_REWARD_COMBINER = "%s 和 %s",
+        ENCHANTED_TOOLTIP_LINE = "附魔：%s",
+        ITEM_MOD_STAMINA_SHORT = "耐力",
+        ITEM_SPELL_TRIGGER_ONEQUIP = "装备：",
+        RESISTANCE0_NAME = "护甲",
+        TOOLTIP_ITEM_STAT_FORMAT = "%1$c%2$s %3$s",
     },
 }

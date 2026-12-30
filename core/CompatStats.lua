@@ -69,6 +69,8 @@ end
 --   Compat.ItemStats(link)          C_Item.GetItemStats as { [KEY] = number }, or nil without an answer
 --   Compat.ItemLines(link)          the item's tooltip as { { text, right, kind, gray, barred }, ... }, or nil and why
 --   Compat.SettleStat(...)          GetItemStats' number and the printed one, made into one
+--   Compat.StatsMayHoldEnchants()   whether GetItemStats' numbers could have an enchant's in them
+--   Compat.SpellText(spell)         a spell's description in the client's language, or nil and "pending"
 --
 -- Everything the addon ASSUMES about GetItemStats is in ItemStats and SettleStat, so an answer from the
 -- probe (P-ITEM1, P-ITEM2) changes one of these two and nothing else.
@@ -111,6 +113,8 @@ local function same(a, b) return math.abs(a - b) < 0.001 end
 
 local LEAVES_OUT = { "forever" }           -- where GetItemStats was seen to leave enchants out
 
+function Compat.StatsMayHoldEnchants() return not Compat.ForClient(LEAVES_OUT) end
+
 --- One stat's amount, counted once. GetItemStats comes first; the printed lines settle what it leaves open.
 --- @param sum number|nil what GetItemStats' keys for this stat add up to; nil when it has none
 --- @param most number|nil the largest of those keys
@@ -124,8 +128,17 @@ function Compat.SettleStat(sum, most, own, added)
     -- GetItemStats leaves the enchant out (seen on WoW Forever, assumed on Retail), so it is added unless the
     -- printed lines show it is in already. When the item prints nothing under this stat, its amount can equal the
     -- enchant's by chance ("chance to hit by 1.0%" and "+10 Hit"), which only the unproven client gets the doubt on.
-    if same(sum, own + added) and (own ~= 0 or not Compat.ForClient(LEAVES_OUT)) then return sum end
+    if same(sum, own + added) and (own ~= 0 or Compat.StatsMayHoldEnchants()) then return sum end
     return sum + added
+end
+
+-- The client answers "" until it has fetched the words, which asking for the spell's data makes it do. A spell it
+-- does not know answers nothing.
+function Compat.SpellText(spell)
+    local text, why = Compat.Read("string", 1, "C_Spell.GetSpellDescription", spell)
+    if text == "" then Compat.Call("C_Spell.RequestLoadSpellData", spell) end
+    if text == "" or why == "secret" then return nil, "pending" end
+    return text
 end
 
 local LINE_KINDS = { ItemSpellTriggerOnUse = "use", ItemSpellTriggerOnEquip = "equip", ItemSpellTriggerOnProc = "proc",

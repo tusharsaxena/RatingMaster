@@ -27,7 +27,7 @@ Every non-vendored file, in TOC load order (`RatingMaster.toc`). The folder orde
 | `defaults/Profile.lua` | The defaults tree, the only place a default is written |
 | `defaults/Catalog.lua` | Every stat: key, group, format, clients, label, and the client keys and strings that name it |
 | `defaults/Formulas_Forever.lua` | The conversions Blizzard's Forever character sheet does itself, with their source |
-| `defaults/Talents_Forever.lua` | The Forever talents that raise a stat or turn one into another, a source per row |
+| `defaults/Talents_Forever.lua` | The Forever talents and racial traits that raise a stat or turn one into another, a source per row |
 | `defaults/Proficiency.lua` | Which class can ever use which armor and weapon, per client, with its source |
 | `modules/LineText.lua` | What a tooltip line says, told by the client's own strings |
 | `modules/Reader.lua` | An item link in, its stats and what was not counted out |
@@ -52,7 +52,7 @@ Every non-vendored file, in TOC load order (`RatingMaster.toc`). The folder orde
 |---|---|---|---|
 | Spirit, regen, hit, ranged crit, expertise, weapon skill, the spell stats, defense, block value and resistances | no | yes | `clients` on each row of `defaults/Catalog.lua` |
 | Mastery, versatility, leech, avoidance and speed | yes | no | the same |
-| Talents counted, the first 20 points, Agility to crit and armor, Strength to block value | no | yes | `NS.Formulas_Forever`, handed over by `modules/Context.lua` |
+| Talents and racial traits counted, the first 20 points, Agility to crit and armor, Strength to block value | no | yes | `NS.Formulas_Forever`, handed over by `modules/Context.lua` |
 | The talent tree that names your build; Retail uses the specialization | no | yes | the same |
 | Specialization, mastery's factor, the health modifier | yes | no | the same: read when there is no formula table |
 | Bows, guns and wands in the main hand; Titan's Grip | yes | no | the same: `modules/Comparer.lua` asks for the formula table |

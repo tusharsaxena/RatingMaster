@@ -5,7 +5,7 @@
 <br>
 [![License](https://img.shields.io/badge/License-MIT-orange)](LICENSE)
 [![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)](https://github.com/tusharsaxena/WowAddonStandards)
-[![Tests](https://img.shields.io/badge/Tests-267%2F267_passing-green)](docs/testing.md)
+[![Tests](https://img.shields.io/badge/Tests-280%2F280_passing-green)](docs/testing.md)
 
 An item says +13 Intellect. Rating Master is being built to tell you what that means for the character
 you're playing, right in the item's tooltip, and what you'd gain or lose by wearing it.

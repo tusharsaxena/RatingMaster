@@ -55,8 +55,8 @@ Each one says what the code will assume until the answer is in. The `Result:` li
 and the client build; an agent never fills one.
 
 **P-RATE. Rating to percent.** From step 6, `main` → `functions`: `GetCombatRatingBonusForCombatRatingValue(8, 16)`
-and `(11, 28)`. Assumed: both are 2.00 at level 60, the two figures on the owner's RatingBuster screenshot.
-Another answer at 60 means the function does not do what its name says.
+and `(11, 28)`. Assumed: 1.60 and 2.00 at every level, which is what the run of 2026-12-30 saved at levels 1, 12, 22
+and 60. The owner's RatingBuster screenshot says 2.00 for the first, and the client does not.
 
 Result:
 
