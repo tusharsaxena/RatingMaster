@@ -2,6 +2,8 @@ local _, NS = ...
 -- defaults/Profile.lua — the AceDB defaults tree, the only place a default is written
 -- (savedvariables-§2). Every schema row's `default` reads it.
 
+local BRIGHT, DIM = NS.StatPalette.Defaults()
+
 NS.defaults = {
     profile = {
         enabled    = true,       -- the Enable Ka0s Rating Master row (slash `enable` / `disable`)
@@ -23,6 +25,14 @@ NS.defaults = {
         -- The text after a stat on an item's own lines (modules/TipLines.lua). The decimals and the ~ are the block's settings
         -- below; the key for full detail is too.
         lines = { enabled = true },
+        -- The colors of the stats' names (modules/StatColors.lua): on the item's own lines, in what they give, and in the block.
+        colors = {
+            own = true, gives = true, summary = true,
+            source = "ratingmaster",   -- who colors the item's own stats while EllesmereUI does too: ratingmaster, ellesmere
+            amounts = "signed",        -- an amount on an item's line: signed (green, red, white), game (as it is)
+            asked = false,             -- whether this profile was asked about `source` (modules/ColorQuestion.lua)
+            bright = BRIGHT, dim = DIM,   -- [catalog key] = { r, g, b, a } (defaults/StatPalette.lua)
+        },
         -- The block under an item's text (modules/TipView.lua).
         summary = {
             enabled = true,

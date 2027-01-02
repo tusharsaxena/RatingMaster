@@ -77,6 +77,8 @@ core\Database.lua
 core\LauncherSetup.lua
 
 # Defaults (the only place a default is written -- savedvariables-§2)
+# LOAD-BEARING: NS.StatPalette, read at FILE SCOPE by defaults\Profile.lua; reads NS.L at FILE SCOPE.
+defaults\StatPalette.lua
 # LOAD-BEARING: NS.defaults, read at FILE SCOPE by settings\General.lua; reads NS.DEFAULT_SKIN
 # (core\SkinSetup.lua) at FILE SCOPE.
 defaults\Profile.lua

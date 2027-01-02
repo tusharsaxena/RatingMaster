@@ -26,6 +26,7 @@ L["+%s %s rating"] = true
 L["A line shows what its stat gives you in short names: HP is health, MP is mana, AP is attack power and RAP is ranged attack power. You see the stats set to Always on the Stats page, and the key for full detail adds the ones that wait for it. That key and the decimals are set under Summary > General."] = true
 L["Add a block under the item's text with what the item gives you and what changes when you wear it. While it is off, the game's own comparison lines come back. Default: on."] = true
 L["Agility"] = true
+L["Agility and haste"] = true
 L["All schools"] = true
 L["All settings reset to defaults."] = true
 L["All text"] = true
@@ -387,6 +388,12 @@ L["nature res"] = true
 L["frost res"] = true
 L["shadow res"] = true
 L["arcane res"] = true
+L["Armor and skill"] = true
+L["Casting"] = true
+L["Crit and Spirit"] = true
+L["Magic schools"] = true
+L["Physical"] = true
+L["Retail only"] = true
 L["vers"] = true
 
 -- The metatable answers the key itself; `true` above only documents the key. Replace each `true`

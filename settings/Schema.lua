@@ -206,14 +206,16 @@ NS.ShownValue = shownValue
 
 -- What a hover reads of the profile (options-ui-§29): the one value and the groups, by reference, so a hover walks no path.
 -- Made again after the start's migrations, on every write before its message goes out, and when the profile changes.
-NS.Live = {}
+-- `stamp` is another number after each: how a reader that keeps something made of the settings knows.
+NS.Live = { stamp = 0 }
 
 function NS.ReadLive()
     local profile = NS.db and NS.db.profile or NS.defaults.profile
     local live = NS.Live
     live.visibility = profile.visibility
     live.summary, live.lines, live.compare = profile.summary, profile.lines, profile.compare
-    live.upgrade, live.stats = profile.upgrade, profile.stats
+    live.upgrade, live.stats, live.colors = profile.upgrade, profile.stats, profile.colors
+    live.stamp = live.stamp + 1
 end
 
 local S = SchemaLib:New({
