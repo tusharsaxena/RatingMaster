@@ -51,11 +51,11 @@ local B = PB.new{ counters = { api = api.count } }
 B:transition("testModeToggle", function() NS.ToggleTestMode() end, { iters = 50, ceilings = { bytes = 655600, api = 186 } })
 if not NS.IsTestMode() then NS.ToggleTestMode() end
 B:frame("previewRedraw", function() NS.bus:SendMessage(NS.MSG.SETTINGS_CHANGED, "summary.layout") end,
-    { iters = 50, ceilings = { bytes = 70500, api = 17 } })
+    { iters = 50, ceilings = { bytes = 79400, api = 17 } })
 B:frame("previewValues", function()
     NS.addon:OnCharacterValues("UNIT_STATS", "player")
     NS.addon:OnPreviewCharacter()                        -- what the frame after it draws
-end, { iters = 50, ceilings = { bytes = 70500, api = 46 } })
+end, { iters = 50, ceilings = { bytes = 79400, api = 46 } })
 if NS.IsTestMode() then NS.ToggleTestMode() end
 B:frame("reportDiagnostics", function() NS.DebugLog:BuildDiagnostics() end, { iters = 20, ceilings = { bytes = 70600, api = 6 } })
 if NS.IsTestMode() then NS.ToggleTestMode() end
@@ -76,17 +76,19 @@ end
 -- first four are for all the hovers of an iteration: 8, 30 and 8. hover_repeat measured 694 bytes in 500 hovers.
 -- 2026-12-30, RM-FB-02: every result of a stat on the item's lines, so the first hover of an item writes more text: bytes up by
 -- 6 to 8% on Retail and 8 to 11% on WoW Forever, calls as they were. A repeat hover is unchanged.
+-- 2027-01-02, SC-06: the names of the stats in color, so the same hovers write longer strings: bytes up by 1 to 4%, and the
+-- preview's by 10%. The skin is asked for its gray once an item and no longer once a line: calls down by a third and more.
 local HOVER_CEILINGS = os.getenv("KA0S_KIT_CLIENT") == "forever" and {
     words_step      = { bytes = 528200, api = 13, steps = 12 },
-    hover_first     = { bytes = 887200, api = 220 },
-    hover_bag_sweep = { bytes = 2958300, api = 850 },
-    gear_change     = { bytes = 970100, api = 1004 },
+    hover_first     = { bytes = 911600, api = 155 },
+    hover_bag_sweep = { bytes = 3129900, api = 609 },
+    gear_change     = { bytes = 994400, api = 939 },
     hover_repeat    = { bytes = 6144, api = 0 },
 } or {
     words_step      = { bytes = 156100, api = 0, steps = 4 },
-    hover_first     = { bytes = 706800, api = 114 },
-    hover_bag_sweep = { bytes = 2212400, api = 403 },
-    gear_change     = { bytes = 776800, api = 816 },
+    hover_first     = { bytes = 706800, api = 82 },
+    hover_bag_sweep = { bytes = 2278400, api = 285 },
+    gear_change     = { bytes = 776800, api = 784 },
     hover_repeat    = { bytes = 6144, api = 0 },
 }
 local hoverRows, hoverApi = dofile("tests/perf_hover.lua")(B, PB, newAddon, HOVER_CEILINGS)
@@ -101,6 +103,8 @@ local SETTINGS_CEILINGS = os.getenv("KA0S_KIT_CLIENT") == "forever" and {
     upgradeOpen   = { bytes = 175600, api = 7, widgets = 9 },
     weightsTab    = { bytes = 1297200, api = 10, widgets = 122 },
     weightsRedraw = { bytes = 1355600, api = 10, widgets = 122 },
+    colorsOpen    = { bytes = 2123700, api = 5, widgets = 216 },
+    colorsRedraw  = { bytes = 2293300, api = 2, widgets = 214 },
 } or {
     statsOpen     = { bytes = 1188100, api = 104, widgets = 25 },
     statsRows     = { bytes = 468600, api = 35, widgets = 5 },
@@ -108,6 +112,8 @@ local SETTINGS_CEILINGS = os.getenv("KA0S_KIT_CLIENT") == "forever" and {
     upgradeOpen   = { bytes = 168400, api = 7, widgets = 9 },
     weightsTab    = { bytes = 831800, api = 8, widgets = 78 },
     weightsRedraw = { bytes = 848700, api = 8, widgets = 78 },
+    colorsOpen    = { bytes = 1182400, api = 5, widgets = 118 },
+    colorsRedraw  = { bytes = 1235000, api = 2, widgets = 116 },
 }
 dofile("tests/perf_settings.lua")(B, PB, newAddon, SETTINGS_CEILINGS)
 local budgetsOver = B:finish(true)

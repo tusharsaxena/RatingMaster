@@ -404,10 +404,13 @@ L["Give each name in the text added after a stat its softer color. The summary's
 L["Give the name of each stat on an item's own lines its bright color, also where nothing is added after it. Default: on."] = true
 L["Give the names in the summary their colors: bright for a stat printed on the item or on what would come off, softer for what only comes from other stats. Default: on. Needs Show the summary (Summary > General)."] = true
 L["Green and red"] = true
+L["How to turn EllesmereUI's off"] = true
 L["Magic schools"] = true
 L["Physical"] = true
 L["Rating Master"] = true
 L["Retail only"] = true
+L["Show where EllesmereUI's own stat coloring is switched off. That is optional: Rating Master's colors replace it."] = true
+L["Stat colors"] = true
 L["Stats on item lines colored by"] = true
 L["The amount before a stat's name on a short line: green for more, red for less and white without a sign, or left alone. Default: Green and red. Needs Color the item's own stats, colored by Rating Master."] = true
 L["The color of this stat's name where an item prints it."] = true

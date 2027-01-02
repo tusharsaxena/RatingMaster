@@ -1,4 +1,4 @@
--- tests/test_settings.lua — the five feature pages: what each row changes in the tooltip, the list of stats and your own
+-- tests/test_settings.lua — the six feature pages: what each row changes in the tooltip, the list of stats and your own
 -- weights. How the pages look is for the smoke tests.
 local T = _G.RTM_TEST
 local test, assertEqual, assertTrue, assertFalse = T.test, T.assertEqual, T.assertTrue, T.assertFalse
@@ -10,7 +10,7 @@ local CRIT = "ITEM_MOD_CRIT_RATING_SHORT"
 local HEADER = "If you replace this item, the following stat changes will occur:"
 local USE = "Use: Heals you for 100."
 local STRINGS = dofile("tests/fixture_item_strings.lua")
-local PAGES = { "lines", "summary", "stats", "comparison", "upgrade" }
+local PAGES = { "lines", "colors", "summary", "stats", "comparison", "upgrade" }
 
 -- A game with a new chest, the worn one and Blizzard's comparison manager: { ns, m, tips, tip, who, worn }.
 local function open(who, client)
@@ -89,6 +89,13 @@ local function withEstimate(g)
     return g
 end
 
+-- EllesmereUI beside us, its Color Stats on unless `g.theirs` says off.
+local function withEllesmere(g)
+    g.theirs = true
+    g.m.EllesmereUI = { _SimplifiedStats = { Get = function() return g.theirs end } }
+    return g
+end
+
 local function pages(g)
     g.ns.CreateOptionsPanel()
     return g
@@ -99,6 +106,11 @@ end
 -- path -> the value to choose, and the hover that shows it.
 local CASES = {
     ["lines.enabled"] = { to = false },
+    ["colors.own"] = { to = false },
+    ["colors.gives"] = { to = false },
+    ["colors.summary"] = { to = false },
+    ["colors.amounts"] = { to = "game" },
+    ["colors.source"] = { to = "ellesmere", ellesmere = true },
     ["summary.enabled"] = { to = false },
     ["summary.layout"] = { to = "bars" },
     ["summary.show"] = { to = "change" },
@@ -115,16 +127,17 @@ local CASES = {
     ["upgrade.useEffects"] = { to = false, weights = true, use = true },
 }
 
-test("settings_every_row_applies: each row of the five pages changes the next tooltip", function()
-    local first = withEstimate(open())
+test("settings_every_row_applies: each row of the six pages changes the next tooltip", function()
+    local first = withEllesmere(withEstimate(open()))
     first.ns.Context.Get()
     for _, key in ipairs(PAGES) do
         for _, row in ipairs(first.ns.SchemaForPage(key)) do
-            if row.type ~= "map" then
+            if row.type ~= "map" and row.type ~= "color" and not row.skipRender then
                 local case = CASES[row.path]
                 assertTrue(case ~= nil, row.path .. " has no case")
                 local g = open()
                 if case.weights then g.ns.db.profile.upgrade.weights = { [g.ns.Context.Get().build] = { intellect = 1 } } end
+                if case.ellesmere then withEllesmere(g) end
                 if case.use then g.ns.UseEffect.Average = function(items) return items[1].link == "new" and { intellect = 5 } or nil end end
                 if case.estimate then      -- see withEstimate
                     g.ns.Answer.For("new").comparison.columns[1].rows.mana.estimate = true
@@ -141,13 +154,18 @@ test("settings_every_row_applies: each row of the five pages changes the next to
 end)
 
 test("settings_every_row_offered: every default of the feature pages has its row", function()
-    local g = withEstimate(open())
+    local g = withEllesmere(withEstimate(open()))
     local have = {}
     for _, key in ipairs(PAGES) do for _, row in ipairs(g.ns.SchemaForPage(key)) do have[row.path] = row end end
-    for _, part in ipairs({ "summary", "stats", "lines", "compare", "upgrade" }) do
+    for _, part in ipairs({ "summary", "stats", "lines", "compare", "upgrade", "colors" }) do
         for name in pairs(g.ns.defaults.profile[part]) do
-            assertTrue(have[part .. "." .. name] ~= nil, part .. "." .. name .. " has no row")
+            if name ~= "bright" and name ~= "dim" then
+                assertTrue(have[part .. "." .. name] ~= nil, part .. "." .. name .. " has no row")
+            end
         end
+    end
+    for _, stat in ipairs(g.ns.Catalog.List()) do
+        assertTrue(have["colors.bright." .. stat.key] ~= nil and have["colors.dim." .. stat.key] ~= nil, stat.key .. " has no colors")
     end
 end)
 
@@ -571,4 +589,100 @@ test("settings: the fonts and the skin picker's faces are loaded in the idle slo
     -- red under: a descriptor without `fontPreload = "idle"` or `skinPickerWarm = "idle"` (performance-§13)
     assertEqual(S.IdleState("LibKa0s-Options.fonts"), "queued")
     assertEqual(S.IdleState("LibKa0s-Options.skinPicker"), "queued")
+end)
+
+-- ── Stat colors ───────────────────────────────────────────────────────────────────────────────
+
+-- The colors page drawn on `g`: what AceGUI was asked for, { { kind, label, r, g, b, disabled, click }, ... }.
+local function colorsPage(g)
+    local made = {}
+    local create = g.ns.Helpers.AceGUI.Create
+    g.ns.Helpers.AceGUI.Create = function(self, kind, ...)
+        local widget = create(self, kind, ...)
+        local one = { kind = kind, widget = widget, parents = #made }
+        made[#made + 1] = one
+        for _, call in ipairs({ "SetLabel", "SetText" }) do
+            local real = widget[call]
+            if real then widget[call] = function(w, text, ...) one.label = one.label or text return real(w, text, ...) end end
+        end
+        return widget
+    end
+    g.made = made
+    g.page = show(g, "colors")
+    return g
+end
+
+local function labels(g, kind)
+    local out = {}
+    for _, one in ipairs(g.made) do if one.kind == kind then out[#out + 1] = one.label end end
+    return out
+end
+local function among(list, want)
+    for _, one in ipairs(list) do if one == want then return true end end
+    return false
+end
+
+test("colors_page_rows: every stat of this client has its two colors side by side, and no other's", function()
+    for client, case in pairs({ forever = { has = "Spirit", hasNot = "Mastery" }, retail = { has = "Mastery", hasNot = "Spirit" } }) do
+        local g = colorsPage(pages(open(nil, client)))
+        local pickers = labels(g, "ColorPicker")
+        assertEqual(#pickers, 2 * #g.ns.Catalog.List(), client)
+        -- red under: an odd row among them, which puts a stat's softer color beside the next stat
+        for i = 1, #pickers, 2 do assertEqual(pickers[i + 1], pickers[i] .. ", softer", client) end
+        assertTrue(among(pickers, case.has), case.has)
+        assertFalse(among(pickers, case.hasNot), case.hasNot)
+    end
+end)
+
+test("colors_source_offer: Colored by and its button are there only while EllesmereUI colors, and follow it", function()
+    local CHOICE, HOW = "Stats on item lines colored by", "How to turn EllesmereUI's off"
+    local g = withEllesmere(pages(open()))
+    g.theirs = false
+    colorsPage(g)
+    assertFalse(among(labels(g, "Dropdown"), CHOICE))
+    assertFalse(among(labels(g, "Button"), HOW))
+    local function again()
+        g.page.panel:Hide()
+        g.page.panel:__fire("OnHide")
+        for i = #g.made, 1, -1 do g.made[i] = nil end
+        g.page.panel:Show()
+        g.page.panel:__fire("OnShow")
+    end
+    g.theirs = true
+    again()
+    -- red under: a page that keeps what it drew the first time
+    assertTrue(among(labels(g, "Dropdown"), CHOICE))
+    assertTrue(among(labels(g, "Button"), HOW))
+    g.ns.SetByPath("colors.source", "ellesmere")
+    g.theirs = false
+    again()
+    assertFalse(among(labels(g, "Dropdown"), CHOICE))
+    assertEqual(g.ns.db.profile.colors.source, "ellesmere", "kept while it is not offered")
+end)
+
+test("colors_grayed: a row that would do nothing is grayed", function()
+    local g = withEllesmere(open())
+    local paths = { "colors.gives", "colors.summary", "colors.amounts", "colors.source" }
+    assertEqual(grayed(g, paths), "no no no no")
+    g.ns.SetByPath("colors.source", "ellesmere")
+    assertEqual(grayed(g, paths), "no no yes no", "EllesmereUI's amounts are its own")
+    g.ns.SetByPath("summary.enabled", false)
+    assertEqual(grayed(g, paths), "no yes yes no")
+    g.ns.SetByPath("lines.enabled", false)
+    assertEqual(grayed(g, paths), "yes yes yes no")
+    g.ns.SetByPath("colors.own", false)
+    assertEqual(grayed(g, paths), "yes yes yes yes")
+end)
+
+test("colors_defaults: the page's Defaults brings every color and switch back, and a bright color leaves its dim one", function()
+    local g = colorsPage(pages(open()))
+    local colors = g.ns.db.profile.colors
+    local dim = g.ns.StatColors.Code("mana", false)
+    g.ns.SetByPath("colors.bright.mana", { 1, 0, 0, 1 })
+    g.ns.SetByPath("colors.own", false)
+    assertEqual(g.ns.StatColors.Code("mana", false), dim)
+    assertEqual(g.ns.StatColors.Code("mana", true), "|cffff0000")
+    g.page.panel.defaultsOnClick()
+    assertEqual(g.ns.StatColors.Code("mana", true), "|cff4fc3f7")
+    assertTrue(colors.own)
 end)

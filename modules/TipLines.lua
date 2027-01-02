@@ -105,8 +105,7 @@ end
 -- stays gray whole.
 
 -- "+203 MP, +0.23% spell crit"; the one percentage alone where it needs no name.
-local function addedTo(line, items, color, name)
-    local function gray(words) return Text.Colored(color, "gtip.muted", words) end
+local function addedTo(line, items, gray, name)
     if nameless(line, items) then return gray(items[1].text) end
     local out, named = {}, name and line.set ~= "inactive"
     for i, item in ipairs(items) do
@@ -123,19 +122,28 @@ end
 
 -- ── The line with it ──────────────────────────────────────────────────────────────────────────
 
+-- fn(words) -> the words in the skin's gray, which is asked for once, by the first line that needs it.
+local function graying(color)
+    local front
+    return function(words)
+        front = front or Text.Colored(color, "gtip.muted", ""):sub(1, -3)
+        return front ~= "" and front .. words .. "|r" or words
+    end
+end
+
 -- What stands after a line, with the space before it, or "" for nothing; and whether the key changes it.
-local function after(line, answer, opts)
+local function after(line, answer, opts, gray)
     local points = not opts.silent and pointsOf(line)
     if not (points and next(points)) then return "", false end
     local items, keyed = itemsOf(points, resultOf(line, points, answer, opts.ctx), opts)
-    return items[1] and " " .. addedTo(line, items, opts.color or NS.SkinColor, opts.name) or "", keyed
+    return items[1] and " " .. addedTo(line, items, gray, opts.name) or "", keyed
 end
 
 --- @return table|nil texts, boolean keyed
 function TipLines.Build(answer, opts)
-    local out, keyed = {}, false
+    local out, keyed, gray = {}, false, graying(opts.color or NS.SkinColor)
     for text, line in pairs(answer.item.lines or {}) do
-        local added, more = after(line, answer, opts)
+        local added, more = after(line, answer, opts, gray)
         local with = (opts.own and opts.own(text, line) or text) .. added
         keyed = keyed or more
         if with ~= text then out[text] = with end

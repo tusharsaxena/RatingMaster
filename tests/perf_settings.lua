@@ -71,4 +71,9 @@ return function(B, PB, newAddon, ceilings)
     if ctx.activeTab ~= "My weights" then tab(ctx, 2) end
     if widgets - before < #ns.Score.Keys() then error("My weights drew fewer widgets than there are weights") end
     run("transition", "weightsRedraw", function() H.RefreshPanel(ctx, true) end, REDRAWS)
+    ctx.panel:Hide()
+    ctx.panel:__fire("OnHide")
+
+    run("open", "colorsOpen", function() ctx = show(ns, "colors") end)
+    run("transition", "colorsRedraw", function() H.RefreshPanel(ctx, true) end, REDRAWS)
 end
