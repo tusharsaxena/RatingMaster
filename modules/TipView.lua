@@ -8,7 +8,8 @@ local _, NS = ...
 --              source  the upgrade figure's source ("off" hides the words "Empty slot" with it)
 --              detail  whether full detail is on: the "shift" results too, and what was not counted
 --              size    the tooltip text's size; 12 by default
---              color   fn(token) -> r, g, b; the skin's by default }
+--              color   fn(token) -> r, g, b; the skin's by default
+--              name    fn(key, words) -> a stat's name in its own color; the words as they are by default }
 --     view   { title, badge = { text, token, width }, badgeRoom, lines = { line, ... }, geometry }
 --     line   a row of LibKa0s-TooltipBlock-1.0's AppendRoles, and what modules/TipBlock.lua hangs on it:
 --              mid = { text, token }    the column between the label and the right side
@@ -123,7 +124,7 @@ end
 
 local LAYOUT = {}
 
-local function label(key) return NS.Catalog.Get(key).label end
+local function label(run, key) return run.name(key, NS.Catalog.Get(key).label) end
 
 -- What the columns are.
 local function heading(run, left, mid, right)
@@ -138,7 +139,7 @@ function LAYOUT.table(run, keys)
     for _, key in ipairs(keys) do
         local row = run.columns[1].rows[key]
         local change, tone = changeOf(run, key, row)
-        local line = add(run, { left = label(key) })
+        local line = add(run, { left = label(run, key) })
         if show == "total" then
             line.right = totalOf(run, key, row)
         elseif both then
@@ -151,7 +152,7 @@ end
 
 function LAYOUT.totals(run, keys)
     for _, key in ipairs(keys) do
-        add(run, { left = label(key), right = totalOf(run, key, run.columns[1].rows[key]) })
+        add(run, { left = label(run, key), right = totalOf(run, key, run.columns[1].rows[key]) })
     end
 end
 
@@ -161,7 +162,7 @@ function LAYOUT.pair(run, keys)
     for _, key in ipairs(keys) do
         local first, firstTone = changeOf(run, key, one.rows[key])
         local second, secondTone = changeOf(run, key, two.rows[key])
-        add(run, { left = label(key), right = rightOf(run, second, run.geometry.mid), rt = secondTone,
+        add(run, { left = label(run, key), right = rightOf(run, second, run.geometry.mid), rt = secondTone,
                    mid = { text = first, token = firstTone } })
     end
 end
@@ -173,7 +174,7 @@ function LAYOUT.bars(run, keys)
         local change, tone, way = changeOf(run, key, row)
         local most = math.max(math.abs(row.total), math.abs(row.total - row.change))
         local share = way ~= 0 and most > 0 and row.change / most or 0
-        add(run, { left = label(key), right = rightOf(run, change, run.geometry.bar), rt = tone,
+        add(run, { left = label(run, key), right = rightOf(run, change, run.geometry.bar), rt = tone,
                    bar = math.max(-1, math.min(1, share)), barToken = tone })
     end
 end
@@ -188,7 +189,7 @@ local function group(run, word, token, items)
             length = 0
         end
         line.left = line.left .. (length > 0 and " " or "")
-            .. L["%s %s"]:format(Text.Colored(run.color, item.token, item.amount), item.word) .. (items[i + 1] and "," or "")
+            .. L["%s %s"]:format(Text.Colored(run.color, item.token, item.amount), run.name(item.key, item.word)) .. (items[i + 1] and "," or "")
         length = length + more
     end
 end
@@ -199,7 +200,7 @@ function LAYOUT.gain(run, keys)
         local amount, tone, way = changeOf(run, key, run.columns[1].rows[key])
         local verdict = Text.Verdict(key, way)
         local into = verdict == nil and others or verdict > 0 and gains or verdict < 0 and losses or nil
-        if into then into[#into + 1] = { amount = amount, token = tone, word = Text.Word(key) } end
+        if into then into[#into + 1] = { amount = amount, token = tone, key = key, word = Text.Word(key) } end
     end
     group(run, L["Gain"], "rtm.gain", gains)
     group(run, L["Lose"], "rtm.loss", losses)
@@ -225,7 +226,8 @@ local function useText(run, use, way)
         if row then
             local amount, goes = Text.Change(entry.key, row.value * way, run.cfg.decimals)
             if goes ~= 0 then
-                out[#out + 1] = L["%s %s"]:format(Text.Colored(run.color, Text.Tone(entry.key, goes), amount), Text.Short(entry.key))
+                out[#out + 1] = L["%s %s"]:format(Text.Colored(run.color, Text.Tone(entry.key, goes), amount),
+                    run.name(entry.key, Text.Short(entry.key)))
             end
         end
     end
@@ -346,11 +348,13 @@ local function worthwhile(run, comparison)
     return next(comparison.columns[1].rows) ~= nil or run.item.uncounted[1] ~= nil
 end
 
+local function asItIs(_, words) return words end
+
 local function newRun(answer, opts)
     local cfg, geometry = opts.cfg, geometryAt(opts.size or BASE)
     local run = { cfg = cfg, list = opts.list, detail = opts.detail == true, item = answer.item,
                   mode = answer.comparison.mode, columns = answer.comparison.columns,
-                  geometry = geometry, color = opts.color or NS.SkinColor, lines = {} }
+                  geometry = geometry, color = opts.color or NS.SkinColor, name = opts.name or asItIs, lines = {} }
     run.view = { title = cfg.heading and NS.Constants.BRAND_SHORT or nil, lines = run.lines, geometry = geometry,
                  badge = badge(run, answer.comparison, opts.source) }
     if run.view.badge then run.view.badgeRoom = blank(run.view.badge.width + BADGE.gap) end

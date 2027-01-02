@@ -75,8 +75,15 @@ local function drop() views = setmetatable({}, weak) end
 
 local function detailed(cfg) return cfg.detail == "always" or Compat.ModifierDown(cfg.detail) end
 
+-- Bright for a stat the item prints, or one that would come off for it, and dim for what only comes of other stats.
+local function namer(answer, profile)
+    if not (profile.colors.summary and answer.comparison) then return nil end
+    local printed = NS.StatColors.Printed(answer.item, answer.comparison.columns)
+    return function(key, words) return NS.StatColors.Paint(key, printed[key] == true, words) end
+end
+
 local function blockOf(answer, profile, detail)
-    return NS.TipView.Build(answer, { cfg = profile.summary, list = NS.StatLists.For(NS.Context.Get()), detail = detail,
+    return NS.TipView.Build(answer, { name = namer(answer, profile), cfg = profile.summary, list = NS.StatLists.For(NS.Context.Get()), detail = detail,
         source = profile.upgrade.source, size = Compat.TooltipTextSize() }) or false
 end
 

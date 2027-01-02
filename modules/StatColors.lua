@@ -6,6 +6,8 @@ local _, NS = ...
 --                                          not left them to EllesmereUI while it does color them
 --   StatColors.Code(key, bright)           "|cffrrggbb" of a catalog result
 --   StatColors.Paint(key, bright, words)   the words in it; from " (" on, as in "MP5 (not casting)", they are left out of it
+--   StatColors.Printed(item, columns)      { [catalog key] = true }: the results the item prints itself, or one that would come off
+--                                          for it does. `columns` are modules/Comparer.lua's
 --   StatColors.Line(text, line, primary, amounts)   the line with its names bright, and with `amounts` "signed" a short line's
 --                                          amounts green, red or white; `text` itself when there is nothing to color
 --   StatColors.Spans(text, line, primary)  where the names of a line's stats stand in its text: { { from, to, key }, ... } in
@@ -54,18 +56,21 @@ local function ownerOf(keys, primary)
     return mains > 1 and has[own or ""] and own or keys[1]
 end
 
+-- The results a stat stands for, into `given`: itself, or what an input gives. Answers the input's row.
+local function addResults(given, key)
+    local row = NS.Catalog.Get(key)
+    if row.group then
+        given[key] = true
+        return nil
+    end
+    for _, result in ipairs(row.gives) do given[result] = true end
+    return row
+end
+
 -- The results a line gives, in catalog order, and the inputs among its stats.
 local function resultsOf(line)
     local given, inputs, out = {}, {}, {}
-    for _, give in ipairs(line.gives) do
-        local row = NS.Catalog.Get(give[1])
-        if row.group then
-            given[row.key] = true
-        else
-            inputs[#inputs + 1] = row
-            for _, key in ipairs(row.gives) do given[key] = true end
-        end
-    end
+    for _, give in ipairs(line.gives) do inputs[#inputs + 1] = addResults(given, give[1]) end
     for _, row in ipairs(NS.Catalog.List()) do
         if given[row.key] then out[#out + 1] = row.key end
     end
@@ -180,4 +185,27 @@ function StatColors.Line(text, line, primary, amounts)
     local rest = text:sub(at)
     out[#out + 1] = short and between(rest) or rest
     return table.concat(out)
+end
+
+-- ── What an item prints ───────────────────────────────────────────────────────────────────────
+
+local function addPrinted(out, item)
+    for key, amount in pairs(item.stats) do
+        if amount ~= 0 then addResults(out, key) end
+    end
+    for _, line in pairs(item.lines or {}) do
+        if line.set ~= "inactive" then
+            for _, give in ipairs(line.gives) do addResults(out, give[1]) end
+        end
+    end
+end
+
+--- @return table printed
+function StatColors.Printed(item, columns)
+    local out = {}
+    addPrinted(out, item)
+    for _, column in ipairs(columns) do
+        for _, off in ipairs(column.off) do addPrinted(out, off) end
+    end
+    return out
 end
