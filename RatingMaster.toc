@@ -113,7 +113,7 @@ modules\Score.lua
 modules\Answer.lua
 # LOAD-BEARING: NS.TipText, read at FILE SCOPE by modules\TipView.lua; reads NS.Compat and NS.L at FILE SCOPE.
 modules\TipText.lua
-# Conventional: NS.StatColors, read at CALL time by modules\ItemTip.lua.
+# LOAD-BEARING: NS.StatColors, read at CALL time by modules\ItemTip.lua; reads NS.StatPalette at FILE SCOPE.
 modules\StatColors.lua
 # LOAD-BEARING: NS.TipView; reads NS.TipText and NS.L at FILE SCOPE.
 modules\TipView.lua

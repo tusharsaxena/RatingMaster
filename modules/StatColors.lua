@@ -4,6 +4,8 @@ local _, NS = ...
 --
 --   StatColors.Code(key, bright)           "|cffrrggbb" of a catalog result
 --   StatColors.Paint(key, bright, words)   the words in it; from " (" on, as in "MP5 (not casting)", they are left out of it
+--   StatColors.Line(text, line, primary, amounts)   the line with its names bright, and with `amounts` "signed" a short line's
+--                                          amounts green, red or white; `text` itself when there is nothing to color
 --   StatColors.Spans(text, line, primary)  where the names of a line's stats stand in its text: { { from, to, key }, ... } in
 --                                          order, or nil. `line` is modules/Reader.lua's, `primary` Context.Get()'s
 --
@@ -136,4 +138,39 @@ function StatColors.Spans(text, line, primary)
     end
     table.sort(spans, function(a, b) return a[1] < b[1] end)
     return spans
+end
+
+-- ── The line in its colors ────────────────────────────────────────────────────────────────────
+
+local AMOUNT = {}
+for kind, hex in pairs(NS.StatPalette.AMOUNT) do AMOUNT[kind] = "|cff" .. hex:lower() end
+
+local function signed(sign, amount)
+    local digits, tail = amount:match("^(.-)([.,]*)$")
+    return (sign == "-" and AMOUNT.minus or AMOUNT.plus) .. sign .. digits .. "|r" .. tail
+end
+
+-- The words between two names, with their amounts in color.
+local function between(words, first)
+    words = words:gsub("([+-])(%d[%d.,]*%%?)", signed)
+    if first then words = words:gsub("^%d[%d.,]*%%?", AMOUNT.unsigned .. "%0|r") end
+    return words
+end
+
+--- @return string text
+function StatColors.Line(text, line, primary, amounts)
+    if line.set == "inactive" or text:find("|c", 1, true) then return text end
+    local spans = StatColors.Spans(text, line, primary)
+    if not spans then return text end
+    local short = amounts == "signed" and text:find("^[+-]?%d") ~= nil
+    local out, at = {}, 1
+    for _, one in ipairs(spans) do
+        local words = text:sub(at, one[1] - 1)
+        out[#out + 1] = short and between(words, at == 1) or words
+        out[#out + 1] = StatColors.Code(one[3], true) .. text:sub(one[1], one[2]) .. "|r"
+        at = one[2] + 1
+    end
+    local rest = text:sub(at)
+    out[#out + 1] = short and between(rest) or rest
+    return table.concat(out)
 end

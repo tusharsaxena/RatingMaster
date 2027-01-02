@@ -337,3 +337,96 @@ test("lines: a repeat hover makes no garbage of ours", function()
     assertTrue(g.tip.lines[4].left:find("MP", 1, true) ~= nil, "written each time")
     assertTrue(grown < 6, ("%.1f KB in 500 hovers"):format(grown))          -- as in test_item_tip.lua
 end)
+
+-- ── The names in color (modules/StatColors.lua) ───────────────────────────────────────────────
+
+local PLUS, MINUS, WHITE = "|cff1eff00", "|cffff2020", "|cffffffff"
+local INTELLECT, MP, SCRIT = "|cff69ccf0Intellect|r", "|cff569cbdMP|r", "|cffc5ae5aspell crit|r"
+
+-- The texts TipLines makes of an item with the colors given by hand, whatever the settings say. `how`: amounts ("signed" by
+-- default), plain (no names of ours on the line), gray (none in what it gives), silent.
+local function build(g, link, how)
+    how = how or {}
+    local ns = g.ns
+    local ctx = ns.Context.Get()
+    return ns.TipLines.Build(ns.Answer.For(link), { list = ns.StatLists.For(ctx), ctx = ctx, decimals = 2, estimates = true,
+        silent = how.silent,
+        own = not how.plain and function(text, line) return ns.StatColors.Line(text, line, ctx.primary, how.amounts or "signed") end or nil,
+        name = not how.gray and function(key, words) return ns.StatColors.Paint(key, false, words) end or nil }) or {}
+end
+
+local function muted(g, text)
+    local r, gr, b = g.ns.SkinColor("gtip.muted")
+    return ("|cff%02x%02x%02x%s|r"):format(math.floor(r * 255 + 0.5), math.floor(gr * 255 + 0.5), math.floor(b * 255 + 0.5), text)
+end
+
+test("colors_short_line, colors_line_alone: bright names, dim ones after them, and a line with nothing to add", function()
+    local g = open({ vest = vest() })
+    local texts = build(g, "vest")
+    -- red under: one color inside another, which ends the outer one in some clients
+    assertEqual(texts["+13 Intellect"], PLUS .. "+13|r " .. INTELLECT .. " " .. muted(g, "+195") .. " " .. MP .. muted(g, ", ")
+        .. muted(g, "+0.22%") .. " " .. SCRIT)
+    assertEqual(texts["92 Armor"], WHITE .. "92|r |cffb0bec5Armor|r")
+    assertEqual(texts["Soulbound"], nil)
+end)
+
+test("colors_sentence, colors_inactive_set: in a sentence the name alone, and a grayed bonus stays gray", function()
+    local texts = build(open({ vest = vest() }), "vest")
+    assertEqual(texts[SPELL_HIT]:sub(1, 62), "Equip: Increases your |cffffc384spell hit|r rating by 16. |cff")
+    local set = "(3) Set: Improves spell hit by 20."
+    -- red under: a bonus you do not have in the color of one you have
+    assertEqual(texts[set]:sub(1, #set + 1), set .. " ")
+    assertTrue(not texts[set]:find("c49d75", 1, true), texts[set])
+end)
+
+test("colors_minus, colors_amounts_game: a loss is red, and the amounts can be left alone", function()
+    local item = { stats = { [INT] = -5, [STA] = 7 }, lines = { "-5 Intellect", "+7 Stamina" } }
+    local g = open({ item = item })
+    assertEqual(build(g, "item")["-5 Intellect"]:sub(1, 15 + #INTELLECT), MINUS .. "-5|r " .. INTELLECT)
+    assertEqual(build(g, "item", { amounts = "game" })["+7 Stamina"]:sub(1, 12), "+7 |cffef535")
+end)
+
+test("colors_client_colored: a line the game colors itself keeps its words as they are", function()
+    local text = "+13 |cffffffffIntellect|r"
+    local g = open({ item = { stats = { [INT] = 13 }, lines = { text } } })
+    local with = build(g, "item")[text]
+    assertEqual(with:sub(1, #text), text)
+    assertTrue(with:find(MP, 1, true) ~= nil, with)
+end)
+
+test("colors_silent: names alone, with nothing after them", function()
+    local texts = build(open({ vest = vest() }), "vest", { silent = true })
+    assertEqual(texts["+13 Intellect"], PLUS .. "+13|r " .. INTELLECT)
+    assertEqual(next(build(open({ vest = vest() }), "vest", { silent = true, plain = true })), nil)
+end)
+
+test("colors_over_other_addon, colors_other_addon_kept: our names replace its colors, and without ours they stay", function()
+    local g = open({ vest = vest() })
+    local function write(texts)
+        g.cfg.enabled, g.ns.db.profile.colors.own = false, false
+        g.tips.show(g.tip, "vest")
+        g.tip.lines[4].left = recolor("+13 Intellect")
+        local written = g.ns.TipLines.Write(g.tip, texts)
+        return g.tip.lines[4].left, written
+    end
+    local ours = write(build(g, "vest"))
+    local front = PLUS .. "+13|r " .. INTELLECT
+    assertEqual(ours:sub(1, #front), front)
+    -- red under: what it gives taken off our text by length, which cuts a color in two
+    assertTrue(not ours:find("c79c6e", 1, true) and ours:find(MP, 1, true) ~= nil, ours)
+    local theirs = write(build(g, "vest", { plain = true }))
+    assertEqual(theirs:sub(1, 37), "|cff1eff00+13|r |cffc79c6eIntellect|r")
+    assertTrue(theirs:find(MP, 1, true) ~= nil, theirs)
+end)
+
+test("colors_once: a line with our colors alone is not written a second time", function()
+    local g = open({ vest = vest() })
+    g.cfg.enabled, g.ns.db.profile.colors.own = false, false
+    g.tips.show(g.tip, "vest")
+    local texts = build(g, "vest", { silent = true })
+    assertTrue(g.ns.TipLines.Write(g.tip, texts) > 0)
+    local sets = g.tip.sets
+    -- red under: found by its words again, since nothing was added to them
+    assertEqual(g.ns.TipLines.Write(g.tip, texts), 0)
+    assertEqual(g.tip.sets, sets)
+end)

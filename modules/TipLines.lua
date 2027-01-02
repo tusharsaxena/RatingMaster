@@ -2,21 +2,24 @@ local _, NS = ...
 -- modules/TipLines.lua — the text on an item's own lines: what a stat gives your character, after the stat (spec §6.1).
 --
 --   TipLines.Build(answer, opts) -> texts, keyed
---     texts  { [the line's text] = the same with what it gives }, or nil when no line has anything to say
+--     texts  { [the line's text] = the same in its colors and with what it gives }, or nil when no line changes
 --     keyed  whether the key for full detail changes them: some line gives a result your list has as "shift"
 --     opts   { list       StatLists.For's: which results and in which order. The "always" ones
 --              detail     whether full detail is on: the "shift" ones too
 --              ctx        Context.Get()'s
 --              decimals   of a percentage
 --              estimates  whether a figure from a published formula has its ~
---              color      fn(token) -> r, g, b; the skin's by default }
+--              color      fn(token) -> r, g, b; the skin's by default
+--              own        fn(text, line) -> the line's text with its names in color; as the game wrote it by default
+--              name       fn(key, words) -> a name in what it gives, in color; gray like the rest by default
+--              silent     whether nothing is added after a line }
 --   TipLines.Left(tip, n), TipLines.Right(tip, n)   the font strings of a line, looked up once
 --   TipLines.Write(tip, texts) -> how many lines were written
 --
 -- WHICH LINE. The reader (modules/Reader.lua) kept what each line gives, by the text the client sent. A line of the
 -- tooltip is looked up by its own text, so one the reader did not understand, or that another addon wrote, is left
 -- alone. One that another addon only gave colors (EllesmereUI's Simplified Stats) is looked up without them, and keeps
--- them. One it put in other words is left alone. A line that was written no longer reads as it did, so it is never written twice.
+-- them unless `own` gave it ours. One it put in other words is left alone. A line that was written no longer reads as it did, so it is never written twice.
 --
 -- SHORT (owner, 2026-12-30). A line names the results set to Always, in short names (TipText.Short), and the key for full
 -- detail adds those set to With Shift. A line that gives only such ones is as the game wrote it until then.
@@ -98,29 +101,44 @@ end
 
 -- What the text looks like, one result or several: the one place to change it. Quiet gray and no sign before it, so the item's
 -- own words lead (owner, 2026-12-30). The game wraps a stat's line at the tooltip's width, so no row is ended here.
+-- With `name` every piece has its color to itself: one inside another would end it. What a bonus you do not have would give
+-- stays gray whole.
 
-local function styled(color, parts) return Text.Colored(color, "gtip.muted", table.concat(parts, ", ")) end
-
--- "+203 MP", "+0.23% spell crit"; the one percentage alone where it needs no name.
-local function partsOf(line, items)
-    if nameless(line, items) then return { items[1].text } end
-    local out = {}
-    for i, item in ipairs(items) do out[i] = L["%s %s"]:format(item.text, Text.Short(item.key)) end
-    return out
+-- "+203 MP, +0.23% spell crit"; the one percentage alone where it needs no name.
+local function addedTo(line, items, color, name)
+    local function gray(words) return Text.Colored(color, "gtip.muted", words) end
+    if nameless(line, items) then return gray(items[1].text) end
+    local out, named = {}, name and line.set ~= "inactive"
+    for i, item in ipairs(items) do
+        local word = Text.Short(item.key)
+        if named then
+            out[i] = L["%s %s"]:format(gray(item.text), name(item.key, word))
+        else
+            out[i] = L["%s %s"]:format(item.text, word)
+        end
+    end
+    if named then return table.concat(out, gray(", ")) end
+    return gray(table.concat(out, ", "))
 end
 
 -- ── The line with it ──────────────────────────────────────────────────────────────────────────
 
+-- What stands after a line, with the space before it, or "" for nothing; and whether the key changes it.
+local function after(line, answer, opts)
+    local points = not opts.silent and pointsOf(line)
+    if not (points and next(points)) then return "", false end
+    local items, keyed = itemsOf(points, resultOf(line, points, answer, opts.ctx), opts)
+    return items[1] and " " .. addedTo(line, items, opts.color or NS.SkinColor, opts.name) or "", keyed
+end
+
 --- @return table|nil texts, boolean keyed
 function TipLines.Build(answer, opts)
-    local out, color, keyed = {}, opts.color or NS.SkinColor, false
+    local out, keyed = {}, false
     for text, line in pairs(answer.item.lines or {}) do
-        local points = pointsOf(line)
-        if next(points) then
-            local items, more = itemsOf(points, resultOf(line, points, answer, opts.ctx), opts)
-            keyed = keyed or more
-            if items[1] then out[text] = text .. " " .. styled(color, partsOf(line, items)) end
-        end
+        local added, more = after(line, answer, opts)
+        local with = (opts.own and opts.own(text, line) or text) .. added
+        keyed = keyed or more
+        if with ~= text then out[text] = with end
     end
     return next(out) and out or nil, keyed
 end
@@ -158,7 +176,9 @@ local function withColors(texts, text)
     if have[text] == nil then
         local plain = NS.LineText.Plain(text)
         local with = texts[plain]
-        have[text] = with and text .. with:sub(#plain + 1) or false              -- what it gives stands after the line
+        -- A line we did not color keeps the other addon's colors, and what it gives stands after it.
+        if with and with:sub(1, #plain) == plain then with = text .. with:sub(#plain + 1) end
+        have[text] = with and with ~= text and with or false
     end
     return have[text] or nil
 end

@@ -3,6 +3,8 @@ local _, NS = ...
 -- one for what its stats give. Data, and the two tables the profile's defaults are made of.
 --
 --   StatPalette.FAMILIES            { { label, { catalog key, bright, dim }, ... }, ... } in the order the settings show them
+--   StatPalette.AMOUNT              an amount on a short line, by its sign. EllesmereUI's own, so that nothing changes for a
+--                                   player who had its coloring on
 --   StatPalette.Defaults()          bright, dim: two new tables, [catalog key] = { r, g, b, 1 }
 --
 -- NOT FROM THE SKIN, on purpose (docs/ARCHITECTURE.md, Documented deviations): a stat has one color in every skin, so that
@@ -86,6 +88,8 @@ NS.StatPalette.FAMILIES = {
       { "speed", "81C784", "719E72" },   -- ours
     },
 }
+
+NS.StatPalette.AMOUNT = { plus = "1EFF00", minus = "FF2020", unsigned = "FFFFFF" }
 
 local function color(hex)
     local function part(at) return tonumber(hex:sub(at, at + 1), 16) / 255 end
