@@ -22,7 +22,7 @@ Every entry says what needs it and how that is known.
 - **Large data: none** (performance-§14). Rating Master reads no ForeverDB data; its CLAUDE.md declares
   `LibKa0s forever: no.`
 
-The addon is not on CurseForge yet.
+The CurseForge project is 1929850 (`## X-Curse-Project-ID` in the TOC). No file is uploaded yet.
 
 ## Development — the contributor toolchain
 

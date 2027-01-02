@@ -31,6 +31,7 @@ test("toc: the dual-client shape (toc-file-§3): one Interface line with both nu
     for line in toc:gmatch("[^\n]+") do lines[#lines + 1] = line end
     assertEqual(lines[1], "## Interface: 120107, 16001")
     assertTrue(not toc:find("LoadGameType", 1, true), "no AllowLoadGameType / ExcludeLoadGameType line")
+    assertTrue(toc:find("## X-Curse-Project-ID: 1929850\n", 1, true) ~= nil, "the CurseForge project")
     assertTrue(toc:find("## Title: Ka0s Rating Master\n", 1, true) ~= nil, "Title")
     assertTrue(toc:find("## SavedVariables: RatingMasterDB, RatingMasterPerfDB\n", 1, true) ~= nil, "SavedVariables")
     assertTrue(toc:find("## IconTexture: Interface\\AddOns\\RatingMaster\\media\\logos\\ratingmaster.logo.128.tga\n",

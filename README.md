@@ -2,6 +2,7 @@
 
 ![Interface](https://img.shields.io/badge/Midnight-12.1.7-purple)
 ![Interface](https://img.shields.io/badge/Forever-1.60.1-brown)
+![CurseForge Version](https://img.shields.io/curseforge/v/1929850)
 <br>
 [![License](https://img.shields.io/badge/License-MIT-orange)](LICENSE)
 [![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)](https://github.com/tusharsaxena/WowAddonStandards)
