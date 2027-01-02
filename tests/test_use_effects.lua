@@ -218,6 +218,15 @@ test("use_effect_tooltip: its line says what it gives while it is up, and the bl
     hasNot(text, "No change in the stats you show\n")
 end)
 
+test("summary_use_row: a use effect's own stat is bright on its row, and the row's other words are as they were", function()
+    local g = open({ new = { stats = { [INT] = 5 }, lines = { { AP, USE } }, spell = 1 }, old = { stats = { [INT] = 5 } } }, hunter())
+    hover(g, "new")
+    local raw = table.concat(g.tips.texts(g.tip), "\n")
+    local name = g.ns.StatColors.Code("rangedAttackPower", true) .. "RAP|r"
+    -- red under: the effect left out of what the item prints
+    assertTrue(raw:find("On use, 17%% of the time: |c%x+%+280|r " .. name) ~= nil, raw)
+end)
+
 test("use_effect_tooltip: the trinket of the first smoke round, by the data as it ships", function()
     local g = open({ fang = { lines = { { FANG_LINE, USE } }, spell = FANG }, old = {} }, { class = "HUNTER", links = { [5] = "old" }, data = true })
     g.ns.db.profile.summary.uncounted = true

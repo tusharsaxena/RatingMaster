@@ -114,6 +114,10 @@ Kit.skinSwitch = {
             if not NS.IsTestMode() then NS.ToggleTestMode() end
             return NS.Preview.Frame()
         end, reset = function() if NS.IsTestMode() then NS.ToggleTestMode() end end },
+        { name = "who colors the stats", expect = "texture", build = function()
+            NS.ColorWindow.Show(2)
+            return NS.ColorWindow.Frame()
+        end, reset = function() NS.ColorWindow.Hide(true) end },
     },
 }
 
@@ -135,7 +139,7 @@ Kit.run{
         "test_converter",
         "test_comparer",
         "test_score",
-        "test_answer", "test_use_effects", "test_stat_lists", "test_item_tip", "test_tip_lines", "test_tip_compare", "test_debug_lines", "test_preview",
+        "test_answer", "test_use_effects", "test_stat_lists", "test_stat_colors", "test_color_question", "test_item_tip", "test_tip_lines", "test_tip_compare", "test_debug_lines", "test_preview",
         "test_talents",
         "test_probe",
         "test_launcher",

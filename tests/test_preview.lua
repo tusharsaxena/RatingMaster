@@ -375,3 +375,17 @@ test("preview: closed with the settings gone, it is not half faded when they com
     assertFalse(f:IsShown(), "a close with the settings open fades out")
     W.FadeMode(nil)
 end)
+
+test("preview_matches: the preview has the names in the same colors, and a changed one at once", function()
+    local g = start(open())
+    local function raws()
+        g.m.__fireTimers()
+        return table.concat(g.tips.texts(tip(g)), "\n")
+    end
+    local code = g.ns.StatColors.Code
+    assertTrue(raws():find(code("intellect", true) .. "Intellect|r", 1, true) ~= nil, raws())
+    assertTrue(raws():find(code("mana", false) .. "Mana|r", 1, true) ~= nil, raws())
+    assertTrue(g.ns.SetByPath("colors.dim.mana", { 1, 0, 0, 1 }))
+    -- red under: a preview that keeps what it drew
+    assertTrue(raws():find("|cffff0000Mana|r", 1, true) ~= nil, raws())
+end)

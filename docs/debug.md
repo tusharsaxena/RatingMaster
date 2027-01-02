@@ -47,7 +47,8 @@ The sections, in order:
 - **figure**: where the upgrade figure is told to come from, your build and how many weights it has, and Pawn (loaded, ready).
 - **tooltip**: whether the item tooltip hook is on, how many blocks it has drawn and how many item lines it has written since the login, and the block's layout,
   figures and key. On the game's own changes: whether they are to be hidden, whether the hook is on, and how often they were
-  found and hidden since the login. More found than hidden means they did not read as expected.
+  found and hidden since the login. More found than hidden means they did not read as expected. On the stats' colors: who
+  colors the item's own lines, whether EllesmereUI's Color Stats is on, and the three switches.
 - **skin**: the skin engine's version and the stored and applied choice.
 - **timing**: how often the live preview was opened, and how long the first, the last and the longest took. The settings
   window's own opening is in it. With logging on each one also writes a `[TIMING]` line as it happens.

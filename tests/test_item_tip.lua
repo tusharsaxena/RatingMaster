@@ -802,3 +802,85 @@ test("tip: the key asks nothing of a tooltip whose owner may not be read", funct
     -- red under: the owner's field read outside the pcall
     assertEqual(g.ns.Compat.RefillsItself(g.tip), true, "so it is left alone")
 end)
+
+-- ── The names in color ────────────────────────────────────────────────────────────────────────
+
+local function code(g, key, bright) return g.ns.StatColors.Code(key, bright) end
+
+-- The line whose words are `left`, colors and all; its left side by default.
+local function raw(g, left)
+    local at = row(g, left)
+    assertTrue(at ~= nil, left .. " is not in:\n" .. all(g))
+    return g.tip.lines[at.at].left
+end
+
+test("summary_bright_and_dim, summary_off_item_bright: bright for what either item prints, dim for what comes of it", function()
+    local g = open()
+    g.tips.show(g.tip, "new")
+    assertEqual(raw(g, "Spell hit"), code(g, "spellHit", true) .. "Spell hit|r")
+    assertEqual(raw(g, "Mana"), code(g, "mana", false) .. "Mana|r")
+    -- red under: only the hovered item asked; the spell crit is on the one that comes off
+    assertEqual(raw(g, "Spell crit"), code(g, "spellCrit", true) .. "Spell crit|r")
+    g.who.links[5] = nil
+    g.m.__fire("PLAYER_EQUIPMENT_CHANGED", 5)
+    g.tips.show(g.tip, "new")
+    assertEqual(raw(g, "Spell crit"), code(g, "spellCrit", false) .. "Spell crit|r")
+end)
+
+test("summary_layouts: every layout has the names in color, and its figures as they were", function()
+    local mana = "|cff569cbdMana|r"
+    local g = open()
+    for _, layout in ipairs({ "table", "bars" }) do
+        g.cfg.layout = layout
+        g.tips.show(g.tip, "new")
+        assertEqual(raw(g, "Mana"), mana, layout)
+        assertEqual(row(g, "Mana").right, "+45", layout)
+    end
+    g.cfg.layout = "gain"
+    g.tips.show(g.tip, "new")
+    local gain = table.concat(g.tips.texts(g.tip), "\n")
+    assertTrue(gain:find("+45|r |cff569cbdmana|r,", 1, true) ~= nil, gain)
+    g.cfg.layout, g.cfg.worn = "table", true
+    g.tips.show(g.tip, "old")
+    assertEqual(raw(g, "Mana"), mana, "the totals of a worn item")
+    local two = open({ links = { [11] = "ringA", [12] = "ringB" } })
+    two.tips.show(two.tip, "ring")
+    assertEqual(raw(two, "Mana"), mana, "two places")
+end)
+
+test("summary_gain_breaks: the lists break where they did without colors", function()
+    local function lines(on)
+        local g = open()
+        g.cfg.layout = "gain"
+        g.keys.shift = true
+        g.ns.SetByPath("colors.summary", on)
+        g.tips.show(g.tip, "new")
+        return all(g)
+    end
+    -- red under: the color codes counted as letters
+    assertEqual(lines(true), lines(false))
+end)
+
+test("summary_switch: with the switch off every name is as it was", function()
+    local g = open()
+    g.ns.SetByPath("colors.summary", false)
+    g.tips.show(g.tip, "new")
+    assertEqual(raw(g, "Mana"), "Mana")
+    assertEqual(raw(g, "Spell hit"), "Spell hit")
+end)
+
+test("summary_printed: lines, inputs and use effects count as printed, a bonus you do not have does not", function()
+    local Printed = open().ns.StatColors.Printed
+    local function item(more)
+        more.stats, more.lines = more.stats or {}, more.lines or {}
+        return more
+    end
+    local printed = Printed(item{ stats = { critPercent = 1, armor = 0 }, lines = {
+        a = { gives = { { "stamina", 3 } } }, b = { gives = { { "spirit", 3 } }, set = "inactive" },
+        c = { gives = { { "haste", 3 } }, set = "use" }, d = { gives = { { "health", 3 } }, set = "active" } } },
+        { { off = { item{ stats = { intellect = 4 } } } }, { off = {} } })
+    -- red under: a percentage the catalog keeps as an input, which is no row of the summary
+    assertTrue(printed.crit and printed.spellCrit and printed.stamina and printed.haste and printed.health and printed.intellect)
+    assertEqual(printed.spirit, nil)
+    assertEqual(printed.armor, nil)
+end)

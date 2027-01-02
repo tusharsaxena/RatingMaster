@@ -6,7 +6,7 @@
 <br>
 [![License](https://img.shields.io/badge/License-MIT-orange)](LICENSE)
 [![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)](https://github.com/tusharsaxena/WowAddonStandards)
-[![Tests](https://img.shields.io/badge/Tests-471%2F471_passing-green)](docs/automated-tests/RESULTS.md)
+[![Tests](https://img.shields.io/badge/Tests-531%2F531_passing-green)](docs/automated-tests/RESULTS.md)
 
 An item says +13 Intellect. Rating Master tells you what that means for the character
 you're playing, right in the item's tooltip: on WoW Forever, about 195 mana and a bit of spell crit.
@@ -39,6 +39,17 @@ to your build, in short names: HP is health, MP is mana, AP is attack power and 
 **Shift** for the rest. The items you wear, shown beside the one you're hovering, get the same notes.
 
 The Stats page decides which results wait for Shift and which never show. The Item lines page turns the text off altogether.
+
+### Colors for the stats
+
+Every stat's name has a color of its own, and related stats share a family: Intellect and mana are blues, Stamina and health
+are reds. What the item prints is bright. What Rating Master adds is softer, and so are the stats in the table that only
+come from others. Numbers keep the color they had.
+
+The Stat colors page has both colors of every stat, a switch for each place they're used, and a **Defaults** button.
+
+On WoW Forever, EllesmereUI's Color Stats does something similar. If you have it on, Rating Master asks you once who should color the
+item's own lines. Pick Rating Master and it shows you where EllesmereUI's is switched off, which you can skip.
 
 ### The comparison
 
@@ -109,6 +120,7 @@ Everything else is under **Settings → AddOns → Ka0s Rating Master** (`/rtm` 
 | -------- | ------ |
 | Why is there no table on an item I'm wearing? | There's nothing to compare it with. Turn on **Show on items you wear** on the Comparison page to see its totals. |
 | Does it work with Pawn? | Yes. Pawn's own lines stay as they are, and its scores drive the upgrade figure. |
+| Does it work with EllesmereUI's Color Stats? | Yes. You choose who colors the item's own lines, when you log in the first time or later on the Stat colors page. |
 | Can I run it beside RatingBuster? | You can, but each stat is then explained twice. A chat line reminds you once per session. |
 | Why isn't the upgrade figure the same as Pawn's? | Pawn leaves enchants out of the percentage it prints. Rating Master counts them, so the figure matches the table under it. |
 | Why `/rtm` and not `/rm`? | `/rm` already opens Ka0s Range Master, and one addon shouldn't take another's command. |

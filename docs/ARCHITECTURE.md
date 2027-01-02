@@ -7,7 +7,8 @@ Documentation map lists; this file keeps a summary and one link per topic.
 
 Ka0s Rating Master adds two things to an item's tooltip: what the item's stats give your own character
 (health, crit, attack power and so on), and what you gain or lose by wearing it. It draws in the game's
-own tooltips. Its one window is the live preview, which opens beside the settings and never without them.
+own tooltips. Its windows are the live preview, which opens beside the settings and never without them, and a one-time question
+when EllesmereUI colors the stats too (`modules/ColorWindow.lua`).
 
 Version 0.1.0 is built and has not been released. Four plain modules work out the numbers and know nothing of frames:
 
@@ -27,17 +28,17 @@ into `libs/LibKa0s/`, each major reached through a `core/*Setup.lua` descriptor 
 (library-stack-§7). One codebase and one TOC serve both clients (`## Interface: 120107, 16001`); every
 client difference goes through `core/Compat.lua` (clients-§3, [compat-layer.md](compat-layer.md)).
 
-The infrastructure files started as Ka0s Better Who's, cut down to an addon that draws in tooltips. The layers of its one window are `NS.Constants.LAYERS`.
+The infrastructure files started as Ka0s Better Who's, cut down to an addon that draws in tooltips. The layers of its two windows are `NS.Constants.LAYERS`.
 
 ## Module Map
 
 `core/` holds the setup files, the addon object, the store and Compat; `modules/` the item reader, your
-character's values, the converter, the comparer, the upgrade figure, the kept answers, the text on item lines, the tooltip block, the hiding of the game's own changes, the live preview and its sample items, the diagnostics sections and the in-game probe; `settings/` the schema, the slash dispatcher and the pages;
-`defaults/` the one defaults tree, the stat catalog, the default stat lists and WoW Forever's sourced formulas and talents, and what each class can use; `locales/` the enUS strings. Load order and every file's job: [module-map.md](module-map.md).
+character's values, the converter, the comparer, the upgrade figure, the kept answers, the text on item lines, the stats' colors and who gives them, the tooltip block, the hiding of the game's own changes, the live preview and its sample items, the diagnostics sections and the in-game probe; `settings/` the schema, the slash dispatcher and the pages;
+`defaults/` the one defaults tree, the stats' colors, the stat catalog, the default stat lists and WoW Forever's sourced formulas and talents, and what each class can use; `locales/` the enUS strings. Load order and every file's job: [module-map.md](module-map.md).
 
 ## Settings Schema
 
-`RatingMasterDB` (AceDB) holds the profile (enabled, visibility, the fade, the skin, the upgrade figure's source and your own weights, the block's settings and your stat lists) and a global part
+`RatingMasterDB` (AceDB) holds the profile (enabled, visibility, the fade, the skin, the upgrade figure's source and your own weights, the block's settings, the stats' colors and your stat lists) and a global part
 (`schemaVersion`, the minimap table, the probe's records). Every setting is written through `NS.SetByPath`. The probe's records,
 `probe.main`, `probe.shift` and `probe.combat`, are written by `store` in `modules/Probe.lua` alone and nothing changes them at load.
 Every key, writer and migration: [schema.md](schema.md).
@@ -140,7 +141,7 @@ alone, outside combat. The whole list, with every WoW Forever talent that is lef
 | `forever-quirks.md` | Present | Clients includes Forever; holds the vendored Forever catalog |
 | `slash-dispatch.md` | Present | Eight verbs or more in `NS.COMMANDS` (16 on 2026-12-30) |
 | `profiles.md` | Present | The Profiles page ships in the options UI |
-| `compat-layer.md` | Present | `core/Compat.lua` holds more than three function members (51 with `core/CompatStats.lua`, `core/CompatPawn.lua`, `core/CompatTooltip.lua` and `core/CompatCompare.lua` on 2026-12-30) |
+| `compat-layer.md` | Present | `core/Compat.lua` holds more than three function members (52 with `core/CompatStats.lua`, `core/CompatPawn.lua`, `core/CompatTooltip.lua` and `core/CompatCompare.lua` on 2027-01-02) |
 | `perf-analysis/README.md` | Present | The performance harness is wired (`core/PerfSetup.lua`) |
 | `forever-probes.md` | Present | The stat functions, items and tooltips are unmeasured on WoW Forever |
 | `known-limitations.md` | Present | Known Limitations, with its table of left-out talents, is over 60 lines |
@@ -178,6 +179,7 @@ and the plan this addon is built from are kept outside the repo, in the collecti
 | skinning-§6 | No HUD companion, no HUD row in Scope and no step under `skin.fullSkinReset` | The addon draws no HUD: its text is in the game's tooltips, and its one frame is the live preview on the settings window. `git grep -n "CreateFrame(" core modules settings` finds the preview's own frames and the drag list's host, all of them on the settings window | 2026-12-30 | The addon draws something of its own over the world |
 | skinning-§10 | Opening the skin picker does not start this addon's preview. Its eye does, and closing the picker puts back what the eye changed | The preview is test mode, which opens the settings window. At a first login nobody asked for that, and the addon's own surface, the game's tooltips, is there anyway. The owner confirmed it on 2026-12-30 | 2026-12-30 | The preview can show without the settings, or the owner wants it |
 | standalone-windows (*Title-bar controls*) | The live preview has a close mark alone, though it is the addon's only window | It is a child of the settings window, closes with it and keeps no place, so a settings mark would open what is open already and a fold would be of no use. The owner confirmed it on 2026-12-30 | 2026-12-30 | The preview can stand without the settings |
+| skinning-§7, skinning-§9 | The names of stats on item tooltips have colors of their own (`defaults/StatPalette.lua`), the same in every skin, and their settings start from those colors and not from the skin's | They carry a meaning the player learns by heart, and match EllesmereUI's where it colors a stat. Aura Master's own colors are the precedent. The gray of the added amounts, gain and loss still follow the skin | Owner, 2027-01-02 | The standard gains a rule for colors that carry a meaning |
 
 ### Files over the 1500-line cap
 

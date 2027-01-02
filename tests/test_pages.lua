@@ -1,4 +1,4 @@
--- tests/test_pages.lua — the settings pages: the seven of the design, in order, each one drawn.
+-- tests/test_pages.lua — the settings pages: the seven of the design and Stat colors, in order, each one drawn.
 local T = _G.RTM_TEST
 local NS = T.NS
 local test, assertEqual, assertTrue = T.test, T.assertEqual, T.assertTrue
@@ -18,11 +18,11 @@ local function hidePage(ctx)
     ctx.panel:__fire("OnHide")
 end
 
-test("pages: the panel lists the seven pages in the design's order", function()
+test("pages: the panel lists the eight pages in order", function()
     local names = {}
     for _, page in ipairs(NS.Helpers.__pages()) do names[#names + 1] = page.name end
     -- red under: a page file moved in the TOC, or a page left out of NS.FEATURE_PAGES
-    assertEqual(table.concat(names, "|"), "General|Item lines|Summary|Stats|Comparison|Upgrade figure|Profiles")
+    assertEqual(table.concat(names, "|"), "General|Item lines|Stat colors|Summary|Stats|Comparison|Upgrade figure|Profiles")
 end)
 
 test("pages: each feature page draws its tabs, every row in one of them", function()

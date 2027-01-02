@@ -62,6 +62,9 @@ local function tooltip(out)
     local cfg = NS.db.profile.summary
     out:add(TAG, "item tooltip: hooked=%s drawn=%s lines=%s", hooked, drawn, written)
     out:add(TAG, "game lines: hide=%s hooked=%s found=%s hidden=%s", NS.db.profile.compare.hideGame, NS.TipCompare.Counters())
+    local colors = NS.db.profile.colors
+    out:add(TAG, "stat colors: source=%s ellesmere=%s own=%s gives=%s summary=%s", colors.source, NS.Compat.EllesmereColors(),
+        colors.own, colors.gives, colors.summary)
     out:add(TAG, "block: enabled=%s layout=%s show=%s detail=%s", cfg.enabled, cfg.layout, cfg.show, cfg.detail)
 end
 

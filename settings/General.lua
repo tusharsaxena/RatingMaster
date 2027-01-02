@@ -151,6 +151,10 @@ NS.RegisterSchemaRows({
       label = L["Font outline"],
       desc = L["Where the skin outlines this addon's text: all of it, its HUD text only, or nowhere."],
       onChange = function(v) NS.ApplySkinOutline(v) end },
+    -- Here and not on Stat colors, whose Defaults would have it asked again.
+    { path = "colors.asked", page = "general", group = SKIN, skipRender = true,
+      type = "bool", default = NS.defaults.profile.colors.asked, label = L["Asked who colors the stats"],
+      desc = L["Whether this profile was asked who colors the stats, Rating Master or EllesmereUI."] },
     { path = "skin.pickerSeen", page = "general", group = SKIN, skipRender = true,
       type = "bool", default = SD.pickerSeen, label = L["Skin picker seen"],
       desc = L["Whether the first-run skin picker was closed on this profile."] },

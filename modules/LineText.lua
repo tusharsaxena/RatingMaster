@@ -11,6 +11,7 @@ local _, NS = ...
 --   LineText.Trigger(text) "equip" | "use" | "proc" by the line's first words, else nil
 --   LineText.Set(text)     "active" or "inactive" for a set bonus line and the bonus in its own words, else nil
 --   LineText.SetName(text) name, worn, total off a set's heading line, else nil
+--   LineText.Names(key)    the client's own names for a catalog row, in lower case. One list, kept: read it, never write to it
 --   LineText.Speed(text)   the attack speed off the text at the right of a weapon's damage line, else nil
 --
 -- A string the client writes a line with ("%c%s Intellect") and the line itself ("+13 Intellect") are both
@@ -221,9 +222,13 @@ local function beforeColon(text)
     return first and LineText.Plain((text:sub(1, first - 1):gsub(NBSP, " "):gsub(THIN, " ")))
 end
 
-local function learnMain(key, plus)
+local function mainName()
     local heading = Compat.ForClient(RETAIL) and global("SPEC_FRAME_PRIMARY_STAT")
-    local name = heading and beforeColon(LineText.Plain(heading))
+    return heading and beforeColon(LineText.Plain(heading))
+end
+
+local function learnMain(key, plus)
+    local name = mainName()
     if plus and name and name ~= "" then learn(key, "SPEC_FRAME_PRIMARY_STAT", plus, 1, 1, name) end
 end
 
@@ -300,6 +305,39 @@ function LineText.Refresh()
         if #waiting < #asked then judge() end
     end
     return waiting[1] ~= nil
+end
+
+-- ── A stat's name ─────────────────────────────────────────────────────────────────────────────
+
+-- "Restores 5 Mana per 5 sec." is regeneration, and says only what comes back.
+local SAID_AS = { manaRegen = "mana", healthRegen = "health" }
+
+local names = {}
+
+local function addNames(out, row)
+    for _, stat in ipairs(row.stats) do
+        local name = global(stat)
+        if name then
+            name = LineText.Plain(name):lower()
+            out[#out + 1] = name
+            local base, kind = name:match("^(.-) %((.-)%)$")        -- "hit (spell)", which a sentence calls "spell hit"
+            if base then out[#out + 1] = kind .. " " .. base end
+        end
+    end
+end
+
+--- @return table names
+function LineText.Names(key)
+    local out = names[key]
+    if out then return out end
+    local row = NS.Catalog.Get(key)
+    out = {}
+    names[key] = out
+    addNames(out, row)
+    local main = row.main and mainName()
+    if main and main ~= "" then out[#out + 1] = main:lower() end
+    if SAID_AS[key] then addNames(out, NS.Catalog.Get(SAID_AS[key])) end
+    return out
 end
 
 -- ── Reading a line ────────────────────────────────────────────────────────────────────────────

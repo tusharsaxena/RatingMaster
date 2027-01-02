@@ -53,7 +53,8 @@ made-up mage with something in every slot and own weights:
 | `gear_change` | 8 times a chest put on, the new numbers, and a hover | 2 ms each |
 | `hover_repeat` | 500 hovers over those 30 items again | 0.1 ms each |
 
-Measured 2026-12-30, the slowest iteration divided by its hovers:
+Measured 2026-12-30, the slowest iteration divided by its hovers (the colors of stats, 2027-01-02, added 1 to 4% of bytes and took a third
+and more off the client calls of a first hover; the times are as they were):
 
 | | Retail | WoW Forever |
 |---|---|---|
@@ -84,8 +85,10 @@ that takes one, so *My weights* is as full as it gets. The other pages are rows 
 | `upgradeOpen` | *Upgrade figure* drawn for the first time, on *General* | 0.3 ms, 6 widgets | 0.3 ms, 6 widgets |
 | `weightsTab` | The click between *General* and *My weights* | 2.3 ms, 78 widgets | 4.2 ms, 122 widgets |
 | `weightsRedraw` | *My weights* drawn again, as another choice in *Weights for* does | 2.9 ms, 78 widgets | 3.2 ms, 122 widgets |
+| `colorsOpen` | *Stat colors* drawn for the first time, two colors for every stat | 2.4 ms, 118 widgets | 6.8 ms, 216 widgets |
+| `colorsRedraw` | The page drawn again, as its Defaults does | 3.3 ms, 116 widgets | 6.0 ms, 214 widgets |
 
-Measured 2026-12-30, the slowest iteration of a few runs. AceGUI is the headless double here, so the times say little about
+Measured 2026-12-30, and the last two 2027-01-02, the slowest iteration of a few runs. AceGUI is the headless double here, so the times say little about
 the game; the widgets and the client calls are the figures to watch.
 
 In the game, the live preview's opening is timed by the debug console (`D:OpenTimer`), with the settings window's own opening as its

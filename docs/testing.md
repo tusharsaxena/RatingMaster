@@ -31,7 +31,7 @@ through `T.newAddon`, `T.bootAddon` or `T.enableAddon`, each over a fresh mock.
 |---|---|
 | `test_loadorder` | the runner's load lists, the TOC's dual-client shape, the client read in Compat alone |
 | `test_schema` | the frameless Master controls, every row against the defaults tree, the write seam, the minimap inversion, Reset all in combat |
-| `test_pages` | the seven pages in order, each tab drawn, every row in one of them |
+| `test_pages` | the eight pages in order, each tab drawn, every row in one of them |
 | `test_settings` | each row of the feature pages changes the next tooltip, the list of stats and your weights, the questions before something you made is lost |
 | `test_testmode` | test mode's one switch and its message, General visibility in and out of combat |
 | `test_locale` | enUS carries every routed key and nothing else |
@@ -50,6 +50,8 @@ through `T.newAddon`, `T.bootAddon` or `T.enableAddon`, each over a fresh mock.
 | `test_stat_lists` | what each class and build sees by default, eight always at most, and an edited list |
 | `test_item_tip` | the block end to end on a stand-in tooltip (`mock_tooltip.lua`): layouts, full detail, when it is drawn and when not |
 | `test_tip_lines` | the text after a stat on an item's own lines: which lines, how many results, never twice, secret lines, German strings |
+| `test_stat_colors` | the palette whole, a name's place in a line in several languages, amounts, and what an item prints |
+| `test_color_question` | who colors the stats: when it is asked and when not, each way out of it, and the steps' live line |
 | `test_tip_compare` | the game's own changes taken off a worn item's tooltip, those lines alone, and left there when they do not read as expected |
 | `test_debug_lines` | what the debug log tells of the core flow, a line for each tag and only when it changes; nothing built with logging off; no hidden value shown |
 | `test_preview` | the live preview: where and when it shows, what it follows, a sample for every state and class, and that none reaches the client |

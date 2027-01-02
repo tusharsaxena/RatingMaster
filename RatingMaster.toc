@@ -77,6 +77,8 @@ core\Database.lua
 core\LauncherSetup.lua
 
 # Defaults (the only place a default is written -- savedvariables-§2)
+# LOAD-BEARING: NS.StatPalette, read at FILE SCOPE by defaults\Profile.lua; reads NS.L at FILE SCOPE.
+defaults\StatPalette.lua
 # LOAD-BEARING: NS.defaults, read at FILE SCOPE by settings\General.lua; reads NS.DEFAULT_SKIN
 # (core\SkinSetup.lua) at FILE SCOPE.
 defaults\Profile.lua
@@ -111,6 +113,8 @@ modules\Score.lua
 modules\Answer.lua
 # LOAD-BEARING: NS.TipText, read at FILE SCOPE by modules\TipView.lua; reads NS.Compat and NS.L at FILE SCOPE.
 modules\TipText.lua
+# LOAD-BEARING: NS.StatColors, read at CALL time by modules\ItemTip.lua; reads NS.StatPalette at FILE SCOPE.
+modules\StatColors.lua
 # LOAD-BEARING: NS.TipView; reads NS.TipText and NS.L at FILE SCOPE.
 modules\TipView.lua
 # LOAD-BEARING: NS.TipLines; reads NS.TipText and NS.Compat at FILE SCOPE.
@@ -126,6 +130,10 @@ modules\SampleItems.lua
 # LOAD-BEARING: NS.Preview; after modules\Context.lua, whose event rows its own have to follow, and core\Bus.lua and
 # core\Constants.lua, read at FILE SCOPE.
 modules\Preview.lua
+# LOAD-BEARING: NS.ColorWindow; reads NS.Constants, NS.Compat, NS.L and NS.Skin at FILE SCOPE.
+modules\ColorWindow.lua
+# LOAD-BEARING: NS.ColorQuestion; declares its events, so after core\RatingMaster.lua. Called at login and by the skin picker.
+modules\ColorQuestion.lua
 # Conventional: the report's sections, read at RUN time by core\DebugLogSetup.lua's descriptor.
 modules\Diagnostics.lua
 # LOAD-BEARING: `/rtm probe`; adds its combat row to NS.FEATURE_EVENTS and NS.STAND_DOWN at FILE SCOPE.
@@ -146,6 +154,8 @@ settings\General.lua
 settings\Builds.lua
 # LOAD-BEARING: the feature pages' rows and NS.WEIGHTS_TAB, read at FILE SCOPE by settings\Pages.lua.
 settings\PageRows.lua
+# LOAD-BEARING: the Stat colors page's rows; reads NS.StatPalette and NS.Catalog at FILE SCOPE.
+settings\ColorRows.lua
 # LOAD-BEARING: NS.StatsPage and NS.WeightsPage, read at FILE SCOPE by settings\Pages.lua.
 settings\StatsPage.lua
 settings\WeightsPage.lua

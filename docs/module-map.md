@@ -26,6 +26,7 @@ Every non-vendored file, in TOC load order (`RatingMaster.toc`). The folder orde
 | `core/RatingMaster.lua` | The AceAddon: `OnInitialize`, `OnEnable`, the stand-down and stand-up, test mode, `NS.MayShow` |
 | `core/Database.lua` | AceDB and the migration runner (`SCHEMA_VERSION` 1) |
 | `core/LauncherSetup.lua` | LibKa0s-Launcher-1.0: the broker object and the minimap button |
+| `defaults/StatPalette.lua` | The bright and the softer color of every stat, by family, and the amounts' green and red |
 | `defaults/Profile.lua` | The defaults tree, the only place a default is written |
 | `defaults/Catalog.lua` | Every stat: key, group, format, clients, label, and the client keys and strings that name it |
 | `defaults/Formulas_Forever.lua` | The conversions Blizzard's Forever character sheet does itself, with their source |
@@ -42,6 +43,7 @@ Every non-vendored file, in TOC load order (`RatingMaster.toc`). The folder orde
 | `modules/Score.lua` | The upgrade figure, from Pawn or your own weights, and the reading of a Pawn scale string |
 | `modules/Answer.lua` | A link through the whole pipeline, kept until your gear, talents, level, weights or its source change |
 | `modules/TipText.lua` | The numbers and words the tooltip is written in, and the names of what an item is compared with |
+| `modules/StatColors.lua` | The names of stats in their colors: whose turn it is, a line's names and amount, what an item prints itself |
 | `modules/TipView.lua` | An answer made into the block's lines: three layouts, two columns, full detail, what was not counted |
 | `modules/TipLines.lua` | The text after a stat on an item's own lines |
 | `modules/TipBlock.lua` | Draws those lines on a tooltip, with the hung column, badge and bars |
@@ -49,6 +51,8 @@ Every non-vendored file, in TOC load order (`RatingMaster.toc`). The folder orde
 | `modules/TipCompare.lua` | Takes the game's own changes and their key hint off the worn items' tooltips |
 | `modules/SampleItems.lua` | The live preview's made-up items, and their answers for your character |
 | `modules/Preview.lua` | The live preview beside the settings: what test mode shows |
+| `modules/ColorWindow.lua` | The window that asks who colors the stats, and the steps to turn EllesmereUI's coloring off |
+| `modules/ColorQuestion.lua` | When that is asked: once in a profile, after a login and the skin picker, never in a fight |
 | `modules/Diagnostics.lua` | This addon's sections of the diagnostics report |
 | `modules/Probe.lua` | `/rtm probe`, `probe combat`, `probe shift`: arming, cleaning values, saving |
 | `modules/ProbeSections.lua` | What the probe reads: talents, functions, sheet, items, comparison, strings |
@@ -57,10 +61,11 @@ Every non-vendored file, in TOC load order (`RatingMaster.toc`). The folder orde
 | `settings/OptionsSetup.lua` | LibKa0s-Options-1.0's instance and the landing page |
 | `settings/General.lua` | The General page: Master controls, Window, Skin |
 | `settings/Builds.lua` | The builds of your class, the line of a page that picks one, and the question before something you made is lost |
-| `settings/PageRows.lua` | The rows of the five feature pages |
+| `settings/PageRows.lua` | The rows of the feature pages, but Stat colors |
+| `settings/ColorRows.lua` | The rows of the Stat colors page |
 | `settings/StatsPage.lua` | The Stats page: the drag list, its edits and the way back to the automatic list |
 | `settings/WeightsPage.lua` | The My weights tab, the Pawn import, and the line saying where the figure comes from |
-| `settings/Pages.lua` | The five feature pages: their tabs, their Defaults, and a redraw when your build changed |
+| `settings/Pages.lua` | The six feature pages: their tabs, their Defaults, and a redraw when your build or EllesmereUI's coloring changed |
 | `settings/Profiles.lua` | The Profiles page (AceDBOptions) |
 
 ## Per-client features

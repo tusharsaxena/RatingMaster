@@ -56,3 +56,9 @@ test("diagnostics: the timing section says how long the live preview took to ope
     -- red under: Preview's open() with no OpenTimer, or one that is never Done
     assertTrue(flat(ns.DebugLog:BuildDiagnostics()):find("live preview: 1x", 1, true) ~= nil, "the open was not timed")
 end)
+
+test("diagnostics: the tooltip section says who colors the stats, and what is colored", function()
+    local said = "stat colors: source=ratingmaster ellesmere=false own=true gives=true summary=true"
+    local text = flat(NS.DebugLog:BuildDiagnostics())
+    assertTrue(text:find(said, 1, true) ~= nil, text)
+end)

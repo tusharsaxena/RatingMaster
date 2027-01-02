@@ -57,11 +57,14 @@ local function groupMoved(profile, group)
 end
 
 -- Whether a setting the text is made from is another than last time. Compared by value, and the lists and the client's
--- quality colors, which the names of what you wear are written in, by identity.
+-- quality colors, which the names of what you wear are written in, by identity. The stats' colors are tables in a table: the
+-- stamp every write moves stands for them. EllesmereUI says nothing when its coloring is switched, so that is asked.
 local function moved(profile)
-    local colors = Compat.QualityColors()
-    local changed = seen.lists ~= profile.stats.lists or seen.source ~= profile.upgrade.source or seen.colors ~= colors
-    seen.lists, seen.source, seen.colors = profile.stats.lists, profile.upgrade.source, colors
+    local quality, ours = Compat.QualityColors(), NS.StatColors.Ours()
+    local changed = seen.lists ~= profile.stats.lists or seen.source ~= profile.upgrade.source or seen.quality ~= quality
+        or seen.stamp ~= NS.Live.stamp or seen.ours ~= ours
+    seen.lists, seen.source, seen.quality = profile.stats.lists, profile.upgrade.source, quality
+    seen.stamp, seen.ours = NS.Live.stamp, ours
     local summary, lines = groupMoved(profile, "summary"), groupMoved(profile, "lines")
     return changed or summary or lines
 end
@@ -72,16 +75,28 @@ local function drop() views = setmetatable({}, weak) end
 
 local function detailed(cfg) return cfg.detail == "always" or Compat.ModifierDown(cfg.detail) end
 
+-- Bright for a stat the item prints, or one that would come off for it, and dim for what only comes of other stats.
+local function namer(answer, profile)
+    if not (profile.colors.summary and answer.comparison) then return nil end
+    local printed = NS.StatColors.Printed(answer.item, answer.comparison.columns)
+    return function(key, words) return NS.StatColors.Paint(key, printed[key] == true, words) end
+end
+
 local function blockOf(answer, profile, detail)
-    return NS.TipView.Build(answer, { cfg = profile.summary, list = NS.StatLists.For(NS.Context.Get()), detail = detail,
+    return NS.TipView.Build(answer, { name = namer(answer, profile), cfg = profile.summary, list = NS.StatLists.For(NS.Context.Get()), detail = detail,
         source = profile.upgrade.source, size = Compat.TooltipTextSize() }) or false
 end
 
+local function dim(key, words) return NS.StatColors.Paint(key, false, words) end
+
 local function linesOf(answer, profile, detail)
-    if not profile.lines.enabled then return false, false end
+    local ours, colors = NS.StatColors.Ours(), profile.colors
+    if not (profile.lines.enabled or ours) then return false, false end
     local ctx, cfg = NS.Context.Get(), profile.summary
+    local function own(text, line) return NS.StatColors.Line(text, line, ctx.primary, colors.amounts) end
     local texts, keyed = NS.TipLines.Build(answer, { list = NS.StatLists.For(ctx), ctx = ctx, detail = detail,
-        decimals = cfg.decimals, estimates = cfg.estimates })
+        decimals = cfg.decimals, estimates = cfg.estimates, silent = not profile.lines.enabled,
+        own = ours and own or nil, name = colors.gives and dim or nil })
     return texts or false, keyed
 end
 
@@ -205,12 +220,12 @@ local function write(tip, link, guid)
     return wrote > 0
 end
 
-local function wanted(profile) return profile.summary.enabled or profile.lines.enabled end
+local function wanted(profile) return profile.summary.enabled or profile.lines.enabled or profile.colors.own end
 
 -- Why nothing may go on this tooltip now; nil when it may.
 local function barred(tip)
     if not NS.MayShow() then return "General visibility hides it now" end
-    if not wanted(NS.Live) then return "the block and the text on the lines are both switched off" end
+    if not wanted(NS.Live) then return "the block, the text on the lines and the item's own colors are all switched off" end
     if not TB.Writable(tip) then return "the tooltip may not be written on" end
     return nil
 end
