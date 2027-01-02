@@ -181,7 +181,7 @@ end
 
 local function buildQuestion(f)
     local page = newPage(f)
-    stack(page, words(page, L["Who colors the stats?"], "text.heading", "GameFontNormal"))
+    stack(page, words(page, L["Who colors the stats?"], "heading", "GameFontNormal"))
     stack(page, words(page, L["EllesmereUI's Color Stats is on, and Rating Master can color the stats on an item's lines too. Choose one. What Rating Master adds to a line keeps Rating Master's softer colors."]))
     stack(page, choice(page, "ratingmaster", L["Rating Master"], L["You can change every color in the settings."]))
     stack(page, choice(page, "ellesmere", L["EllesmereUI"], L["The item's own lines stay as EllesmereUI colors them."]))
@@ -191,7 +191,7 @@ end
 
 local function buildSteps(f)
     local page = newPage(f)
-    stack(page, words(page, L["Turn off EllesmereUI's coloring (optional)"], "text.heading", "GameFontNormal"))
+    stack(page, words(page, L["Turn off EllesmereUI's coloring (optional)"], "heading", "GameFontNormal"))
     stack(page, words(page, L["Rating Master's colors replace EllesmereUI's, so it works with both on. Turning EllesmereUI's off is tidier:"]))
     stack(page, words(page, L["1. Type /eui."]))
     stack(page, words(page, L["2. Choose Forever Essentials, then the General tab."]))

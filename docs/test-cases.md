@@ -29,13 +29,13 @@ Total.
 
 ### test_pages.lua (3)
 
-- pages: the panel lists the seven pages in the design's order
+- pages: the panel lists the eight pages in order
 - pages: each feature page draws its tabs, every row in one of them
 - pages: General draws Master controls, Window and Skin, and no Keybindings tab
 
-### test_settings.lua (27)
+### test_settings.lua (31)
 
-- settings_every_row_applies: each row of the five pages changes the next tooltip
+- settings_every_row_applies: each row of the six pages changes the next tooltip
 - settings_every_row_offered: every default of the feature pages has its row
 - settings_choices_drawn: each choice of a dropdown is one the tooltip knows
 - settings_game_lines_offer: no switch where the client's changes cannot be reached
@@ -62,6 +62,10 @@ Total.
 - weights_offered: what your class can use, and anything already weighed
 - weights_page: both tabs draw, and the sliders are off while Pawn or nothing gives the figure
 - settings: the fonts and the skin picker's faces are loaded in the idle slot after login
+- colors_page_rows: every stat of this client has its two colors side by side, and no other's
+- colors_source_offer: Colored by and its button are there only while EllesmereUI colors, and follow it
+- colors_grayed: a row that would do nothing is grayed
+- colors_defaults: the page's Defaults brings every color and switch back, and a bright color leaves its dim one
 
 ### test_testmode.lua (5)
 
@@ -105,7 +109,7 @@ Total.
 - slash_rtm_registered: /rtm and /ratingmaster both reach the dispatcher
 - slash_rm_not_registered: /rm is left to Ka0s Range Master
 
-### test_compat.lua (8)
+### test_compat.lua (9)
 
 - compat: the client key matches the kit profile this run loads
 - compat: ForClient reads a declaration for this client, and refuses an unknown one
@@ -114,6 +118,7 @@ Total.
 - compat: the guard tells a secret from a plain value
 - compat: a hidden value from the library's reads is no answer
 - compat: an item's name and quality are plain or absent, and so is a quality's color
+- compat_ellesmere_colors: EllesmereUI's Color Stats counts as on only when it says so itself
 - compat: every member is named in docs/compat-layer.md
 
 ### test_catalog.lua (3)
@@ -269,7 +274,7 @@ Total.
 - answer: Pawn's window closing while the addon is off drops nothing
 - answer: an item whose effect had no words is read anew after a while
 
-### test_use_effects.lua (14)
+### test_use_effects.lua (15)
 
 - use_effect_read: the amount is the number that is neither the seconds nor the cooldown
 - use_effect_read: an amount that is the same number as its length
@@ -281,6 +286,7 @@ Total.
 - use_effect_score: Pawn is asked what the average is worth, by its own names
 - use_effect_score: points by Pawn's names, one name for what counts for every attack
 - use_effect_tooltip: its line says what it gives while it is up, and the block how often
+- summary_use_row: a use effect's own stat is bright on its row, and the row's other words are as they were
 - use_effect_tooltip: the trinket of the first smoke round, by the data as it ships
 - use_effect_tooltip: what comes off is a loss, by its slot when there are two
 - use_effect_tooltip: a loss is said when there is nothing else to say
@@ -294,7 +300,39 @@ Total.
 - lists: Retail follows the main attribute, and the class before a specialization is chosen
 - lists: your own order and choice are used, with what it does not name added after it
 
-### test_item_tip.lua (44)
+### test_stat_colors.lua (14)
+
+- palette_whole: every result of the catalog has one place in the palette, and nothing else does
+- palette_defaults: the profile starts with the spec's colors
+- live_stamp: every settings write moves the stamp, and the group is read by reference
+- span_short, span_armor: the name after the amount
+- span_sentence, span_turned, span_percent: the name inside a sentence, whatever its capitals
+- span_shared: one name for several stats is the first's in the catalog, and a name of its own its own
+- span_two: each stat of a line has its own name
+- span_resist_all: All Resistances has Spell penetration's color, as EllesmereUI gives it
+- span_regen: a sentence that restores mana names mana
+- span_whole_word: a name inside another word is none, and one name is colored once
+- span_none: a line that does not say the stat's name has none, and neither has a line with no stat
+- span_korean: a name before its amount, in letters that are several bytes
+- span_primary: Retail's Primary Stat is your own main attribute's
+- paint_qualifier: the words in brackets stay out of the color
+
+### test_color_question.lua (12)
+
+- question_once: asked at the first login, with Rating Master picked, and not at the second
+- question_not_due: nobody is asked without a reason
+- question_after_picker: it waits until the skin picker of a first start is closed
+- question_later_on: Color Stats turned on later is asked about at the next login
+- question_combat: never in a fight, and back after it
+- question_escape: closing it is an answer, and keeps Rating Master
+- question_interface_hidden: hiding the whole interface is no answer
+- question_ellesmere: choosing EllesmereUI ends there
+- question_steps: Rating Master goes on to the steps, and the line follows EllesmereUI's setting
+- question_profile_switch: another profile takes it down, and neither was asked
+- question_stand_down: turning the addon off takes it down and leaves nothing running
+- steps_from_settings: opened from the settings it changes none
+
+### test_item_tip.lua (49)
 
 - tip_table_rows: each stat has its total and its change, in your list's order
 - tip: the figures shown, the heading, the badge and unchanged stats follow the settings
@@ -340,11 +378,16 @@ Total.
 - tip: turned off before the idle moment, nothing is learned until it is on again
 - tip: a setting changed in any way counts for the next hover
 - tip: the key asks nothing of a tooltip whose owner may not be read
+- summary_bright_and_dim, summary_off_item_bright: bright for what either item prints, dim for what comes of it
+- summary_layouts: every layout has the names in color, and its figures as they were
+- summary_gain_breaks: the lists break where they did without colors
+- summary_switch: with the switch off every name is as it was
+- summary_printed: lines, inputs and use effects count as printed, a bonus you do not have does not
 
-### test_tip_lines.lua (22)
+### test_tip_lines.lua (38)
 
 - lines_vest: each stat says what it gives, and the rest of the vest is as the game wrote it
-- lines: the text is in the skin's quiet gray with nothing before it, and the line keeps its own color
+- lines: without the stats' colors the text is in the skin's quiet gray, and the line keeps its own color
 - lines_recolored: a line another addon colored first still says what it gives, in that addon's colors
 - lines_core_first: the results set to Always in short names, and those set to With Shift with the key
 - lines_your_list: your own order and choices are followed, and Never is never said
@@ -365,6 +408,22 @@ Total.
 - lines: the block and the lines have a switch each
 - lines: an item still loading gets its text later, all of it
 - lines: a repeat hover makes no garbage of ours
+- colors_short_line, colors_line_alone: bright names, dim ones after them, and a line with nothing to add
+- colors_sentence, colors_inactive_set: in a sentence the name alone, and a grayed bonus stays gray
+- colors_minus, colors_amounts_game: a loss is red, and the amounts can be left alone
+- colors_client_colored: a line the game colors itself keeps its words as they are
+- colors_silent: names alone, with nothing after them
+- colors_over_other_addon, colors_other_addon_kept: our names replace its colors, and without ours they stay
+- colors_once: a line with our colors alone is not written a second time
+- own_settings: a hover has the names in color out of the box
+- own_off, gives_off: each switch takes off its own colors alone
+- lines_off_still_colored: without the text on item lines the names keep their colors
+- all_off_untouched: with the text, the block and the item's own colors off nothing is written
+- color_change_shows, color_reset_shows: a color is there on the next hover of the same item
+- source_ratingmaster: over EllesmereUI's colors ours are the ones on the line
+- source_ellesmere, source_ellesmere_turned_off, source_ellesmere_gone: its colors stay for as long as it gives any
+- comparison_tooltip_colored: the worn item's tooltip has the same colors
+- colors: a repeat hover makes no garbage over EllesmereUI's colors, whoever colors
 
 ### test_tip_compare.lua (11)
 
@@ -392,7 +451,7 @@ Total.
 - debug_off: with logging off nothing is written and nothing is built
 - debug_secret: a hidden value is named and never shown, joined or compared
 
-### test_preview.lua (21)
+### test_preview.lua (22)
 
 - preview: test mode opens the settings with the preview beside them
 - preview_closes_with_settings: closing the settings ends test mode, hiding the interface does not
@@ -415,6 +474,7 @@ Total.
 - preview: your worn gear and your kept answers are untouched by it
 - preview: another player's change of specialization does not draw it again
 - preview: closed with the settings gone, it is not half faded when they come back
+- preview_matches: the preview has the names in the same colors, and a changed one at once
 
 ### test_talents.lua (2)
 
@@ -505,13 +565,14 @@ Total.
 - disabled 9b: after the second start a hover draws the block again, from what holds now
 - disabled 10: releasing ONE hold does not resurrect an addon the other holds down
 
-### test_diagnostics.lua (5)
+### test_diagnostics.lua (6)
 
 - diagnostics: the console's title is the short brand, the report's markers the full one
 - diagnostics: the report carries this addon's sections and raises in none
 - diagnostics: stood down, the state section says so and reads nothing else
 - diagnostics: the integrations section names the client and the launcher
 - diagnostics: the timing section says how long the live preview took to open
+- diagnostics: the tooltip section says who colors the stats, and what is colored
 
 ### test_diagnostics_contract.lua (9)
 
@@ -583,7 +644,7 @@ Total.
 - skin values: no typed value outside the kit's categories and the host's rows
 - skin values: the check is falsifiable, a planted value of each shape is reported
 
-### test_skin_switch.lua (6)
+### test_skin_switch.lua (8)
 
 - skin switch: the check is falsifiable, a surface that redraws a literal is reported
 - skin switch: the check is falsifiable, a bar whose texture never moves is reported
@@ -591,6 +652,8 @@ Total.
 - skin switch: the debug console changes with the Scope ignored
 - skin switch: the live preview changes
 - skin switch: the live preview changes with the Scope ignored
+- skin switch: who colors the stats changes
+- skin switch: who colors the stats changes with the Scope ignored
 
 ### test_client_globals.lua (3)
 
@@ -616,13 +679,13 @@ Total.
 | test_loadorder.lua | 6 |
 | test_schema.lua | 7 |
 | test_pages.lua | 3 |
-| test_settings.lua | 27 |
+| test_settings.lua | 31 |
 | test_testmode.lua | 5 |
 | test_locale.lua | 6 |
 | test_database.lua | 4 |
 | test_bus.lua | 4 |
 | test_slash.lua | 8 |
-| test_compat.lua | 8 |
+| test_compat.lua | 9 |
 | test_catalog.lua | 3 |
 | test_reader.lua | 37 |
 | test_context.lua | 15 |
@@ -630,13 +693,15 @@ Total.
 | test_comparer.lua | 18 |
 | test_score.lua | 17 |
 | test_answer.lua | 19 |
-| test_use_effects.lua | 14 |
+| test_use_effects.lua | 15 |
 | test_stat_lists.lua | 5 |
-| test_item_tip.lua | 44 |
-| test_tip_lines.lua | 22 |
+| test_stat_colors.lua | 14 |
+| test_color_question.lua | 12 |
+| test_item_tip.lua | 49 |
+| test_tip_lines.lua | 38 |
 | test_tip_compare.lua | 11 |
 | test_debug_lines.lua | 9 |
-| test_preview.lua | 21 |
+| test_preview.lua | 22 |
 | test_talents.lua | 2 |
 | test_probe.lua | 21 |
 | test_launcher.lua | 5 |
@@ -645,16 +710,16 @@ Total.
 | test_surface_parity.lua | 10 |
 | test_vendor_sync.lua | 3 |
 | test_disabled.lua | 16 |
-| test_diagnostics.lua | 5 |
+| test_diagnostics.lua | 6 |
 | test_diagnostics_contract.lua | 8 |
 | test_eol.lua | 2 |
 | test_prose.lua | 16 |
 | test_layout_cap.lua | 13 |
 | test_lizard_sighted.lua | 9 |
 | test_skin_values.lua | 3 |
-| test_skin_switch.lua | 6 |
+| test_skin_switch.lua | 8 |
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **471** |
+| **Total** | **528** |

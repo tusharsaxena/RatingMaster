@@ -27,9 +27,11 @@ theme below.
 | First | TIP-6, TIP-9, TIP-12 | [The tooltip block](#the-tooltip-block) | Beside other addons, their own lines, a full bag without a hitch |
 | Then | TIP-7, TIP-10, TIP-11, TIP-13 | [The tooltip block](#the-tooltip-block) | An item still loading, enchants, items not for you, RatingBuster |
 | Then | TIP-15, TIP-16 | [The tooltip block](#the-tooltip-block) | A use effect, a second copy of what you wear |
+| First | COLOR-1..3 | [Colors of stats](#colors-of-stats) | The names in color, beside EllesmereUI, and the one-time question |
+| Then | COLOR-4..8 | [Colors of stats](#colors-of-stats) | Ways out of the question, another color, Retail's own stats, the summary, the page |
 | Then | LINE-3, LINE-5 | [Text on item lines](#text-on-item-lines) | Shift adds the rest, the worn items, ranged-only and spell-only lines |
 | Then | GAME-2, GAME-3 | [The game's own changes](#the-games-own-changes) | Two places, the key hint |
-| Then | PANEL-1..11 | [Settings panel](#settings-panel) | The seven pages, Master controls, Reset all settings, the summary's rows, the list of stats, your own weights |
+| Then | PANEL-1..11 | [Settings panel](#settings-panel) | The eight pages, Master controls, Reset all settings, the summary's rows, the list of stats, your own weights |
 | Then | PREV-1..7 | [The live preview](#the-live-preview) | Test mode's preview beside the settings, its samples, what it follows, its place, its title bar and how fast it opens |
 | Then | STATE-1, STATE-3 | [State](#state) | Off and on again, General visibility |
 | Then | INSTALL-2 | [Install](#install) | The first-run skin picker |
@@ -189,6 +191,46 @@ block has it under Ranged hit or Spell hit, and it is not under **Not counted**.
 
 - Result (WoW Forever):
 
+## Colors of stats
+
+EllesmereUI's Color Stats is on WoW Forever only: `/eui`, Forever Essentials, General, Simplified Stats.
+
+**COLOR-1. Color Stats on and off.** Client: WoW Forever. With Rating Master chosen, hover a cloak with two attributes, once with EllesmereUI's Color Stats on and once off → the same tooltip both times: the item's stat names bright, the added names softer versions of their own colors, the added numbers gray.
+
+- Result (WoW Forever):
+
+**COLOR-2. No flicker.** Client: both. Hold the pointer on a bag item for ten seconds, on WoW Forever with Color Stats on → the colors stand still, and no text is written twice.
+
+- Result (Retail):
+- Result (WoW Forever):
+
+**COLOR-3. Who colors the stats.** Client: WoW Forever. On a new profile with Color Stats on, log in and close the skin picker → a window asks who colors the stats, with Rating Master picked. Press Continue → the steps, and a line that says Color Stats is on. Turn it off in EllesmereUI → the line changes within a second. Press Done and `/reload` → it is not asked again. On another new profile choose EllesmereUI → the window closes, and the item's own lines keep EllesmereUI's colors.
+
+- Result (WoW Forever):
+
+**COLOR-4. Closing it.** Client: WoW Forever. On a new profile, press Esc on the question → it is gone, Rating Master colors the stats, and a `/reload` does not ask again. On another one, start a fight while it is open → it goes away and comes back after the fight.
+
+- Result (WoW Forever):
+
+**COLOR-5. Another color.** Client: both. Stat colors → change Intellect's color, and then its softer one → the next hover shows each where it belongs, on the item's line and in the summary. Press Defaults → both are back.
+
+- Result (Retail):
+- Result (WoW Forever):
+
+**COLOR-6. Retail's own stats.** Client: Retail. Hover an item with Mastery and one with Versatility → both names are in color, and the main attribute's too.
+
+- Result (Retail):
+
+**COLOR-7. The summary.** Client: both. Show the table, the bars, and gain and lose, and a ring with two worn → a stat on the item or on the worn one is bright, one that only comes from others is softer, and every line fits and breaks as before.
+
+- Result (Retail):
+- Result (WoW Forever):
+
+**COLOR-8. The page.** Client: both. Stat colors shows the switches and every stat with two colors on one row, nothing cut off. On WoW Forever with Color Stats on → **Stats on item lines colored by** and **How to turn EllesmereUI's off** are there, and the button opens the steps over the settings. With it off, leave the page and come back → both are gone.
+
+- Result (Retail):
+- Result (WoW Forever):
+
 ## The game's own changes
 
 **GAME-1. Gone, and nothing else.** Client: both. Hover a bag item with a worn one beside it (hold Shift if it does not show) → the worn item's tooltip has all its own text and no **If you replace this item, the following stat changes will occur:** nor anything under it. It ends right after its last line, with no tall empty space, and does not flicker while you hold still. `/rtm diagnostics` → on the `game lines` line, `found` and `hidden` are the same number and not 0.
@@ -234,8 +276,8 @@ Put it back to Always.
 
 ## Settings panel
 
-**PANEL-1. The seven pages.** Client: both. Open the settings → under Ka0s Rating Master: General, Item lines,
-Summary, Stats, Comparison, Upgrade figure, Profiles, in that order. Open each one → its
+**PANEL-1. The eight pages.** Client: both. Open the settings → under Ka0s Rating Master: General, Item lines,
+Stat colors, Summary, Stats, Comparison, Upgrade figure, Profiles, in that order. Open each one → its
 controls are there, nothing runs into anything else or past the right edge, and no Lua error.
 
 - Result (Retail):

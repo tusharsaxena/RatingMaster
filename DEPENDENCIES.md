@@ -15,7 +15,8 @@ Every entry says what needs it and how that is known.
   ordering, not as things to download.
 - **Optional: EllesmereUI.** A third-party addon, not required and not vendored. `## OptionalDeps:`
   also names it so it loads first when installed; with it present, the General page's Skin source
-  can take this addon's look from EllesmereUI instead of a Ka0s skin (`core/SkinSetup.lua`).
+  can take this addon's look from EllesmereUI instead of a Ka0s skin (`core/SkinSetup.lua`). On WoW Forever its Color Stats setting is read, and never written, to ask the player
+  once who colors the stats (`core/CompatTooltip.lua`, `modules/ColorQuestion.lua`).
 - **Optional: Pawn.** A third-party addon, not required and not vendored, in `## OptionalDeps:` so that it loads first
   when installed. With it the upgrade figure can come from its scales (`core/CompatPawn.lua`); without it the figure
   uses your own weights. RatingBuster is only looked for, to say once that both explain each stat.

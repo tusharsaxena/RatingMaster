@@ -15,6 +15,11 @@
 | `upgrade.useEffects` | `true` | the Upgrade figure page: whether a use effect counts, spread over its cooldown |
 | `upgrade.weights` | `{}` | the My weights tab (Upgrade figure): `{ [build] = { [weight] = n } }`, the build being `MAGE:63` (specialization), `MAGE:2` (talent tree) or `MAGE`; written whole, never in place. On WoW Forever a tree without an entry has the class's, and `false` says it wants none (`StatLists.Yours`) |
 | `lines.enabled` | `true` | the Item lines page: whether an item's own lines get text |
+| `colors.own`, `colors.gives`, `colors.summary` | `true` | the Stat colors page: whether the names of stats are in color on an item's own lines, in the text added there, and in the block |
+| `colors.source` | `"ratingmaster"` | the Stat colors page and the first-time question: whose colors the item's own lines have, `ratingmaster` or `ellesmere`; the second counts only while EllesmereUI's Color Stats is on |
+| `colors.amounts` | `"signed"` | the Stat colors page: the amount on a short line, `signed` (green, red or white) or `game` (left alone) |
+| `colors.asked` | `false` | the first-time question: whether this profile was asked who colors the stats; no control |
+| `colors.bright.<stat>`, `colors.dim.<stat>` | `defaults/StatPalette.lua` | the Stat colors page: `{ r, g, b, 1 }` by catalog key, for every stat of either client; offered where the client has the stat |
 | `compare.hideGame` | `true` | the Comparison page: whether the game's own changes are taken off the worn items' tooltips; no effect while `summary.enabled` is off |
 | `summary.enabled` | `true` | the Summary page: whether the block is drawn |
 | `summary.layout`, `summary.show` | `"table"`, `"both"` | the Summary page: `table`, `bars` or `gain`; `both`, `change` or `total` |

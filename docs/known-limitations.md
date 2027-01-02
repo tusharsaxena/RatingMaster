@@ -32,6 +32,18 @@ What the addon does not do, or does not know, today. What it leaves alone on pur
 - On Retail many enchants print a name and no number ("Enchant Ring - Eyes of the Eagle"). They are listed as not counted. So is
   a gem's "Primary Stat" in a language whose gems word it otherwise than the specialization page.
 
+## The colors of stats
+
+- Only a line the addon understands is colored. What EllesmereUI's Simplified Stats rewrote, with Shorten Equip Lines on or
+  by joining two lines into one, keeps the colors EllesmereUI gave it.
+- A sentence can word a stat differently than its name does. Then the part that is found is colored: "Mana" in a sentence
+  about mana every 5 seconds.
+- "Speed" at the right of a weapon's damage line is not colored.
+- The live preview always shows Rating Master's colors, also when EllesmereUI colors the item's own lines.
+- EllesmereUI's setting is read through an entry that addon keeps for itself. If it goes, nothing is asked and Rating Master
+  colors the stats.
+- The stats' colors are the same in every skin ([ARCHITECTURE.md](ARCHITECTURE.md), *Documented deviations*).
+
 ## The block
 
 - An item whose name the client has not got is called by its place, such as Ring 1, or *the item you wear*. That stays

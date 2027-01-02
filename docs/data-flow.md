@@ -158,8 +158,27 @@ An item tooltip is filled → `ItemTip` → `Answer.For(link, guid)` → `TipLin
 - A set bonus is no part of the item's stats. Its text says what it would add to you as you are.
 - The worn-item tooltips beside the main one (`TooltipBlock.IsComparison`) get this text and no block.
 - The texts are kept with the block's views, under the same rules, one set plain and one in full detail.
-- The text stands at the very end of the line, after a sentence's full stop too: the results in the quiet gray, with no sign before them.
+- The text stands at the very end of the line, after a sentence's full stop too: the results in the quiet gray, with no sign before them,
+  and their names in their softer colors.
   How it looks, one result or several, is `styled` in `modules/TipLines.lua` and nothing else.
+
+## The colors of stats
+
+`StatColors.Ours()` → `TipLines.Build` (`own`, `name`) for the lines, and `StatColors.Printed` → `TipView.Build` (`name`) for the block.
+
+- A name is bright where an item prints the stat, and softer where it only comes of other stats. In the block a stat is bright
+  when the item, or one that would come off for it, prints it or something that stands for it.
+- The client's own strings say where a name stands in a line (`LineText.Names`), so it works in every language. The
+  colors are the profile's, and its defaults come from `defaults/StatPalette.lua`.
+- On a short line the amount gets its color too, `colors.amounts`. In a sentence only the name does.
+- While EllesmereUI's Color Stats is on and `colors.source` says `ellesmere`, the item's own lines are left as they are, and the
+  text after a stat and the block are colored by us all the same. With `ratingmaster` a line we color loses EllesmereUI's colors.
+- A bonus of a set you do not wear enough of stays gray, names and all.
+- The kept texts and views go when any setting was written (`NS.Live.stamp`) and when EllesmereUI's answer changes, which is
+  asked at each hover and makes no garbage.
+- `ColorQuestion` asks once in a profile, in the idle moment after a login: with `colors.own` on, `colors.asked` off and Color
+  Stats on, after the skin picker of a first start, and not in a fight. A fight hides the window and gives it back. Closing it is
+  an answer; a change of profile, the stand-down and a hidden interface are none.
 
 ## The block in the tooltip
 
