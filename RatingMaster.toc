@@ -150,6 +150,8 @@ settings\General.lua
 settings\Builds.lua
 # LOAD-BEARING: the feature pages' rows and NS.WEIGHTS_TAB, read at FILE SCOPE by settings\Pages.lua.
 settings\PageRows.lua
+# LOAD-BEARING: the Stat colors page's rows; reads NS.StatPalette and NS.Catalog at FILE SCOPE.
+settings\ColorRows.lua
 # LOAD-BEARING: NS.StatsPage and NS.WeightsPage, read at FILE SCOPE by settings\Pages.lua.
 settings\StatsPage.lua
 settings\WeightsPage.lua

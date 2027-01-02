@@ -20,7 +20,7 @@ read_globals = {
   -- the tooltip reads (core/CompatTooltip.lua) and the block (modules/TipBlock.lua, modules/ItemTip.lua)
   "C_Item", "IsShiftKeyDown", "IsControlKeyDown", "IsAltKeyDown", "BreakUpLargeNumbers",
   "SettingsPanel", "UIParent",   -- the live preview is docked to the settings window (modules/Preview.lua)
-  "GameTooltip", "ItemRefTooltip", "GameTooltipText", "ITEM_QUALITY_COLORS", "CreateFont", "debugprofilestop",
+  "GameTooltip", "ItemRefTooltip", "GameTooltipText", "EllesmereUI", "ITEM_QUALITY_COLORS", "CreateFont", "debugprofilestop",
   "CreateFrame",                 -- the drag list's host (settings/StatsPage.lua) and the live preview
   -- the game's own comparison (core/CompatCompare.lua)
   "TooltipComparisonManager", "C_TooltipComparison", "hooksecurefunc",

@@ -14,6 +14,7 @@ local _, NS = ...
 --   Compat.ModifierDown(key)        "shift" | "ctrl" | "alt"
 --   Compat.GroupDigits(n)           a whole number in the client's own grouping ("12,345")
 --   Compat.TooltipTextSize()        the size of the client's tooltip text; 12 when it cannot be told
+--   Compat.EllesmereColors()        whether EllesmereUI colors the stats on item lines now (WoW Forever: Color Stats)
 --   Compat.FrameSize(region)        width and height of a frame or text of our own, each nil when it cannot be told
 --   Compat.RoomBeside(window)       the room at the left and at the right of a window, in its own units, or nil
 --
@@ -116,6 +117,16 @@ local function measured(region, method)
     local ok, v = Compat.Try(method, fn, region)
     if not ok or Compat.IsSecret(v) or type(v) ~= "number" then return nil end
     return v
+end
+
+-- A private entry of that addon, so anything but a plain `true` is "no".
+function Compat.EllesmereColors()
+    local addon = EllesmereUI
+    local stats = type(addon) == "table" and addon._SimplifiedStats
+    local get = type(stats) == "table" and stats.Get
+    if type(get) ~= "function" then return false end
+    local ok, on = Compat.Try("EllesmereUI._SimplifiedStats.Get", get, "colors")
+    return ok and not Compat.IsSecret(on) and on == true
 end
 
 function Compat.FrameSize(region) return measured(region, "GetWidth"), measured(region, "GetHeight") end

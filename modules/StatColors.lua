@@ -2,6 +2,8 @@ local _, NS = ...
 -- modules/StatColors.lua — the color of a stat's name: bright on the item's own lines, dim in what they give. The colors are the
 -- profile's `colors`, which start as defaults/StatPalette.lua's.
 --
+--   StatColors.Ours()                      whether the item's own stats are ours to color: the switch is on, and the player has
+--                                          not left them to EllesmereUI while it does color them
 --   StatColors.Code(key, bright)           "|cffrrggbb" of a catalog result
 --   StatColors.Paint(key, bright, words)   the words in it; from " (" on, as in "MP5 (not casting)", they are left out of it
 --   StatColors.Line(text, line, primary, amounts)   the line with its names bright, and with `amounts` "signed" a short line's
@@ -19,6 +21,11 @@ local _, NS = ...
 
 NS.StatColors = {}
 local StatColors = NS.StatColors
+
+function StatColors.Ours()
+    local colors = NS.Live.colors
+    return colors.own and not (colors.source == "ellesmere" and NS.Compat.EllesmereColors())
+end
 
 function StatColors.Code(key, bright)
     local colors = NS.Live.colors

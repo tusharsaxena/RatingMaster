@@ -94,6 +94,7 @@ reaches it must guard against meeting itself.
 | `ModifierDown(key)` | whether `shift`, `ctrl` or `alt` is held |
 | `GroupDigits(n)` | a whole number in the client's grouping |
 | `TooltipTextSize()` | the size of the tooltip's text; 12 when it cannot be told |
+| `EllesmereColors()` | whether EllesmereUI colors the stats on item lines now: its Simplified Stats say `colors` is `true`. No without that addon, and on any other answer or an error |
 | `FrameSize(region)` | the width and height of a frame of our own; nil when it cannot be told. Never asked of a tooltip of the game's |
 | `RoomBeside(window)` | the room on the screen at a window's left and right, in its units, or nil |
 

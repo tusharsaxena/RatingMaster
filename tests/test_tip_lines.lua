@@ -82,8 +82,15 @@ test("lines_vest: each stat says what it gives, and the rest of the vest is as t
     assertEqual(lines[9], "(3) Set: Improves spell hit by 20. +2.00%")
 end)
 
-test("lines: the text is in the skin's quiet gray with nothing before it, and the line keeps its own color", function()
-    local g = open({ vest = vest() })
+-- The stats' own colors off, both kinds: what is left is the game's line and the skin's gray.
+local function colorless(g)
+    g.ns.SetByPath("colors.own", false)
+    g.ns.SetByPath("colors.gives", false)
+    return g
+end
+
+test("lines: without the stats' colors the text is in the skin's quiet gray, and the line keeps its own color", function()
+    local g = colorless(open({ vest = vest() }))
     hover(g, "vest")
     local r, gr, b = g.ns.SkinColor("gtip.muted")
     local code = ("|cff%02x%02x%02x"):format(math.floor(r * 255 + 0.5), math.floor(gr * 255 + 0.5), math.floor(b * 255 + 0.5))
@@ -98,7 +105,7 @@ local function recolor(text)
 end
 
 test("lines_recolored: a line another addon colored first still says what it gives, in that addon's colors", function()
-    local g = open({ vest = vest() })
+    local g = colorless(open({ vest = vest() }))
     g.tips.recolor = recolor
     local lines = hover(g, "vest")
     -- red under: the line looked up by its text alone, colors and all
@@ -313,9 +320,10 @@ test("lines: an item still loading gets its text later, all of it", function()
     g.stock.item.unloaded = nil
     local shows = g.tip.shows
     g.m.__fireTimers()
-    assertTrue(g.tip.lines[2].left:find("AP", 1, true) ~= nil, g.tip.lines[2].left)
+    local line = bare(g.tip.lines[2].left)
+    assertTrue(line:find("AP", 1, true) ~= nil, line)
     assertEqual(g.tip.shows, shows + 1, "the tooltip makes room for the longer line")
-    assertTrue(g.tip.lines[2].left:find("+0.50% crit", 1, true) ~= nil, g.tip.lines[2].left)
+    assertTrue(line:find("+0.50% crit", 1, true) ~= nil, line)
 end)
 
 test("lines: a repeat hover makes no garbage of ours", function()
@@ -429,4 +437,133 @@ test("colors_once: a line with our colors alone is not written a second time", f
     -- red under: found by its words again, since nothing was added to them
     assertEqual(g.ns.TipLines.Write(g.tip, texts), 0)
     assertEqual(g.tip.sets, sets)
+end)
+
+-- ── Who colors, and the switches ──────────────────────────────────────────────────────────────
+
+-- EllesmereUI with its Color Stats on, whose callback colors a line before ours does. `g.theirs.on` turns it off.
+local function withEllesmere(g)
+    g.theirs = { on = true }
+    g.m.EllesmereUI = { _SimplifiedStats = { Get = function() return g.theirs.on end } }
+    g.tips.recolor = function(text) return g.theirs.on and recolor(text) or nil end
+    return g
+end
+
+local function left(g, n, link, tip)
+    g.tips.show(tip or g.tip, link or "vest")
+    return (tip or g.tip).lines[n].left
+end
+
+local OURS = PLUS .. "+13|r " .. INTELLECT
+local THEIRS = "|cff1eff00+13|r |cffc79c6eIntellect|r"
+local function starts(text, front) assertEqual(text:sub(1, #front), front) end
+
+test("own_settings: a hover has the names in color out of the box", function()
+    local line = left(open({ vest = vest() }), 4)
+    starts(line, OURS .. " ")
+    assertTrue(line:find(MP, 1, true) ~= nil and line:find(SCRIT, 1, true) ~= nil, line)
+end)
+
+test("own_off, gives_off: each switch takes off its own colors alone", function()
+    local g = open({ vest = vest() })
+    g.ns.SetByPath("colors.own", false)
+    local line = left(g, 4)
+    starts(line, "+13 Intellect |cff")
+    assertTrue(line:find(MP, 1, true) ~= nil, line)
+    g.ns.SetByPath("colors.gives", false)
+    assertEqual(left(g, 4), "+13 Intellect " .. muted(g, "+195 MP, +0.22% spell crit"))
+    g.ns.SetByPath("colors.own", true)
+    assertEqual(left(g, 4), OURS .. " " .. muted(g, "+195 MP, +0.22% spell crit"))
+    g.ns.SetByPath("colors.amounts", "game")
+    starts(left(g, 4), "+13 " .. INTELLECT)
+end)
+
+test("lines_off_still_colored: without the text on item lines the names keep their colors", function()
+    local g = open({ vest = vest() })
+    g.ns.SetByPath("lines.enabled", false)
+    -- red under: a hook that stops at the text's switch
+    assertEqual(left(g, 4), OURS)
+    assertEqual(left(g, 5), "Durability 80 / 80")
+end)
+
+test("all_off_untouched: with the text, the block and the item's own colors off nothing is written", function()
+    local g = open({ vest = vest() })
+    g.ns.SetByPath("lines.enabled", false)
+    g.ns.SetByPath("colors.own", false)
+    assertEqual(left(g, 4), "+13 Intellect")
+    assertEqual(g.tip.sets, 0)
+    assertEqual(select(3, g.ns.ItemTip.Counters()), 0)
+end)
+
+test("color_change_shows, color_reset_shows: a color is there on the next hover of the same item", function()
+    local g = open({ vest = vest() })
+    left(g, 4)
+    assertTrue(g.ns.SetByPath("colors.bright.intellect", { 1, 0, 0, 1 }))
+    -- red under: the kept text, whose settings are compared one level deep
+    starts(left(g, 4), PLUS .. "+13|r |cffff0000Intellect|r")
+    assertTrue(g.ns.SetByPath("colors.dim.mana", { 0, 0, 1, 1 }))
+    assertTrue(left(g, 4):find("|cff0000ffMP|r", 1, true) ~= nil)
+    g.ns.Helpers.RestoreDefaults("colors")
+    starts(left(g, 4), OURS)
+    assertTrue(left(g, 4):find(MP, 1, true) ~= nil)
+end)
+
+test("source_ratingmaster: over EllesmereUI's colors ours are the ones on the line", function()
+    local g = withEllesmere(open({ vest = vest() }))
+    starts(left(g, 4), OURS .. " ")
+    starts(left(g, 4), OURS .. " ")
+end)
+
+test("source_ellesmere, source_ellesmere_turned_off, source_ellesmere_gone: its colors stay for as long as it gives any", function()
+    local g = withEllesmere(open({ vest = vest() }))
+    g.ns.SetByPath("colors.source", "ellesmere")
+    local line = left(g, 4)
+    starts(line, THEIRS .. " ")
+    assertTrue(line:find(MP, 1, true) ~= nil, "what it gives is ours: " .. line)
+    g.theirs.on = false
+    -- red under: the kept text of before, since no setting of ours changed
+    starts(left(g, 4), OURS .. " ")
+    g.theirs.on = true
+    starts(left(g, 4), THEIRS .. " ")
+    g.m.EllesmereUI, g.tips.recolor = nil, nil
+    starts(left(g, 4), OURS .. " ")
+    assertEqual(g.ns.db.profile.colors.source, "ellesmere", "the choice is kept")
+end)
+
+test("comparison_tooltip_colored: the worn item's tooltip has the same colors", function()
+    local g = open({ vest = vest() }, { links = { [5] = "vest" } })
+    assertEqual(left(g, 4, "vest", g.tips.tooltip("ShoppingTooltip1")), left(g, 4))
+end)
+
+-- KB that 500 refills leave, each line given `shown(text)` before ours.
+local function garbage(g, shown)
+    for _ = 1, 3 do hover(g, "vest") end
+    local data, texts = { type = 0, hyperlink = "vest" }, {}
+    for i, line in ipairs(g.tips.lines.vest) do
+        local text = type(line) == "table" and line[1] or line
+        texts[i + 1] = shown(text) or text
+    end
+    g.tips.recolor = nil                                   -- done above, once: its own strings are garbage too
+    local function again()
+        g.tip:__fire("OnTooltipCleared")
+        for i, text in pairs(texts) do g.tip.lines[i].left = text end
+        g.tips.repost(g.tip, "vest", data)
+    end
+    for _ = 1, 5 do again() end
+    collectgarbage("collect") collectgarbage("stop")
+    local before = collectgarbage("count")
+    for _ = 1, 500 do again() end
+    local grown = collectgarbage("count") - before
+    collectgarbage("restart")
+    return grown
+end
+
+test("colors: a repeat hover makes no garbage over EllesmereUI's colors, whoever colors", function()
+    for _, source in ipairs({ "ratingmaster", "ellesmere" }) do
+        local g = withEllesmere(open({ vest = vest() }))
+        g.ns.SetByPath("colors.source", source)
+        local grown = garbage(g, recolor)
+        starts(g.tip.lines[4].left, source == "ellesmere" and THEIRS or OURS)
+        assertTrue(grown < 6, ("%s: %.1f KB in 500 hovers"):format(source, grown))
+    end
 end)

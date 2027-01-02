@@ -119,6 +119,27 @@ test("compat: an item's name and quality are plain or absent, and so is a qualit
     assertEqual(ns.Compat.QualityColor(nil), nil)
 end)
 
+test("compat_ellesmere_colors: EllesmereUI's Color Stats counts as on only when it says so itself", function()
+    local ns, m = T.newAddon()
+    local function with(entry)
+        m.EllesmereUI = entry
+        return ns.Compat.EllesmereColors()
+    end
+    local function stats(get) return { _SimplifiedStats = { Get = get } } end
+    local asked
+    assertEqual(with(nil), false)
+    assertEqual(with("text"), false)
+    assertEqual(with({}), false)
+    assertEqual(with({ _SimplifiedStats = true }), false)
+    assertEqual(with(stats("no function")), false)
+    -- red under: an error of another addon's on every hover
+    assertEqual(with(stats(function() error("renamed") end)), false)
+    assertEqual(with(stats(function() return 1 end)), false)
+    assertEqual(with(stats(function() return false end)), false)
+    assertEqual(with(stats(function(key) asked = key return true end)), true)
+    assertEqual(asked, "colors")
+end)
+
 test("compat: every member is named in docs/compat-layer.md", function()
     local file = assert(io.open("docs/compat-layer.md", "rb"))
     local page = file:read("*a")

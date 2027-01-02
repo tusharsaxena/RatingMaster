@@ -281,7 +281,7 @@ function NS.ResetProfileCounted(db)
     end)
 end
 
-local VALID_PAGES = { general = true, lines = true, summary = true, stats = true, comparison = true, upgrade = true,
+local VALID_PAGES = { general = true, lines = true, colors = true, summary = true, stats = true, comparison = true, upgrade = true,
     profiles = true }
 -- The library's four value types, and `map` (a table written whole through the seam).
 local ROW_TYPES = { bool = true, number = true, string = true, color = true, map = true }
