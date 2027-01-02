@@ -166,6 +166,7 @@ end
 local function reloadProfile()
     NS.ReadLive()               -- first, so that nothing below can leave a hover on the old profile
     NS.HideSkinPicker()
+    NS.ColorQuestion.Drop()
     NS:RunMigrations()
     NS.ReadLive()
     NS.SyncEnabledHold()
@@ -212,5 +213,6 @@ function addon:OnEnable()
         stepError = runAll(NS.STAND_UP)
     end
     NS.OfferSkinPicker()
+    NS.ColorQuestion.Login()    -- after the picker, which it waits for
     if stepError ~= nil then error(stepError, 0) end
 end

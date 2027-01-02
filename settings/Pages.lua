@@ -29,7 +29,7 @@ local function ellesmereSteps(ctx, group)
     button:SetText(L["How to turn EllesmereUI's off"])
     button:SetRelativeWidth(0.5)
     if ctx.__renderDisabled then button:SetDisabled(true) end
-    button:SetCallback("OnClick", function() if NS.ColorWindow then NS.ColorWindow.Show(2) end end)
+    button:SetCallback("OnClick", function() NS.ColorWindow.Show(2) end)
     H.AttachTooltip(button, L["How to turn EllesmereUI's off"],
         L["Show where EllesmereUI's own stat coloring is switched off. That is optional: Rating Master's colors replace it."])
     group:AddChild(button)

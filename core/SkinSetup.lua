@@ -141,6 +141,7 @@ local function pickerSpec()
         onClose = function()
             if quietClose or not (NS.db and NS.SetByPath) then return end
             NS.SetByPath(PICKER_PATH, true)
+            NS.ColorQuestion.PickerClosed()
         end,
     }
 end

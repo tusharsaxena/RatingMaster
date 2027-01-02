@@ -130,6 +130,10 @@ modules\SampleItems.lua
 # LOAD-BEARING: NS.Preview; after modules\Context.lua, whose event rows its own have to follow, and core\Bus.lua and
 # core\Constants.lua, read at FILE SCOPE.
 modules\Preview.lua
+# LOAD-BEARING: NS.ColorWindow; reads NS.Constants, NS.Compat, NS.L and NS.Skin at FILE SCOPE.
+modules\ColorWindow.lua
+# LOAD-BEARING: NS.ColorQuestion; declares its events, so after core\RatingMaster.lua. Called at login and by the skin picker.
+modules\ColorQuestion.lua
 # Conventional: the report's sections, read at RUN time by core\DebugLogSetup.lua's descriptor.
 modules\Diagnostics.lua
 # LOAD-BEARING: `/rtm probe`; adds its combat row to NS.FEATURE_EVENTS and NS.STAND_DOWN at FILE SCOPE.
