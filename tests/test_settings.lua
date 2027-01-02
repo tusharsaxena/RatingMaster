@@ -159,7 +159,7 @@ test("settings_every_row_offered: every default of the feature pages has its row
     for _, key in ipairs(PAGES) do for _, row in ipairs(g.ns.SchemaForPage(key)) do have[row.path] = row end end
     for _, part in ipairs({ "summary", "stats", "lines", "compare", "upgrade", "colors" }) do
         for name in pairs(g.ns.defaults.profile[part]) do
-            if name ~= "bright" and name ~= "dim" then
+            if name ~= "bright" and name ~= "dim" and name ~= "asked" then     -- `asked` stands on General
                 assertTrue(have[part .. "." .. name] ~= nil, part .. "." .. name .. " has no row")
             end
         end

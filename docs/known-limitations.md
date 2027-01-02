@@ -39,7 +39,7 @@ What the addon does not do, or does not know, today. What it leaves alone on pur
 - A sentence can word a stat differently than its name does. Then the part that is found is colored: "Mana" in a sentence
   about mana every 5 seconds.
 - "Speed" at the right of a weapon's damage line is not colored.
-- The live preview always shows Rating Master's colors, also when EllesmereUI colors the item's own lines.
+- The live preview never shows EllesmereUI's colors. While they are chosen and on, the sample's own lines have none.
 - EllesmereUI's setting is read through an entry that addon keeps for itself. If it goes, nothing is asked and Rating Master
   colors the stats.
 - The stats' colors are the same in every skin ([ARCHITECTURE.md](ARCHITECTURE.md), *Documented deviations*).

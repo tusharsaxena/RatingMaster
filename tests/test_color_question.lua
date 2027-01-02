@@ -92,6 +92,22 @@ test("question_after_picker: it waits until the skin picker of a first start is 
     -- red under: two windows at once
     assertEqual(step(g), 0)
     g.ns.SkinPickerSpec().onClose()
+    g.m.__fireTimers()
+    assertEqual(step(g), 1)
+end)
+
+test("question_picker_escape: the Escape that closes the skin picker does not close the question too", function()
+    local g = login(open(function(g) g.profile.skin.pickerSeen = false end))
+    local special = g.m.UISpecialFrames or {}
+    g.m.UISpecialFrames = special
+    -- The client goes through the list and hides what is shown; the picker, which is on it, asks as it closes.
+    g.ns.SkinPickerSpec().onClose()
+    for _, name in ipairs(special) do
+        if name == "RatingMasterStatColorsWindow" and step(g) > 0 then escape(g) end
+    end
+    -- red under: a picker that opens the question while the client still goes through the list
+    assertFalse(g.profile.colors.asked)
+    g.m.__fireTimers()
     assertEqual(step(g), 1)
 end)
 
@@ -99,6 +115,7 @@ test("question_later_on: Color Stats turned on later is asked about at the next 
     local g = login(open(function(g) g.theirs = false end))
     g.theirs = true
     g.ns.SkinPickerSpec().onClose()
+    g.m.__fireTimers()
     fight(g, true)
     fight(g, false)
     -- red under: a picker that asks whenever it closes
@@ -209,4 +226,27 @@ test("steps_from_settings: opened from the settings it changes none", function()
     assertEqual(step(g), 0)
     assertEqual(g.profile.colors.source, "ellesmere")
     assertTrue(g.profile.colors.asked)
+end)
+
+test("steps_over_question: the steps opened from the settings while it asks are its answer", function()
+    local g = login(open())
+    g.ns.ColorWindow.Show(2)
+    press(window(g).done)
+    -- red under: a question that is dropped and comes back after the next fight
+    assertTrue(g.profile.colors.asked)
+    fight(g, true)
+    fight(g, false)
+    assertEqual(step(g), 0)
+end)
+
+test("question_page_defaults: the page's Defaults does not ask again, a reset of the profile does", function()
+    local g = open(function(g) g.profile.colors.asked = true end)
+    login(g)
+    g.ns.SetByPath("colors.own", false)
+    g.ns.Helpers.RestoreDefaults("colors")
+    assertTrue(g.profile.colors.own)
+    -- red under: the hidden row on the Stat colors page
+    assertTrue(g.profile.colors.asked)
+    g.ns.db:ResetProfile()
+    assertFalse(g.ns.db.profile.colors.asked)
 end)

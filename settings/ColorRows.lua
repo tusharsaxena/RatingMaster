@@ -37,8 +37,6 @@ NS.RegisterSchemaRows({
         offered = function() return NS.Compat.EllesmereColors() end,
         values = { choice("ratingmaster", L["Rating Master"]), choice("ellesmere", L["EllesmereUI"]) },
         desc = L["EllesmereUI colors the stats on item lines too. Choose whose colors they have. What Rating Master adds, and the summary, keep its own colors either way. Default: Rating Master. Needs Color the item's own stats."] }),
-    row("asked", { skipRender = true, label = L["Asked who colors the stats"],
-        desc = L["Whether this profile was asked who colors the stats, Rating Master or EllesmereUI."] }),
 })
 
 -- ── Every color ───────────────────────────────────────────────────────────────────────────────

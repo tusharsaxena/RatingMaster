@@ -317,11 +317,12 @@ Total.
 - span_primary: Retail's Primary Stat is your own main attribute's
 - paint_qualifier: the words in brackets stay out of the color
 
-### test_color_question.lua (12)
+### test_color_question.lua (15)
 
 - question_once: asked at the first login, with Rating Master picked, and not at the second
 - question_not_due: nobody is asked without a reason
 - question_after_picker: it waits until the skin picker of a first start is closed
+- question_picker_escape: the Escape that closes the skin picker does not close the question too
 - question_later_on: Color Stats turned on later is asked about at the next login
 - question_combat: never in a fight, and back after it
 - question_escape: closing it is an answer, and keeps Rating Master
@@ -331,6 +332,8 @@ Total.
 - question_profile_switch: another profile takes it down, and neither was asked
 - question_stand_down: turning the addon off takes it down and leaves nothing running
 - steps_from_settings: opened from the settings it changes none
+- steps_over_question: the steps opened from the settings while it asks are its answer
+- question_page_defaults: the page's Defaults does not ask again, a reset of the profile does
 
 ### test_item_tip.lua (49)
 
@@ -696,7 +699,7 @@ Total.
 | test_use_effects.lua | 15 |
 | test_stat_lists.lua | 5 |
 | test_stat_colors.lua | 14 |
-| test_color_question.lua | 12 |
+| test_color_question.lua | 15 |
 | test_item_tip.lua | 49 |
 | test_tip_lines.lua | 38 |
 | test_tip_compare.lua | 11 |
@@ -722,4 +725,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **528** |
+| **Total** | **531** |

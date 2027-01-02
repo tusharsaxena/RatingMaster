@@ -204,7 +204,7 @@ EllesmereUI's Color Stats is on WoW Forever only: `/eui`, Forever Essentials, Ge
 - Result (Retail):
 - Result (WoW Forever):
 
-**COLOR-3. Who colors the stats.** Client: WoW Forever. On a new profile with Color Stats on, log in and close the skin picker → a window asks who colors the stats, with Rating Master picked. Press Continue → the steps, and a line that says Color Stats is on. Turn it off in EllesmereUI → the line changes within a second. Press Done and `/reload` → it is not asked again. On another new profile choose EllesmereUI → the window closes, and the item's own lines keep EllesmereUI's colors.
+**COLOR-3. Who colors the stats.** Client: WoW Forever. On a new profile with Color Stats on, log in and close the skin picker with Esc → a window asks who colors the stats, with Rating Master picked. Press Continue → the steps, and a line that says Color Stats is on. Turn it off in EllesmereUI → the line changes within a second. Press Done and `/reload` → it is not asked again. On another new profile choose EllesmereUI → the window closes, and the item's own lines keep EllesmereUI's colors.
 
 - Result (WoW Forever):
 

@@ -253,6 +253,7 @@ end
 function ColorWindow.Show(to)
     local timer = NS.DebugLog:OpenTimer("who colors the stats", frame and "transition" or "open")
     if not frame then build() end
+    if to ~= 1 then unanswered() end                     -- the steps, asked for while it asks
     asking = to == 1
     samples()
     turnTo(to)

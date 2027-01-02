@@ -39,7 +39,11 @@ function ColorQuestion.Login()
     if Stepper then Stepper.WhenIdle(JOB, job) else NS.addon:ScheduleTimer(job, WAIT) end
 end
 
-ColorQuestion.PickerClosed = ask
+-- A frame later: Escape closes the picker while the client goes through its list of windows to close, and a window that
+-- opens then is closed with them, unseen and answered.
+function ColorQuestion.PickerClosed()
+    if due then NS.addon:ScheduleTimer(ask, 0) end
+end
 
 function ColorQuestion.Answer(source)
     due = false
